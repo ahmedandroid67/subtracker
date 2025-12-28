@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Phone, Check, Loader } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SMSSettingsProps {
     phoneNumber: string | null;
@@ -16,6 +17,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
     smsReminderDays: initialDays,
     onUpdate
 }) => {
+    const { t } = useTranslation();
     const [phoneNumber, setPhoneNumber] = useState(initialPhone || '');
     const [smsEnabled, setSmsEnabled] = useState(initialEnabled);
     const [reminderDays, setReminderDays] = useState(initialDays);
@@ -26,7 +28,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
 
     const handleSendVerification = async () => {
         if (!phoneNumber || phoneNumber.length < 10) {
-            setMessage({ type: 'error', text: 'Please enter a valid phone number' });
+            setMessage({ type: 'error', text: t('sms.error_phone') });
             return;
         }
 
@@ -35,9 +37,9 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
             // TODO: Call API to send verification code
             console.log('Sending verification to:', phoneNumber);
             setShowVerification(true);
-            setMessage({ type: 'success', text: 'Verification code sent!' });
+            setMessage({ type: 'success', text: t('sms.success_sent') });
         } catch (error) {
-            setMessage({ type: 'error', text: 'Failed to send verification code' });
+            setMessage({ type: 'error', text: t('sms.error_send') });
         } finally {
             setLoading(false);
         }
@@ -45,7 +47,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
 
     const handleVerifyCode = async () => {
         if (verificationCode.length !== 6) {
-            setMessage({ type: 'error', text: 'Please enter the 6-digit code' });
+            setMessage({ type: 'error', text: t('sms.error_code_len') });
             return;
         }
 
@@ -59,10 +61,10 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                 sms_enabled: smsEnabled,
                 sms_reminder_days: reminderDays
             });
-            setMessage({ type: 'success', text: 'Phone verified successfully!' });
+            setMessage({ type: 'success', text: t('sms.success_verified') });
             setShowVerification(false);
         } catch (error) {
-            setMessage({ type: 'error', text: 'Invalid verification code' });
+            setMessage({ type: 'error', text: t('sms.error_code_invalid') });
         } finally {
             setLoading(false);
         }
@@ -75,9 +77,9 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                 sms_enabled: smsEnabled,
                 sms_reminder_days: reminderDays
             });
-            setMessage({ type: 'success', text: 'Settings updated!' });
+            setMessage({ type: 'success', text: t('sms.success_updated') });
         } catch (error) {
-            setMessage({ type: 'error', text: 'Failed to update settings' });
+            setMessage({ type: 'error', text: t('sms.error_update') });
         } finally {
             setLoading(false);
         }
@@ -90,8 +92,8 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                     <Phone className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-foreground">SMS Notifications</h3>
-                    <p className="text-sm text-muted-foreground">Get text reminders before renewals</p>
+                    <h3 className="text-lg font-bold text-foreground">{t('sms.title')}</h3>
+                    <p className="text-sm text-muted-foreground">{t('sms.description')}</p>
                 </div>
             </div>
 
@@ -105,7 +107,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
             {/* Phone Number Input */}
             <div className="mb-6">
                 <label className="block text-sm font-medium text-foreground mb-2">
-                    Phone Number
+                    {t('sms.phone_number')}
                 </label>
                 <div className="flex gap-2">
                     <input
@@ -122,13 +124,13 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                             disabled={loading}
                             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all font-medium disabled:opacity-50"
                         >
-                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Verify'}
+                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : t('sms.verify')}
                         </button>
                     )}
                     {initialVerified && (
                         <div className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 rounded-lg">
                             <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
-                            <span className="text-sm font-medium text-green-600 dark:text-green-400">Verified</span>
+                            <span className="text-sm font-medium text-green-600 dark:text-green-400">{t('sms.verified')}</span>
                         </div>
                     )}
                 </div>
@@ -138,7 +140,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
             {showVerification && !initialVerified && (
                 <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                     <p className="text-sm text-blue-700 dark:text-blue-400 mb-3">
-                        Enter the 6-digit code sent to {phoneNumber}
+                        {t('sms.enter_code', { phone: phoneNumber })}
                     </p>
                     <div className="flex gap-2">
                         <input
@@ -154,7 +156,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                             disabled={loading || verificationCode.length !== 6}
                             className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all font-medium disabled:opacity-50"
                         >
-                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Confirm'}
+                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : t('common.confirm')}
                         </button>
                     </div>
                 </div>
@@ -169,8 +171,8 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                             <div className="flex items-center gap-3">
                                 <Bell className="w-5 h-5 text-primary" />
                                 <div>
-                                    <p className="font-medium text-foreground">Enable SMS Notifications</p>
-                                    <p className="text-sm text-muted-foreground">Receive text alerts for renewals</p>
+                                    <p className="font-medium text-foreground">{t('sms.enable')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('sms.enable_desc')}</p>
                                 </div>
                             </div>
                             <input
@@ -186,17 +188,17 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                     {smsEnabled && (
                         <div className="mb-6">
                             <label className="block text-sm font-medium text-foreground mb-2">
-                                Reminder Timing
+                                {t('sms.timing')}
                             </label>
                             <select
                                 value={reminderDays}
                                 onChange={(e) => setReminderDays(Number(e.target.value))}
                                 className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
                             >
-                                <option value={1}>Text me 1 day before renewal</option>
-                                <option value={2}>Text me 2 days before renewal</option>
-                                <option value={3}>Text me 3 days before renewal</option>
-                                <option value={7}>Text me 1 week before renewal</option>
+                                <option value={1}>{t('sms.timing_days', { count: 1 })}</option>
+                                <option value={2}>{t('sms.timing_days_plural', { count: 2 })}</option>
+                                <option value={3}>{t('sms.timing_days_plural', { count: 3 })}</option>
+                                <option value={7}>{t('sms.timing_week')}</option>
                             </select>
                         </div>
                     )}
@@ -210,7 +212,7 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                         {loading ? (
                             <Loader className="w-5 h-5 animate-spin mx-auto" />
                         ) : (
-                            'Save SMS Settings'
+                            t('sms.save')
                         )}
                     </button>
                 </>
@@ -218,11 +220,11 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
 
             {/* Benefits */}
             <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/10 rounded-lg border border-blue-200 dark:border-blue-800">
-                <p className="text-sm font-medium text-blue-900 dark:text-blue-300 mb-2">📱 Why SMS?</p>
+                <p className="text-sm font-medium text-blue-900 dark:text-blue-300 mb-2">📱 {t('sms.why_sms')}</p>
                 <ul className="text-sm text-blue-700 dark:text-blue-400 space-y-1">
-                    <li>• 98% open rate (vs 20% for email)</li>
-                    <li>• Read within 3 minutes on average</li>
-                    <li>• Never miss a renewal deadline</li>
+                    <li>• {t('sms.why_sms_benefit1')}</li>
+                    <li>• {t('sms.why_sms_benefit2')}</li>
+                    <li>• {t('sms.why_sms_benefit3')}</li>
                 </ul>
             </div>
         </div>

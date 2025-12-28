@@ -10,6 +10,7 @@ class Config:
     # Flask Settings
     SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
     DEBUG = os.getenv('FLASK_ENV', 'development') == 'development'
+    PROPAGATE_EXCEPTIONS = True
     
     # Database Settings
     SQLALCHEMY_DATABASE_URI = os.getenv(
@@ -27,7 +28,10 @@ class Config:
     JWT_HEADER_TYPE = 'Bearer'
     
     # CORS Settings
-    CORS_ORIGINS = os.getenv('CORS_ORIGINS', 'http://localhost:5173').split(',')
+    CORS_ORIGINS = os.getenv(
+        'CORS_ORIGINS',
+        'http://localhost:5173,http://localhost:3000,https://subtracker.laaraichi.com'
+    ).split(',')
     
     # Email Settings (Flask-Mail)
     MAIL_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')

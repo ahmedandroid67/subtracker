@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LogIn, Mail, Lock, Loader } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const Login: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { login } = useAuth();
     const [email, setEmail] = useState('');
@@ -20,7 +22,7 @@ const Login: React.FC = () => {
             await login({ email, password });
             navigate('/dashboard');
         } catch (err: any) {
-            setError(err.message || 'Login failed');
+            setError(err.message || t('auth.login_failed'));
         } finally {
             setLoading(false);
         }
@@ -41,10 +43,10 @@ const Login: React.FC = () => {
                         className="h-20 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
                     />
                     <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">
-                        Welcome Back
+                        {t('auth.welcome_back')}
                     </h2>
                     <p className="text-muted-foreground font-medium">
-                        Track all your subscriptions in one place
+                        {t('auth.track_all')}
                     </p>
                 </div>
 
@@ -55,7 +57,7 @@ const Login: React.FC = () => {
                             <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-2 ml-1">
                                 <span className="flex items-center gap-2">
                                     <Mail className="w-4 h-4 text-primary" />
-                                    Email Address
+                                    {t('auth.email_address')}
                                 </span>
                             </label>
                             <input
@@ -74,7 +76,7 @@ const Login: React.FC = () => {
                             <label htmlFor="password" className="block text-sm font-semibold text-muted-foreground mb-2 ml-1">
                                 <span className="flex items-center gap-2">
                                     <Lock className="w-4 h-4 text-primary" />
-                                    Password
+                                    {t('auth.password')}
                                 </span>
                             </label>
                             <input
@@ -104,12 +106,12 @@ const Login: React.FC = () => {
                             {loading ? (
                                 <>
                                     <Loader className="w-5 h-5 mr-2 animate-spin" />
-                                    Authenticating...
+                                    {t('auth.authenticating')}
                                 </>
                             ) : (
                                 <>
                                     <LogIn className="w-5 h-5 mr-2" />
-                                    Log In
+                                    {t('auth.log_in')}
                                 </>
                             )}
                         </button>
@@ -117,9 +119,9 @@ const Login: React.FC = () => {
 
                     <div className="mt-8 text-center">
                         <p className="text-muted-foreground text-sm font-medium">
-                            Don't have an account?{' '}
+                            {t('auth.dont_have_account')}{' '}
                             <Link to="/register" className="text-primary hover:brightness-125 font-bold underline-offset-4 hover:underline transition-all">
-                                Create account
+                                {t('auth.create_account')}
                             </Link>
                         </p>
                     </div>

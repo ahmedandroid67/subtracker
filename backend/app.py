@@ -34,9 +34,15 @@ def create_app():
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     
     # Create database tables
-    with app.app_context():
-        db.create_all()
-        print("Database tables created successfully")
+    try:
+        with app.app_context():
+            print("Attempting to create database tables...")
+            db.create_all()
+            print("Database tables created successfully!")
+    except Exception as e:
+        print(f"CRITICAL ERROR during database initialization: {e}")
+        # In production, we might want to continue and let requests fail, 
+        # but here we'll log it clearly.
     
     # Start background scheduler
     if not app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':

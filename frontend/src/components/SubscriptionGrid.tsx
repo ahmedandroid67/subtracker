@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Subscription } from '../types';
 import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
@@ -10,6 +11,7 @@ interface SubscriptionGridProps {
 }
 
 const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDelete, onRefresh }) => {
+    const { t, i18n } = useTranslation();
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
     const [snoozeModal, setSnoozeModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
@@ -21,7 +23,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     };
 
     const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleDateString(i18n.language, {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
@@ -42,7 +44,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
             // TODO: Add API call to update subscription
             console.log(`Snoozing subscription ${subscriptionId} by ${days} days. New date: ${newDate.toISOString()}`);
 
-            alert(`✅ Subscription snoozed! Next billing date moved to ${formatDate(newDate.toISOString())}`);
+            alert(`✅ ${t('common.snooze')}! ${t('common.next_payment')} ${formatDate(newDate.toISOString())}`);
             setSnoozeModal({ show: false, subscription: null });
             onRefresh();
         } catch (error) {
@@ -60,7 +62,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
             // TODO: Add API call to record payment
             console.log(`Marking subscription ${subscriptionId} as paid`);
 
-            alert(`✅ Payment recorded for ${subscription.service_name}!`);
+            alert(`✅ ${t('common.paid')} - ${subscription.service_name}!`);
             onRefresh();
         } catch (error) {
             console.error('Error marking as paid:', error);
@@ -91,7 +93,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                 <div className="inline-block bg-primary/10 p-10 rounded-full mb-6 animate-float">
                     <Package className="w-20 h-20 text-primary" />
                 </div>
-                <h3 className="text-3xl font-extrabold text-foreground mb-3">No Subscriptions Yet</h3>
+                <h3 className="text-3xl font-extrabold text-foreground mb-3">{t('common.no_subscriptions')}</h3>
                 <p className="text-muted-foreground text-lg max-w-md mx-auto">
                     Transform the way you manage your expenses. Add your first subscription to get started.
                 </p>
@@ -107,9 +109,9 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                         <GridIcon className="w-8 h-8 text-primary" />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-bold text-foreground">My Subscriptions</h2>
+                        <h2 className="text-3xl font-bold text-foreground">{t('common.my_subscriptions')}</h2>
                         <p className="text-muted-foreground font-medium">
-                            Managing <span className="text-primary font-bold">{subscriptions.length}</span> services
+                            {t('common.managing')} <span className="text-primary font-bold">{subscriptions.length}</span> {t('common.services')}
                         </p>
                     </div>
                 </div>
@@ -124,7 +126,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                             }`}
                     >
                         <GridIcon className="w-4 h-4" />
-                        Grid
+                        {t('common.grid')}
                     </button>
                     <button
                         onClick={() => setViewMode('list')}
@@ -134,7 +136,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                             }`}
                     >
                         <List className="w-4 h-4" />
-                        List
+                        {t('common.list')}
                     </button>
                 </div>
             </div>
@@ -205,14 +207,14 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                             className="flex-1 p-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-xl transition-all flex items-center justify-center gap-2 font-bold text-xs"
                                         >
                                             <Clock className="w-4 h-4" />
-                                            Snooze
+                                            {t('common.snooze')}
                                         </button>
                                         <button
                                             onClick={() => handleMarkAsPaid(sub.id)}
                                             className="flex-1 p-3 bg-green-500/10 hover:bg-green-500/20 text-green-500 rounded-xl transition-all flex items-center justify-center gap-2 font-bold text-xs"
                                         >
                                             <CheckCircle className="w-4 h-4" />
-                                            Paid
+                                            {t('common.paid')}
                                         </button>
                                     </div>
                                     <div className="flex gap-2">
@@ -233,7 +235,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                             className="flex-1 p-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl transition-all font-bold text-xs flex items-center justify-center gap-2"
                                         >
                                             <Trash2 className="w-4 h-4" />
-                                            Cancel
+                                            {t('common.delete')}
                                         </button>
                                     </div>
                                 </div>
@@ -294,7 +296,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     {sub.cost}
                                     <span className="text-sm ml-1.5 text-muted-foreground">{sub.currency}</span>
                                 </div>
-                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">per month</p>
+                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t('common.per_month_short')}</p>
                             </div>
 
                             {/* Quick Actions (List) */}

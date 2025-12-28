@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 import { Plus, LogOut, User, Moon, Sun, Settings } from 'lucide-react';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 interface HeaderProps {
     onAddClick: () => void;
@@ -12,6 +14,7 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
     const { user, logout } = useAuth();
     const { isDarkMode, toggleTheme } = useTheme();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const handleLogout = () => {
         logout();
@@ -20,7 +23,7 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
 
     return (
         <header
-            className="shadow-sm sticky top-0 z-50 backdrop-blur-sm transition-colors"
+            className="shadow-sm sticky top-0 z-50 backdrop-blur-sm transition-colors border-b border-border/10"
             style={{
                 backgroundColor: isDarkMode ? 'hsl(260deg 45% 11% / 80%)' : 'white'
             }}
@@ -29,20 +32,22 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
                 <div className="flex justify-between items-center">
                     {/* Logo */}
                     <div
-                        className="flex items-center space-x-3 cursor-pointer"
+                        className="flex items-center space-x-3 cursor-pointer group"
                         onClick={() => navigate('/')}
                     >
-                        <img src="/logo.png" alt="SubTracker Logo" className="h-10 w-auto" />
+                        <img src="/logo.png" alt="SubTracker Logo" className="h-10 w-auto group-hover:scale-105 transition-transform" />
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center space-x-4">
                         {/* Add Button */}
                         <div className="flex items-center space-x-2 sm:space-x-4">
+                            <LanguageSwitcher />
+
                             {/* Dark Mode Toggle */}
                             <button
                                 onClick={toggleTheme}
-                                className="p-2 sm:p-2.5 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                                className="p-2 sm:p-2.5 rounded-2xl bg-secondary/10 hover:bg-secondary/20 transition-all border border-border/50"
                                 title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                             >
                                 {isDarkMode ? (
@@ -55,7 +60,7 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
                             {/* Settings Button */}
                             <button
                                 onClick={() => window.location.href = '/settings'}
-                                className="p-2 sm:p-2.5 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                                className="p-2 sm:p-2.5 rounded-2xl bg-secondary/10 hover:bg-secondary/20 transition-all border border-border/50"
                                 title="Settings"
                             >
                                 <Settings className="w-5 h-5 text-gray-700 dark:text-gray-300" />
@@ -64,27 +69,27 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
                             {/* Add New Button */}
                             <button
                                 onClick={onAddClick}
-                                className="flex items-center px-3 py-2 sm:px-4 sm:py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all shadow-md font-medium text-sm sm:text-base"
+                                className="flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-2xl hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20 font-bold"
                             >
-                                <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
-                                <span className="hidden sm:inline">Add New</span>
-                                <span className="sm:hidden">Add</span>
+                                <Plus className="w-5 h-5 mr-2" />
+                                <span className="hidden sm:inline">{t('common.add_new')}</span>
+                                <span className="sm:hidden">{t('common.add_new')}</span>
                             </button>
                         </div>
 
                         {/* User Menu */}
-                        <div className="flex items-center space-x-3 border-l dark:border-gray-600 pl-4">
-                            <div className="text-right">
-                                <p className="text-sm font-semibold text-gray-900 dark:text-white">{user?.name}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">{user?.email}</p>
+                        <div className="flex items-center space-x-3 border-l border-border/20 pl-4">
+                            <div className="text-right hidden sm:block">
+                                <p className="text-sm font-bold text-foreground">{user?.name}</p>
+                                <p className="text-xs text-muted-foreground">{user?.email}</p>
                             </div>
-                            <div className="bg-primary-100 dark:bg-primary-900 p-2 rounded-full">
-                                <User className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                            <div className="bg-primary/10 p-2 rounded-2xl">
+                                <User className="w-5 h-5 text-primary" />
                             </div>
                             <button
                                 onClick={handleLogout}
-                                className="text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-500 transition-colors"
-                                title="Logout"
+                                className="p-2 hover:bg-red-500/10 text-muted-foreground hover:text-red-500 rounded-xl transition-all"
+                                title={t('auth.logout')}
                             >
                                 <LogOut className="w-5 h-5" />
                             </button>

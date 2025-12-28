@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserPlus, Mail, Lock, User, DollarSign, Loader } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
 const Register: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { register } = useAuth();
     const [formData, setFormData] = useState({
@@ -31,12 +33,12 @@ const Register: React.FC = () => {
 
         // Validation
         if (formData.password !== formData.confirmPassword) {
-            setError('Passwords do not match');
+            setError(t('auth.passwords_dont_match'));
             return;
         }
 
         if (formData.password.length < 6) {
-            setError('Password must be at least 6 characters');
+            setError(t('auth.password_too_short'));
             return;
         }
 
@@ -51,7 +53,7 @@ const Register: React.FC = () => {
             });
             navigate('/dashboard');
         } catch (err: any) {
-            setError(err.message || 'Registration failed');
+            setError(err.message || t('auth.registration_failed'));
         } finally {
             setLoading(false);
         }
@@ -71,8 +73,8 @@ const Register: React.FC = () => {
                         alt="SubTracker Logo"
                         className="h-20 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
                     />
-                    <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">Join SubTracker</h2>
-                    <p className="text-muted-foreground font-medium">Start tracking your subscriptions today</p>
+                    <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">{t('auth.create_account')}</h2>
+                    <p className="text-muted-foreground font-medium">{t('auth.track_all')}</p>
                 </div>
 
                 {/* Register Form */}
@@ -81,7 +83,7 @@ const Register: React.FC = () => {
                         <div>
                             <label htmlFor="name" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                 <User className="w-4 h-4 text-primary" />
-                                Full Name
+                                {t('auth.full_name')}
                             </label>
                             <input
                                 id="name"
@@ -99,7 +101,7 @@ const Register: React.FC = () => {
                         <div>
                             <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                 <Mail className="w-4 h-4 text-primary" />
-                                Email Address
+                                {t('auth.email_address')}
                             </label>
                             <input
                                 id="email"
@@ -118,7 +120,7 @@ const Register: React.FC = () => {
                             <div>
                                 <label htmlFor="password" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                     <Lock className="w-4 h-4 text-primary" />
-                                    Password
+                                    {t('auth.password')}
                                 </label>
                                 <input
                                     id="password"
@@ -135,7 +137,7 @@ const Register: React.FC = () => {
                             <div>
                                 <label htmlFor="confirmPassword" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                     <Lock className="w-4 h-4 text-primary" />
-                                    Confirm
+                                    {t('common.confirm')}
                                 </label>
                                 <input
                                     id="confirmPassword"
@@ -154,7 +156,7 @@ const Register: React.FC = () => {
                         <div>
                             <label htmlFor="home_currency" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                 <DollarSign className="w-4 h-4 text-primary" />
-                                Home Currency
+                                {t('auth.home_currency')}
                             </label>
                             <select
                                 id="home_currency"
@@ -187,12 +189,12 @@ const Register: React.FC = () => {
                             {loading ? (
                                 <>
                                     <Loader className="w-5 h-5 mr-2 animate-spin" />
-                                    Creating account...
+                                    {t('auth.creating_account')}
                                 </>
                             ) : (
                                 <>
                                     <UserPlus className="w-5 h-5 mr-2" />
-                                    Create Account
+                                    {t('auth.create_account')}
                                 </>
                             )}
                         </button>
@@ -200,9 +202,9 @@ const Register: React.FC = () => {
 
                     <div className="mt-8 text-center">
                         <p className="text-muted-foreground text-sm font-medium">
-                            Already have an account?{' '}
+                            {t('auth.already_have_account')}{' '}
                             <Link to="/login" className="text-primary hover:brightness-125 font-bold underline-offset-4 hover:underline transition-all">
-                                Log in
+                                {t('auth.log_in')}
                             </Link>
                         </p>
                     </div>
