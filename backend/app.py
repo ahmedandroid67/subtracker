@@ -4,7 +4,6 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from config import Config
 from models import db
-from services.notifications import mail
 from services.scheduler import start_scheduler
 
 def create_app():
@@ -16,7 +15,6 @@ def create_app():
     db.init_app(app)
     CORS(app, origins=Config.CORS_ORIGINS)
     JWTManager(app)
-    mail.init_app(app)
     
     # Register blueprints
     from routes.auth import auth_bp

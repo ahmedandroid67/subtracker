@@ -33,15 +33,9 @@ class Config:
         'http://localhost:5173,http://localhost:3000,https://subtracker.laaraichi.com'
     ).split(',')
     
-    # Email Settings (Flask-Mail)
-    MAIL_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
-    _mail_port = os.getenv('MAIL_PORT')
-    MAIL_PORT = int(_mail_port) if _mail_port and _mail_port.strip() else 587
-    MAIL_USE_TLS = os.getenv('MAIL_USE_TLS', 'True') == 'True'
-    MAIL_USE_SSL = os.getenv('MAIL_USE_SSL', 'False') == 'True'
-    MAIL_USERNAME = os.getenv('MAIL_USERNAME')
-    MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
-    MAIL_DEFAULT_SENDER = os.getenv('MAIL_DEFAULT_SENDER', 'noreply@subtracker.app')
+    # Email Settings (SendGrid)
+    SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
+    FROM_EMAIL = os.getenv('FROM_EMAIL', 'noreply@subtracker.app')
     
     # Exchange Rate API
     EXCHANGE_RATE_API_URL = 'https://api.exchangerate-api.com/v4/latest/'
