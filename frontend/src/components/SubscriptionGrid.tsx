@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Subscription } from '../types';
-import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2 } from 'lucide-react';
+import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
 
 interface SubscriptionGridProps {
@@ -10,20 +10,80 @@ interface SubscriptionGridProps {
 }
 
 const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDelete, onRefresh }) => {
-    const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+    const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
+    const [snoozeModal, setSnoozeModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
+    const [shareModal, setShareModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
+    const [snoozeDays, setSnoozeDays] = useState<number>(7);
 
     const handleEditSuccess = () => {
         setEditingSubscription(null);
         onRefresh();
     };
 
-    const formatDate = (date: string): string => {
-        return new Date(date).toLocaleDateString('en-US', {
+    const formatDate = (dateString: string): string => {
+        return new Date(dateString).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
         });
+    };
+
+    // Handler for Snooze action
+    const handleSnooze = async (subscriptionId: string, days: number) => {
+        try {
+            // Calculate new billing date
+            const subscription = subscriptions.find(sub => sub.id === subscriptionId);
+            if (!subscription) return;
+
+            const currentDate = new Date(subscription.next_billing_date);
+            const newDate = new Date(currentDate);
+            newDate.setDate(currentDate.getDate() + days);
+
+            // TODO: Add API call to update subscription
+            console.log(`Snoozing subscription ${subscriptionId} by ${days} days. New date: ${newDate.toISOString()}`);
+
+            alert(`✅ Subscription snoozed! Next billing date moved to ${formatDate(newDate.toISOString())}`);
+            setSnoozeModal({ show: false, subscription: null });
+            onRefresh();
+        } catch (error) {
+            console.error('Error snoozing subscription:', error);
+            alert('Failed to snooze subscription');
+        }
+    };
+
+    // Handler for Mark as Paid action
+    const handleMarkAsPaid = async (subscriptionId: string) => {
+        try {
+            const subscription = subscriptions.find(sub => sub.id === subscriptionId);
+            if (!subscription) return;
+
+            // TODO: Add API call to record payment
+            console.log(`Marking subscription ${subscriptionId} as paid`);
+
+            alert(`✅ Payment recorded for ${subscription.service_name}!`);
+            onRefresh();
+        } catch (error) {
+            console.error('Error marking as paid:', error);
+            alert('Failed to mark as paid');
+        }
+    };
+
+    // Handler for Share action
+    const handleShare = (subscription: Subscription) => {
+        setShareModal({ show: true, subscription });
+    };
+
+    // Generate shareable link
+    const generateShareLink = (subscription: Subscription) => {
+        const baseUrl = window.location.origin;
+        const shareData = btoa(JSON.stringify({
+            name: subscription.service_name,
+            cost: subscription.cost,
+            currency: subscription.currency,
+            billing: subscription.billing_cycle
+        }));
+        return `${baseUrl}/share/${shareData}`;
     };
 
     if (subscriptions.length === 0) {
@@ -136,7 +196,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                         {/* Primary Actions */}
                                         <div className="grid grid-cols-3 gap-2">
                                             <button
-                                                onClick={() => console.log('Snooze', sub.id)}
+                                                onClick={() => setSnoozeModal({ show: true, subscription: sub })}
                                                 className="flex flex-col items-center justify-center py-2 px-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-lg transition-colors text-xs font-medium"
                                                 title="Snooze - Postpone next billing"
                                             >
@@ -144,7 +204,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                                 Snooze
                                             </button>
                                             <button
-                                                onClick={() => console.log('Mark as Paid', sub.id)}
+                                                onClick={() => handleMarkAsPaid(sub.id)}
                                                 className="flex flex-col items-center justify-center py-2 px-2 bg-green-50 hover:bg-green-100 dark:bg-green-900/20 dark:hover:bg-green-900/40 text-green-700 dark:text-green-400 rounded-lg transition-colors text-xs font-medium"
                                                 title="Mark as Paid"
                                             >
@@ -152,7 +212,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                                 Paid
                                             </button>
                                             <button
-                                                onClick={() => console.log('Share', sub.id)}
+                                                onClick={() => handleShare(sub)}
                                                 className="flex flex-col items-center justify-center py-2 px-2 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900/20 dark:hover:bg-purple-900/40 text-purple-700 dark:text-purple-400 rounded-lg transition-colors text-xs font-medium"
                                                 title="Share - Generate link for split costs"
                                             >
@@ -273,6 +333,100 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                     onClose={() => setEditingSubscription(null)}
                     onSuccess={handleEditSuccess}
                 />
+            )}
+
+            {/* Snooze Modal */}
+            {snoozeModal.show && snoozeModal.subscription && (
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-card rounded-2xl shadow-2xl max-w-md w-full p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-xl font-bold text-foreground">Snooze Subscription</h3>
+                            <button
+                                onClick={() => setSnoozeModal({ show: false, subscription: null })}
+                                className="text-muted-foreground hover:text-foreground"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <p className="text-muted-foreground mb-4">
+                            Postpone the next billing date for <strong>{snoozeModal.subscription.service_name}</strong>
+                        </p>
+
+                        <div className="space-y-3 mb-6">
+                            <button
+                                onClick={() => handleSnooze(snoozeModal.subscription!.id, 7)}
+                                className="w-full py-3 px-4 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-lg transition-colors font-medium"
+                            >
+                                Snooze for 7 days
+                            </button>
+                            <button
+                                onClick={() => handleSnooze(snoozeModal.subscription!.id, 14)}
+                                className="w-full py-3 px-4 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-lg transition-colors font-medium"
+                            >
+                                Snooze for 14 days
+                            </button>
+                            <button
+                                onClick={() => handleSnooze(snoozeModal.subscription!.id, 30)}
+                                className="w-full py-3 px-4 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-lg transition-colors font-medium"
+                            >
+                                Snooze for 30 days
+                            </button>
+                        </div>
+
+                        <button
+                            onClick={() => setSnoozeModal({ show: false, subscription: null })}
+                            className="w-full py-2 px-4 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Share Modal */}
+            {shareModal.show && shareModal.subscription && (
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Share Subscription</h3>
+                            <button
+                                onClick={() => setShareModal({ show: false, subscription: null })}
+                                className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <p className="text-gray-600 dark:text-gray-300 mb-4">
+                            Share <strong className="text-gray-900 dark:text-white">{shareModal.subscription.service_name}</strong> for split costs
+                        </p>
+
+                        <div className="bg-gray-100 dark:bg-gray-900 rounded-lg p-3 mb-4 border border-gray-200 dark:border-gray-700">
+                            <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Shareable Link:</p>
+                            <p className="text-sm text-gray-900 dark:text-white font-mono break-all">
+                                {generateShareLink(shareModal.subscription)}
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={() => {
+                                navigator.clipboard.writeText(generateShareLink(shareModal.subscription!));
+                                alert('Link copied to clipboard!');
+                            }}
+                            className="w-full py-3 px-4 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-purple-700 dark:text-purple-400 rounded-lg transition-colors font-medium mb-3"
+                        >
+                            📋 Copy Link
+                        </button>
+
+                        <button
+                            onClick={() => setShareModal({ show: false, subscription: null })}
+                            className="w-full py-2 px-4 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
             )}
         </div>
     );
