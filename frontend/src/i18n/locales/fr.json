@@ -57,7 +57,14 @@
         "log_in": "Se connecter",
         "full_name": "Nom complet",
         "home_currency": "Devise principale",
-        "creating_account": "Création du compte..."
+        "creating_account": "Création du compte...",
+        "verify_your_email": "Vérifiez votre e-mail",
+        "verification_sent_desc": "Nous avons envoyé un lien de vérification à votre adresse e-mail.",
+        "back_to_login": "Retour à la connexion",
+        "passwords_dont_match": "Les mots de passe ne correspondent pas",
+        "password_too_short": "Le mot de passe doit comporter au moins 6 caractères",
+        "registration_failed": "Échec de l'enregistrement",
+        "login_failed": "Échec de la connexion"
     },
     "sms": {
         "title": "Notifications SMS",

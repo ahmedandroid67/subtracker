@@ -57,11 +57,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     const register = async (data: RegisterData) => {
         try {
-            const response = await authAPI.register(data);
-            setToken(response.access_token);
-            setUser(response.user);
-            localStorage.setItem('token', response.access_token);
-            localStorage.setItem('user', JSON.stringify(response.user));
+            await authAPI.register(data);
+            // No longer logging in automatically. User must verify email first.
         } catch (error: any) {
             throw new Error(error.response?.data?.error || 'Registration failed');
         }

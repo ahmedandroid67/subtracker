@@ -14,6 +14,10 @@ class User(db.Model):
     name = db.Column(db.String(255))
     home_currency = db.Column(db.String(3), default='USD')
     
+    # Verification Fields
+    is_verified = db.Column(db.Boolean, default=False)
+    verification_token = db.Column(db.String(64), nullable=True)
+    
     # SMS Notification Fields
     phone_number = db.Column(db.String(20))  # E.164 format: +1234567890
     phone_verified = db.Column(db.Boolean, default=False)
@@ -33,6 +37,7 @@ class User(db.Model):
             'email': self.email,
             'name': self.name,
             'home_currency': self.home_currency,
+            'is_verified': self.is_verified,
             'phone_number': self.phone_number,
             'phone_verified': self.phone_verified,
             'sms_enabled': self.sms_enabled,

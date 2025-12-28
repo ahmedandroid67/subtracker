@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, Mail, Lock, Loader } from 'lucide-react';
+import { LogIn, Mail, Lock, Loader, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { authAPI } from '../services/api';
 
 const Login: React.FC = () => {
     const { t } = useTranslation();
@@ -12,19 +13,42 @@ const Login: React.FC = () => {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showResend, setShowResend] = useState(false);
+    const [resendLoading, setResendLoading] = useState(false);
+    const [resendMessage, setResendMessage] = useState('');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setShowResend(false);
+        setResendMessage('');
         setLoading(true);
 
         try {
             await login({ email, password });
             navigate('/dashboard');
         } catch (err: any) {
+            // Check if backend returned not_verified: True
+            if (err.response?.status === 403 && err.response?.data?.not_verified) {
+                setShowResend(true);
+            }
             setError(err.message || t('auth.login_failed'));
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleResend = async () => {
+        setResendLoading(true);
+        setResendMessage('');
+        try {
+            const response = await authAPI.resendVerification(email);
+            setResendMessage(response.message);
+            setShowResend(false);
+        } catch (err: any) {
+            setError(err.response?.data?.error || 'Failed to resend verification link.');
+        } finally {
+            setResendLoading(false);
         }
     };
 
@@ -92,9 +116,33 @@ const Login: React.FC = () => {
                         </div>
 
                         {error && (
-                            <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
-                                <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
-                                {error}
+                            <div className="space-y-3">
+                                <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                    <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
+                                    {error}
+                                </div>
+                                {showResend && (
+                                    <button
+                                        type="button"
+                                        onClick={handleResend}
+                                        disabled={resendLoading}
+                                        className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2 ml-1"
+                                    >
+                                        {resendLoading ? (
+                                            <Loader className="w-3.5 h-3.5 animate-spin" />
+                                        ) : (
+                                            <RefreshCw className="w-3.5 h-3.5" />
+                                        )}
+                                        Resend verification email
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {resendMessage && (
+                            <div className="bg-green-500/10 border border-green-500/20 text-green-500 px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
+                                {resendMessage}
                             </div>
                         )}
 

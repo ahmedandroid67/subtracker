@@ -1,8 +1,77 @@
 from flask_mail import Message, Mail
 from models import db, Subscription, NotificationLog, User
 from datetime import datetime, timedelta
+from config import Config
 
 mail = Mail()
+
+def send_verification_email(user, token):
+    """Send email verification link to new user"""
+    try:
+        verify_url = f"{Config.FRONTEND_URL}/verify-email?token={token}"
+        
+        subject = "Welcome to SubTracker - Verify Your Email"
+        
+        body = f"""
+Hello {user.name or 'there'},
+
+Welcome to SubTracker! Please verify your email address to get started.
+
+Click the link below to verify:
+{verify_url}
+
+If you didn't create an account, you can safely ignore this email.
+
+Best regards,
+SubTracker Team
+        """
+        
+        html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .button {{
+            display: inline-block;
+            background: #6366f1;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+        }}
+    </style>
+</head>
+<body style="font-family: sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #6366f1;">Verify Your Email</h1>
+        <p>Hello {user.name or 'there'},</p>
+        <p>Welcome to SubTracker! Please verify your email address to start tracking your subscriptions.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{verify_url}" class="button" style="color: white !important;">Verify Email Address</a>
+        </p>
+        <p>Or copy and paste this link: <br> {verify_url}</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+        <p style="font-size: 12px; color: #777; text-align: center;">
+            SubTracker - Manage your subscriptions with ease.
+        </p>
+    </div>
+</body>
+</html>
+        """
+        
+        msg = Message(
+            subject=subject,
+            recipients=[user.email],
+            body=body,
+            html=html
+        )
+        
+        mail.send(msg)
+        return True
+    except Exception as e:
+        print(f"Error sending verification email: {e}")
+        return False
 
 def send_renewal_reminder(subscription, user):
     """Send email reminder for upcoming subscription renewal"""

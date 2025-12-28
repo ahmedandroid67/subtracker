@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserPlus, Mail, Lock, User, DollarSign, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,6 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
 const Register: React.FC = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { register } = useAuth();
     const [formData, setFormData] = useState({
         name: '',
@@ -19,6 +18,7 @@ const Register: React.FC = () => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [success, setSuccess] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         setFormData({
@@ -51,7 +51,7 @@ const Register: React.FC = () => {
                 password: formData.password,
                 home_currency: formData.home_currency,
             });
-            navigate('/dashboard');
+            setSuccess(true);
         } catch (err: any) {
             setError(err.message || t('auth.registration_failed'));
         } finally {
@@ -73,141 +73,168 @@ const Register: React.FC = () => {
                         alt="SubTracker Logo"
                         className="h-20 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
                     />
-                    <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">{t('auth.create_account')}</h2>
-                    <p className="text-muted-foreground font-medium">{t('auth.track_all')}</p>
+                    <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">
+                        {success ? t('auth.verify_your_email') : t('auth.create_account')}
+                    </h2>
+                    <p className="text-muted-foreground font-medium">
+                        {success ? t('auth.verification_sent_desc') : t('auth.track_all')}
+                    </p>
                 </div>
 
                 {/* Register Form */}
                 <div className="card p-8 backdrop-blur-xl border-white/10 shadow-2xl">
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div>
-                            <label htmlFor="name" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
-                                <User className="w-4 h-4 text-primary" />
-                                {t('auth.full_name')}
-                            </label>
-                            <input
-                                id="name"
-                                name="name"
-                                type="text"
-                                value={formData.name}
-                                onChange={handleChange}
-                                required
-                                className="input-field"
-                                placeholder="John Doe"
-                                disabled={loading}
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
-                                <Mail className="w-4 h-4 text-primary" />
-                                {t('auth.email_address')}
-                            </label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                required
-                                className="input-field"
-                                placeholder="you@example.com"
-                                disabled={loading}
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label htmlFor="password" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
-                                    <Lock className="w-4 h-4 text-primary" />
-                                    {t('auth.password')}
-                                </label>
-                                <input
-                                    id="password"
-                                    name="password"
-                                    type="password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    required
-                                    className="input-field"
-                                    placeholder="••••••••"
-                                    disabled={loading}
-                                />
+                    {success ? (
+                        <div className="text-center space-y-6">
+                            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Mail className="w-10 h-10 text-primary animate-bounce" />
                             </div>
-                            <div>
-                                <label htmlFor="confirmPassword" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
-                                    <Lock className="w-4 h-4 text-primary" />
-                                    {t('common.confirm')}
-                                </label>
-                                <input
-                                    id="confirmPassword"
-                                    name="confirmPassword"
-                                    type="password"
-                                    value={formData.confirmPassword}
-                                    onChange={handleChange}
-                                    required
-                                    className="input-field"
-                                    placeholder="••••••••"
-                                    disabled={loading}
-                                />
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-bold text-foreground">Check your inbox!</h3>
+                                <p className="text-muted-foreground">
+                                    We've sent a verification link to <span className="text-primary font-semibold">{formData.email}</span>.
+                                    Please click the link to activate your account.
+                                </p>
                             </div>
-                        </div>
-
-                        <div>
-                            <label htmlFor="home_currency" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
-                                <DollarSign className="w-4 h-4 text-primary" />
-                                {t('auth.home_currency')}
-                            </label>
-                            <select
-                                id="home_currency"
-                                name="home_currency"
-                                value={formData.home_currency}
-                                onChange={handleChange}
-                                className="input-field appearance-none"
-                                disabled={loading}
+                            <Link
+                                to="/login"
+                                className="btn-primary w-full inline-block py-4 text-center mt-6"
                             >
-                                {CURRENCIES.map((currency) => (
-                                    <option key={currency} value={currency} className="dark:bg-gray-800">
-                                        {currency}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {error && (
-                            <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
-                                <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
-                                {error}
-                            </div>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="btn-primary w-full flex items-center justify-center py-4 text-lg shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all mt-4"
-                        >
-                            {loading ? (
-                                <>
-                                    <Loader className="w-5 h-5 mr-2 animate-spin" />
-                                    {t('auth.creating_account')}
-                                </>
-                            ) : (
-                                <>
-                                    <UserPlus className="w-5 h-5 mr-2" />
-                                    {t('auth.create_account')}
-                                </>
-                            )}
-                        </button>
-                    </form>
-
-                    <div className="mt-8 text-center">
-                        <p className="text-muted-foreground text-sm font-medium">
-                            {t('auth.already_have_account')}{' '}
-                            <Link to="/login" className="text-primary hover:brightness-125 font-bold underline-offset-4 hover:underline transition-all">
-                                {t('auth.log_in')}
+                                {t('auth.back_to_login')}
                             </Link>
-                        </p>
-                    </div>
+                        </div>
+                    ) : (
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <label htmlFor="name" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                    <User className="w-4 h-4 text-primary" />
+                                    {t('auth.full_name')}
+                                </label>
+                                <input
+                                    id="name"
+                                    name="name"
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    required
+                                    className="input-field"
+                                    placeholder="John Doe"
+                                    disabled={loading}
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                    <Mail className="w-4 h-4 text-primary" />
+                                    {t('auth.email_address')}
+                                </label>
+                                <input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    required
+                                    className="input-field"
+                                    placeholder="you@example.com"
+                                    disabled={loading}
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label htmlFor="password" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                        <Lock className="w-4 h-4 text-primary" />
+                                        {t('auth.password')}
+                                    </label>
+                                    <input
+                                        id="password"
+                                        name="password"
+                                        type="password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        required
+                                        className="input-field"
+                                        placeholder="••••••••"
+                                        disabled={loading}
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="confirmPassword" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                        <Lock className="w-4 h-4 text-primary" />
+                                        {t('common.confirm')}
+                                    </label>
+                                    <input
+                                        id="confirmPassword"
+                                        name="confirmPassword"
+                                        type="password"
+                                        value={formData.confirmPassword}
+                                        onChange={handleChange}
+                                        required
+                                        className="input-field"
+                                        placeholder="••••••••"
+                                        disabled={loading}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="home_currency" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                    <DollarSign className="w-4 h-4 text-primary" />
+                                    {t('auth.home_currency')}
+                                </label>
+                                <select
+                                    id="home_currency"
+                                    name="home_currency"
+                                    value={formData.home_currency}
+                                    onChange={handleChange}
+                                    className="input-field appearance-none"
+                                    disabled={loading}
+                                >
+                                    {CURRENCIES.map((currency) => (
+                                        <option key={currency} value={currency} className="dark:bg-gray-800">
+                                            {currency}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {error && (
+                                <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                    <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
+                                    {error}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="btn-primary w-full flex items-center justify-center py-4 text-lg shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all mt-4"
+                            >
+                                {loading ? (
+                                    <>
+                                        <Loader className="w-5 h-5 mr-2 animate-spin" />
+                                        {t('auth.creating_account')}
+                                    </>
+                                ) : (
+                                    <>
+                                        <UserPlus className="w-5 h-5 mr-2" />
+                                        {t('auth.create_account')}
+                                    </>
+                                )}
+                            </button>
+                        </form>
+                    )}
+
+                    {!success && (
+                        <div className="mt-8 text-center">
+                            <p className="text-muted-foreground text-sm font-medium">
+                                {t('auth.already_have_account')}{' '}
+                                <Link to="/login" className="text-primary hover:brightness-125 font-bold underline-offset-4 hover:underline transition-all">
+                                    {t('auth.log_in')}
+                                </Link>
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

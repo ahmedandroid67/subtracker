@@ -46,13 +46,23 @@ api.interceptors.response.use(
 
 // Authentication
 export const authAPI = {
-    register: async (data: RegisterData): Promise<AuthResponse> => {
-        const response = await api.post<AuthResponse>('/auth/register', data);
+    register: async (data: RegisterData): Promise<{ message: string }> => {
+        const response = await api.post<{ message: string }>('/auth/register', data);
         return response.data;
     },
 
     login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
         const response = await api.post<AuthResponse>('/auth/login', credentials);
+        return response.data;
+    },
+
+    verifyEmail: async (token: string): Promise<{ message: string }> => {
+        const response = await api.get<{ message: string }>(`/auth/verify-email?token=${token}`);
+        return response.data;
+    },
+
+    resendVerification: async (email: string): Promise<{ message: string }> => {
+        const response = await api.post<{ message: string }>('/auth/resend-verification', { email });
         return response.data;
     },
 

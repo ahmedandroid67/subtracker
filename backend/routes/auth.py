@@ -1,8 +1,10 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 import bcrypt
+import uuid
 from models import db, User
 from config import Config
+from services.notifications import send_verification_email
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -33,23 +35,27 @@ def register():
         # Hash password using bcrypt
         password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(rounds=12))
         
+        # Create verification token
+        verification_token = str(uuid.uuid4())
+        
         # Create new user
         new_user = User(
             email=email,
             password_hash=password_hash.decode('utf-8'),
             name=name if name else None,
-            home_currency=home_currency
+            home_currency=home_currency,
+            is_verified=False,
+            verification_token=verification_token
         )
         
         db.session.add(new_user)
         db.session.commit()
         
-        # Create access token
-        access_token = create_access_token(identity=new_user.id)
+        # Send verification email
+        send_verification_email(new_user, verification_token)
         
         return jsonify({
-            'access_token': access_token,
-            'user': new_user.to_dict()
+            'message': 'Registration successful! Please check your email to verify your account.'
         }), 201
         
     except Exception as e:
@@ -78,6 +84,13 @@ def login():
         # Verify password
         if not bcrypt.checkpw(password.encode('utf-8'), user.password_hash.encode('utf-8')):
             return jsonify({'error': 'Invalid email or password'}), 401
+            
+        # Check if verified
+        if not user.is_verified:
+            return jsonify({
+                'error': 'Email not verified. Please check your inbox or resend the verification email.',
+                'not_verified': True
+            }), 403
         
         # Create access token
         access_token = create_access_token(identity=user.id)
@@ -86,6 +99,60 @@ def login():
             'access_token': access_token,
             'user': user.to_dict()
         }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@auth_bp.route('/verify-email', methods=['GET'])
+def verify_email():
+    """Verify user's email address"""
+    try:
+        token = request.args.get('token')
+        if not token:
+            return jsonify({'error': 'Verification token is required'}), 400
+            
+        user = User.query.filter_by(verification_token=token).first()
+        if not user:
+            return jsonify({'error': 'Invalid or expired verification token'}), 400
+            
+        user.is_verified = True
+        user.verification_token = None
+        db.session.commit()
+        
+        return jsonify({'message': 'Email verified successfully! You can now log in.'}), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@auth_bp.route('/resend-verification', methods=['POST'])
+def resend_verification():
+    """Resend email verification link"""
+    try:
+        data = request.get_json()
+        if not data or not data.get('email'):
+            return jsonify({'error': 'Email is required'}), 400
+            
+        email = data.get('email').lower().strip()
+        user = User.query.filter_by(email=email).first()
+        
+        if not user:
+            # For security, we don't reveal if the email exists
+            return jsonify({'message': 'If an account exists with this email, a verification link has been sent.'}), 200
+            
+        if user.is_verified:
+            return jsonify({'error': 'Email is already verified'}), 400
+            
+        # Create new verification token
+        verification_token = str(uuid.uuid4())
+        user.verification_token = verification_token
+        db.session.commit()
+        
+        # Send verification email
+        send_verification_email(user, verification_token)
+        
+        return jsonify({'message': 'Verification link sent!'}), 200
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500

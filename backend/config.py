@@ -35,7 +35,8 @@ class Config:
     
     # Email Settings (Flask-Mail)
     MAIL_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
-    MAIL_PORT = int(os.getenv('MAIL_PORT', 587))
+    _mail_port = os.getenv('MAIL_PORT')
+    MAIL_PORT = int(_mail_port) if _mail_port and _mail_port.strip() else 587
     MAIL_USE_TLS = os.getenv('MAIL_USE_TLS', 'True') == 'True'
     MAIL_USE_SSL = os.getenv('MAIL_USE_SSL', 'False') == 'True'
     MAIL_USERNAME = os.getenv('MAIL_USERNAME')
@@ -49,3 +50,6 @@ class Config:
     SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD']
     DEFAULT_CURRENCY = 'USD'
     DEFAULT_REMINDER_DAYS = 3
+    
+    # Frontend URL
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')

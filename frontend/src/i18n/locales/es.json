@@ -57,7 +57,14 @@
         "log_in": "Iniciar sesión",
         "full_name": "Nombre completo",
         "home_currency": "Moneda principal",
-        "creating_account": "Creando cuenta..."
+        "creating_account": "Creando cuenta...",
+        "verify_your_email": "Verifica tu correo electrónico",
+        "verification_sent_desc": "Hemos enviado un enlace de verificación a tu dirección de correo electrónico.",
+        "back_to_login": "Volver al inicio de sesión",
+        "passwords_dont_match": "Las contraseñas no coinciden",
+        "password_too_short": "La contraseña debe tener al menos 6 caracteres",
+        "registration_failed": "Error en el registro",
+        "login_failed": "Error en el inicio de sesión"
     },
     "sms": {
         "title": "Notificaciones SMS",

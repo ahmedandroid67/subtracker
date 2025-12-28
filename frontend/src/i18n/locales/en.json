@@ -57,7 +57,14 @@
         "log_in": "Log In",
         "full_name": "Full Name",
         "home_currency": "Home Currency",
-        "creating_account": "Creating account..."
+        "creating_account": "Creating account...",
+        "verify_your_email": "Verify Your Email",
+        "verification_sent_desc": "We've sent a verification link to your email address.",
+        "back_to_login": "Back to Login",
+        "passwords_dont_match": "Passwords do not match",
+        "password_too_short": "Password must be at least 6 characters",
+        "registration_failed": "Registration failed",
+        "login_failed": "Login failed"
     },
     "sms": {
         "title": "SMS Notifications",
