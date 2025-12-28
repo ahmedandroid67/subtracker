@@ -14,7 +14,6 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
     const [snoozeModal, setSnoozeModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
     const [shareModal, setShareModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
-    const [snoozeDays, setSnoozeDays] = useState<number>(7);
 
     const handleEditSuccess = () => {
         setEditingSubscription(null);

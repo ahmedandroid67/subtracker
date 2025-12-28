@@ -12,7 +12,6 @@ const StatsCards: React.FC<StatsCardsProps> = ({
     monthlyTotal,
     currency,
     activeCount,
-    upcomingCount,
 }) => {
     // Calculate yearly total (12 months projection)
     const yearlyTotal = monthlyTotal * 12;

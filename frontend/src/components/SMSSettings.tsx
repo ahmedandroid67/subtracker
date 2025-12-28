@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Phone, Check, X, Loader } from 'lucide-react';
+import { Bell, Phone, Check, Loader } from 'lucide-react';
 
 interface SMSSettingsProps {
     phoneNumber: string | null;

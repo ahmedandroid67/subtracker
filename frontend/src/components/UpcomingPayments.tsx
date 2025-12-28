@@ -4,10 +4,9 @@ import { Calendar, Clock } from 'lucide-react';
 
 interface UpcomingPaymentsProps {
     subscriptions: Subscription[];
-    homeCurrency: string;
 }
 
-const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions, homeCurrency }) => {
+const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) => {
     const getDaysUntil = (date: string): number => {
         const today = new Date();
         const nextBilling = new Date(date);

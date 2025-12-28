@@ -153,7 +153,6 @@ const Dashboard: React.FC = () => {
                 {upcomingSubscriptions.length > 0 && (
                     <UpcomingPayments
                         subscriptions={upcomingSubscriptions}
-                        homeCurrency={user?.home_currency || 'USD'}
                     />
                 )}
 

@@ -186,3 +186,30 @@ class NotificationLog(db.Model):
             'sent_at': self.sent_at.isoformat() if self.sent_at else None,
             'delivered': self.delivered
         }
+
+
+class PushSubscription(db.Model):
+    """Model for storing browser push notification subscriptions"""
+    __tablename__ = 'push_subscriptions'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    
+    endpoint = db.Column(db.Text, nullable=False)
+    p256dh = db.Column(db.String(255), nullable=False)
+    auth = db.Column(db.String(255), nullable=False)
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    user_ref = db.relationship('User', backref=db.backref('push_subscriptions', lazy=True, cascade='all, delete-orphan'))
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'endpoint': self.endpoint,
+            'p256dh': self.p256dh,
+            'auth': self.auth,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }

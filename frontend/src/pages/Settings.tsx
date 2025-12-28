@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import SMSSettings from '../components/SMSSettings';
+import PushSettings from '../components/PushSettings';
 import PaymentMethodsManager from '../components/PaymentMethodsManager';
 import { User, Bell, Globe, CreditCard } from 'lucide-react';
 import axios from 'axios';
@@ -163,6 +164,9 @@ const Settings: React.FC = () => {
                                 smsReminderDays={user?.sms_reminder_days || 1}
                                 onUpdate={handleUpdateSMSSettings}
                             />
+
+                            {/* Browser Push Notifications */}
+                            <PushSettings />
                         </>
                     )}
 

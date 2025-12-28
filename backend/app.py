@@ -23,12 +23,14 @@ def create_app():
     from routes.analytics import analytics_bp
     from routes.sms import sms_bp
     from routes.payment_methods import payment_methods_bp
+    from routes.notifications import notifications_bp
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(subscriptions_bp, url_prefix='/api/subscriptions')
     app.register_blueprint(analytics_bp, url_prefix='/api/analytics')
     app.register_blueprint(sms_bp, url_prefix='/api/sms')
     app.register_blueprint(payment_methods_bp, url_prefix='/api/payment-methods')
+    app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     
     # Create database tables
     with app.app_context():
