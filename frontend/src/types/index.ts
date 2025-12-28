@@ -1,8 +1,12 @@
 export interface User {
     id: string;
     email: string;
-    name: string;
-    home_currency: string;
+    name?: string;
+    home_currency?: string;
+    phone_number?: string;
+    phone_verified?: boolean;
+    sms_enabled?: boolean;
+    sms_reminder_days?: number;
     created_at: string;
 }
 

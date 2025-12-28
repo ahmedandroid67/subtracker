@@ -1,0 +1,272 @@
+import React, { useState, useEffect } from 'react';
+import { CreditCard, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import axios from 'axios';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+interface PaymentMethod {
+    id: string;
+    name: string;
+    last4: string;
+    brand: string;
+    expiry_month: number;
+    expiry_year: number;
+    is_expiring_soon: boolean;
+}
+
+interface Subscription {
+    id: string;
+    service_name: string;
+    payment_method_id: string | null;
+}
+
+const PaymentMethodsManager: React.FC = () => {
+    const [methods, setMethods] = useState<PaymentMethod[]>([]);
+    const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [showAdd, setShowAdd] = useState(false);
+    const [newCard, setNewCard] = setNewCardState();
+
+    function setNewCardState() {
+        return useState({
+            name: '',
+            last4: '',
+            brand: 'Visa',
+            expiry_month: 1,
+            expiry_year: new Date().getFullYear()
+        });
+    }
+
+    const fetchData = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const [methodsRes, subsRes] = await Promise.all([
+                axios.get(`${API_URL}/payment-methods`, { headers: { Authorization: `Bearer ${token}` } }),
+                axios.get(`${API_URL}/subscriptions`, { headers: { Authorization: `Bearer ${token}` } })
+            ]);
+            setMethods(methodsRes.data);
+            setSubscriptions(subsRes.data);
+        } catch (err) {
+            console.error('Failed to fetch data', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const handleAddCard = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            await axios.post(`${API_URL}/payment-methods`, newCard, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setShowAdd(false);
+            fetchData();
+        } catch (err) {
+            console.error('Failed to add card', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeleteCard = async (id: string) => {
+        if (!confirm('Are you sure you want to delete this card?')) return;
+        try {
+            const token = localStorage.getItem('token');
+            await axios.delete(`${API_URL}/payment-methods/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            fetchData();
+        } catch (err) {
+            console.error('Failed to delete card', err);
+        }
+    };
+
+    const handleBulkLink = async (cardId: string, subscriptionIds: string[]) => {
+        try {
+            const token = localStorage.getItem('token');
+            await axios.put(`${API_URL}/payment-methods/${cardId}/bulk-update`, {
+                subscription_ids: subscriptionIds
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            fetchData();
+        } catch (err) {
+            console.error('Failed to update subscriptions', err);
+        }
+    };
+
+    return (
+        <div className="card p-6">
+            <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                        <CreditCard className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                        <h3 className="text-lg font-bold text-foreground">Payment Methods</h3>
+                        <p className="text-sm text-muted-foreground">Manage cards linked to your subscriptions</p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => setShowAdd(!showAdd)}
+                    className="btn-secondary flex items-center gap-2"
+                >
+                    <Plus className="w-4 h-4" />
+                    Add Card
+                </button>
+            </div>
+
+            {showAdd && (
+                <form onSubmit={handleAddCard} className="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Card Nickname</label>
+                            <input
+                                required
+                                type="text"
+                                placeholder="Main Visa"
+                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                value={newCard.name}
+                                onChange={e => setNewCard({ ...newCard, name: e.target.value })}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Last 4 Digits</label>
+                            <input
+                                required
+                                type="text"
+                                maxLength={4}
+                                placeholder="4242"
+                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                value={newCard.last4}
+                                onChange={e => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '') })}
+                            />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Brand</label>
+                            <select
+                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                value={newCard.brand}
+                                onChange={e => setNewCard({ ...newCard, brand: e.target.value })}
+                            >
+                                <option>Visa</option>
+                                <option>Mastercard</option>
+                                <option>Amex</option>
+                                <option>Discover</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Expiry Month</label>
+                            <select
+                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                value={newCard.expiry_month}
+                                onChange={e => setNewCard({ ...newCard, expiry_month: parseInt(e.target.value) })}
+                            >
+                                {Array.from({ length: 12 }, (_, i) => (
+                                    <option key={i + 1} value={i + 1}>{i + 1}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Expiry Year</label>
+                            <input
+                                type="number"
+                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                value={newCard.expiry_year}
+                                onChange={e => setNewCard({ ...newCard, expiry_year: parseInt(e.target.value) })}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2">Cancel</button>
+                        <button type="submit" className="btn-primary">Save Card</button>
+                    </div>
+                </form>
+            )}
+
+            <div className="space-y-6">
+                {methods.map(card => {
+                    const linkedSubs = subscriptions.filter(s => s.payment_method_id === card.id);
+                    const unlinkedSubs = subscriptions.filter(s => s.payment_method_id !== card.id);
+
+                    return (
+                        <div key={card.id} className="p-4 bg-gray-50 dark:bg-gray-800/30 rounded-lg border dark:border-gray-700/50">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-8 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center font-bold text-xs uppercase text-foreground">
+                                        {card.brand}
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-foreground">{card.name}</p>
+                                        <p className="text-sm text-muted-foreground">•••• {card.last4} | Exp: {card.expiry_month}/{card.expiry_year}</p>
+                                    </div>
+                                    {card.is_expiring_soon && (
+                                        <div className="flex items-center gap-1 text-amber-500 bg-amber-500/10 px-2 py-1 rounded text-xs font-medium">
+                                            <AlertTriangle className="w-3 h-3" />
+                                            Expiring Soon
+                                        </div>
+                                    )}
+                                </div>
+                                <button onClick={() => handleDeleteCard(card.id)} className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors">
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            {/* Linked Subscriptions */}
+                            <div className="pl-16 space-y-2">
+                                <div className="text-sm font-medium text-muted-foreground mb-2">Linked Subscriptions ({linkedSubs.length}):</div>
+                                {linkedSubs.length > 0 ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        {linkedSubs.map(sub => (
+                                            <span key={sub.id} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium border border-primary/20">
+                                                {sub.service_name}
+                                            </span>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="text-xs text-muted-foreground/60 italic">No subscriptions linked to this card.</div>
+                                )}
+
+                                {unlinkedSubs.length > 0 && (
+                                    <div className="mt-4 pt-4 border-t dark:border-gray-700/50">
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-tight">Bulk Link Subscriptions:</label>
+                                        <select
+                                            className="w-full md:w-auto text-xs px-2 py-1.5 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded focus:ring-1 focus:ring-primary outline-none"
+                                            onChange={(e) => {
+                                                if (e.target.value) {
+                                                    handleBulkLink(card.id, [e.target.value]);
+                                                    e.target.value = '';
+                                                }
+                                            }}
+                                        >
+                                            <option value="">Select subscription to link...</option>
+                                            {unlinkedSubs.map(sub => (
+                                                <option key={sub.id} value={sub.id}>{sub.service_name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })}
+
+                {methods.length === 0 && !loading && (
+                    <div className="text-center py-6 text-muted-foreground">
+                        No payment methods added yet.
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default PaymentMethodsManager;

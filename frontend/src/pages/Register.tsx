@@ -61,12 +61,14 @@ const Register: React.FC = () => {
         <div className="min-h-screen flex items-center justify-center px-4 py-12">
             <div className="max-w-md w-full">
                 {/* Logo/Header */}
-                <div className="text-center mb-8">
-                    <div className="inline-block bg-gradient-primary p-4 rounded-2xl shadow-xl mb-4">
-                        <h1 className="text-4xl font-bold text-white">📊</h1>
-                    </div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-2">Create Your Account</h2>
-                    <p className="text-gray-600">Start tracking your subscriptions today</p>
+                <div className="text-center mb-10">
+                    <img
+                        src="/src/assets/logo.png"
+                        alt="SubTracker Logo"
+                        className="h-24 mx-auto mb-6 transform hover:scale-105 transition-transform duration-300"
+                    />
+                    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Join SubTracker</h2>
+                    <p className="text-gray-600 dark:text-gray-400">Start tracking your subscriptions today</p>
                 </div>
 
                 {/* Register Form */}

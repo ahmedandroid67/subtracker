@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import type { CategoryBreakdown } from '../types';
 import { Loader } from 'lucide-react';
@@ -42,9 +42,9 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
 
     if (data.length === 0) {
         return (
-            <div className="card h-full">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Spending by Category</h3>
-                <p className="text-gray-500 dark:text-gray-400 text-center py-12">
+            <div className="card h-full flex flex-col items-center justify-center py-12">
+                <h3 className="text-xl font-bold text-foreground mb-4">Spending by Category</h3>
+                <p className="text-muted-foreground text-center">
                     No data available. Add subscriptions to see category breakdown.
                 </p>
             </div>
@@ -61,7 +61,7 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
                     <ResponsiveContainer width={200} height={200}>
                         <PieChart>
                             <Pie
-                                data={data}
+                                data={data as any}
                                 cx="50%"
                                 cy="50%"
                                 innerRadius={60}
@@ -69,12 +69,12 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
                                 paddingAngle={2}
                                 dataKey="total"
                             >
-                                {data.map((entry, index) => (
+                                {data.map((_, index) => (
                                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                 ))}
                             </Pie>
                             <Tooltip
-                                formatter={(value: number) => `${value.toFixed(2)} ${homeCurrency}`}
+                                formatter={(value: number | undefined) => `${(value || 0).toFixed(2)} ${homeCurrency}`}
                                 contentStyle={{
                                     backgroundColor: 'rgba(255, 255, 255, 0.95)',
                                     border: 'none',

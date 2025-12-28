@@ -10,6 +10,7 @@ import AddSubscriptionModal from '../components/AddSubscriptionModal';
 import SpendingByCategory from '../components/SpendingByCategory';
 import SpendingTrends from '../components/SpendingTrends';
 import FilterControls from '../components/FilterControls';
+import PaymentExpiryAlert from '../components/PaymentExpiryAlert';
 import { Loader } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
@@ -128,6 +129,9 @@ const Dashboard: React.FC = () => {
             <Header onAddClick={() => setShowAddModal(true)} />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Expiry Alerts */}
+                <PaymentExpiryAlert />
+
                 {/* Stats Cards */}
                 <StatsCards
                     monthlyTotal={monthlyTotal?.total || 0}
@@ -139,7 +143,10 @@ const Dashboard: React.FC = () => {
                 {/* Analytics Charts */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                     <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
-                    <SpendingTrends homeCurrency={user?.home_currency || 'USD'} />
+                    <SpendingTrends
+                        homeCurrency={user?.home_currency || 'USD'}
+                        hasData={subscriptions.length > 0}
+                    />
                 </div>
 
                 {/* Upcoming Payments */}

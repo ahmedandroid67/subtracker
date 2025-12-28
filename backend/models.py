@@ -13,10 +13,18 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     name = db.Column(db.String(255))
     home_currency = db.Column(db.String(3), default='USD')
+    
+    # SMS Notification Fields
+    phone_number = db.Column(db.String(20))  # E.164 format: +1234567890
+    phone_verified = db.Column(db.Boolean, default=False)
+    sms_enabled = db.Column(db.Boolean, default=False)
+    sms_reminder_days = db.Column(db.Integer, default=1)  # Default: text 1 day before
+    
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
     subscriptions = db.relationship('Subscription', backref='user', lazy=True, cascade='all, delete-orphan')
+    payment_methods = db.relationship('PaymentMethod', backref='user', lazy=True, cascade='all, delete-orphan')
     
     def to_dict(self):
         """Convert user to dictionary for JSON serialization"""
@@ -25,6 +33,53 @@ class User(db.Model):
             'email': self.email,
             'name': self.name,
             'home_currency': self.home_currency,
+            'phone_number': self.phone_number,
+            'phone_verified': self.phone_verified,
+            'sms_enabled': self.sms_enabled,
+            'sms_reminder_days': self.sms_reminder_days,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class PaymentMethod(db.Model):
+    """Payment method (Card) model"""
+    __tablename__ = 'payment_methods'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    
+    name = db.Column(db.String(255), nullable=False) # e.g. "Main Visa", "Business Amex"
+    last4 = db.Column(db.String(4), nullable=False)
+    brand = db.Column(db.String(50)) # e.g. "visa", "mastercard"
+    expiry_month = db.Column(db.Integer, nullable=False)
+    expiry_year = db.Column(db.Integer, nullable=False)
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    subscriptions = db.relationship('Subscription', backref='payment_method', lazy=True)
+    
+    def is_expiring_soon(self):
+        """Check if card expires in the next 30 days"""
+        today = datetime.utcnow().date()
+        # Card expires at the end of the expiry month
+        if self.expiry_month == 12:
+            expiry_date = datetime(self.expiry_year + 1, 1, 1).date()
+        else:
+            expiry_date = datetime(self.expiry_year, self.expiry_month + 1, 1).date()
+        
+        diff = (expiry_date - today).days
+        return 0 <= diff <= 30
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'last4': self.last4,
+            'brand': self.brand,
+            'expiry_month': self.expiry_month,
+            'expiry_year': self.expiry_year,
+            'is_expiring_soon': self.is_expiring_soon(),
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 
@@ -35,6 +90,7 @@ class Subscription(db.Model):
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    payment_method_id = db.Column(db.String(36), db.ForeignKey('payment_methods.id', ondelete='SET NULL'), nullable=True)
     
     # Basic Info
     service_name = db.Column(db.String(255), nullable=False)
@@ -85,6 +141,7 @@ class Subscription(db.Model):
         return {
             'id': self.id,
             'user_id': self.user_id,
+            'payment_method_id': self.payment_method_id,
             'service_name': self.service_name,
             'logo': self.logo,
             'color': self.color,

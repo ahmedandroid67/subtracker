@@ -3,6 +3,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 interface SpendingTrendsProps {
     homeCurrency: string;
+    hasData: boolean;
 }
 
 // Mock data for now - this would come from the backend in a real implementation
@@ -14,8 +15,19 @@ const generateMockData = () => {
     }));
 };
 
-const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency }) => {
+const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }) => {
     const data = generateMockData();
+
+    if (!hasData) {
+        return (
+            <div className="card h-full flex flex-col items-center justify-center py-12">
+                <h3 className="text-xl font-bold text-foreground mb-4">Spending Trends</h3>
+                <p className="text-muted-foreground text-center">
+                    No data available. Add subscriptions to see spending trends.
+                </p>
+            </div>
+        );
+    }
 
     return (
         <div className="card h-full">
@@ -36,7 +48,7 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency }) => {
                         tickFormatter={(value) => `$${value}`}
                     />
                     <Tooltip
-                        formatter={(value: number) => [`$${value.toFixed(2)} ${homeCurrency}`, 'Spending']}
+                        formatter={(value: number | undefined) => [`$${(value || 0).toFixed(2)} ${homeCurrency}`, 'Spending']}
                         contentStyle={{
                             backgroundColor: 'rgba(31, 41, 55, 0.95)',
                             border: 'none',
@@ -58,15 +70,15 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency }) => {
 
             {/* Summary */}
             <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="bg-gray-100 dark:bg-[hsl(219deg_37.04%_10.59%)] rounded-lg p-4">
-                    <p className="text-xs text-muted-foreground mb-1">Monthly Average</p>
-                    <p className="text-xl font-bold text-foreground">
+                <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">Monthly Average</p>
+                    <p className="text-xl font-bold text-slate-900 dark:text-white">
                         ${(data.reduce((acc, item) => acc + item.spending, 0) / data.length).toFixed(2)}
                     </p>
                 </div>
-                <div className="bg-gray-100 dark:bg-[hsl(219deg_37.04%_10.59%)] rounded-lg p-4">
-                    <p className="text-xs text-muted-foreground mb-1">End of Year Total</p>
-                    <p className="text-xl font-bold text-foreground">
+                <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">End of Year Total</p>
+                    <p className="text-xl font-bold text-slate-900 dark:text-white">
                         ${data[data.length - 1].spending.toFixed(2)}
                     </p>
                 </div>

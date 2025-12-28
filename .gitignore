@@ -55,8 +55,6 @@ Thumbs.db
 # Logs
 *.log
 
-# Docker
-*.dockerignore
 
 # Node (for frontend)
 node_modules/
