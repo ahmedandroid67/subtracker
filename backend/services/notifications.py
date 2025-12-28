@@ -5,8 +5,20 @@ from models import db, Subscription, NotificationLog, User
 from datetime import datetime, timedelta
 from config import Config
 
-def send_email(subject, recipient_email, html_content, body_content=None):
-    """Universal helper to send email via SendGrid"""
+import threading
+
+def send_email_async(app, message):
+    with app.app_context():
+        try:
+            sg = SendGridAPIClient(Config.SENDGRID_API_KEY)
+            response = sg.send(message)
+            if response.status_code >= 300:
+                print(f"SendGrid error: Status {response.status_code}")
+        except Exception as e:
+            print(f"Error sending email via SendGrid: {e}")
+
+def send_email(subject, recipient_email, html_content):
+    """Universal helper to send email via SendGrid (Asynchronous)"""
     if not Config.SENDGRID_API_KEY:
         print("Warning: SENDGRID_API_KEY not configured. Email NOT sent.")
         return False
@@ -19,17 +31,17 @@ def send_email(subject, recipient_email, html_content, body_content=None):
             html_content=html_content
         )
         
-        sg = SendGridAPIClient(Config.SENDGRID_API_KEY)
-        response = sg.send(message)
+        # Get the current app instance from the context
+        from flask import current_app
+        app = current_app._get_current_object()
         
-        if response.status_code >= 200 and response.status_code < 300:
-            return True
-        else:
-            print(f"SendGrid error: Status {response.status_code}")
-            return False
+        # Send in a background thread to avoid blocking the request
+        thread = threading.Thread(target=send_email_async, args=(app, message))
+        thread.start()
+        return True
             
     except Exception as e:
-        print(f"Error sending email via SendGrid: {e}")
+        print(f"Error initializing SendGrid thread: {e}")
         return False
 
 def send_verification_email(user, token):
