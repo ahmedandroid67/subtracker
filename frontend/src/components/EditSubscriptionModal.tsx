@@ -127,7 +127,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         value={formData.service_name}
                                         onChange={handleChange}
                                         required
-                                        className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                                        className="input-field"
                                         disabled={loading}
                                     />
                                 </div>
@@ -141,7 +141,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                             name="logo"
                                             value={formData.logo}
                                             onChange={handleChange}
-                                            className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-2xl text-center"
+                                            className="input-field text-2xl text-center"
                                             maxLength={2}
                                             disabled={loading}
                                         />
@@ -179,7 +179,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         name="category"
                                         value={formData.category}
                                         onChange={handleChange}
-                                        className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 appearance-none"
+                                        className="input-field appearance-none"
                                         disabled={loading}
                                     >
                                         {CATEGORIES.map((cat) => (
@@ -198,7 +198,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                             name="payment_method_id"
                                             value={formData.payment_method_id}
                                             onChange={handleChange}
-                                            className="w-full px-5 py-3.5 bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 appearance-none pl-12"
+                                            className="input-field appearance-none pl-12"
                                             disabled={loading}
                                         >
                                             <option value="" className="bg-card dark:bg-[#1a0f2e]">No Card Linked</option>
@@ -236,7 +236,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                             required
                                             step="0.01"
                                             min="0"
-                                            className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200"
+                                            className="input-field"
                                             disabled={loading}
                                         />
                                         <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none font-bold text-muted-foreground/30">
@@ -252,7 +252,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         name="currency"
                                         value={formData.currency}
                                         onChange={handleChange}
-                                        className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 appearance-none"
+                                        className="input-field appearance-none"
                                         disabled={loading}
                                     >
                                         {CURRENCIES.map((curr) => (
@@ -270,7 +270,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         name="billing_cycle"
                                         value={formData.billing_cycle}
                                         onChange={handleChange}
-                                        className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 appearance-none"
+                                        className="input-field appearance-none"
                                         disabled={loading}
                                     >
                                         {BILLING_CYCLES.map((cycle) => (
@@ -291,7 +291,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                             value={formData.next_billing_date}
                                             onChange={handleChange}
                                             required
-                                            className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 [color-scheme:dark] pl-12"
+                                            className="input-field [color-scheme:dark] pl-12"
                                             disabled={loading}
                                         />
                                         <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/50 pointer-events-none" />
@@ -320,7 +320,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         onChange={handleChange}
                                         min="0"
                                         max="30"
-                                        className="w-full px-5 py-3.5 bg-secondary/30 dark:bg-black/20 border border-border/50 dark:border-pink-500/20 rounded-2xl text-foreground focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200"
+                                        className="input-field"
                                         disabled={loading}
                                     />
                                 </div>
@@ -352,7 +352,7 @@ const EditSubscriptionModal: React.FC<EditSubscriptionModalProps> = ({ subscript
                                         value={formData.notes}
                                         onChange={handleChange}
                                         rows={3}
-                                        className="w-full px-5 py-3.5 bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-2xl text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200 resize-none placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                                        className="input-field resize-none"
                                         placeholder="Add account details, cancellation steps, etc..."
                                         disabled={loading}
                                     />

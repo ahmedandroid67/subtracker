@@ -58,25 +58,29 @@ const Register: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-12">
-            <div className="max-w-md w-full">
+        <div className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden bg-background">
+            {/* Ambient Background Glows */}
+            <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
+            <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px] animate-pulse" />
+
+            <div className="max-w-md w-full relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {/* Logo/Header */}
                 <div className="text-center mb-10">
                     <img
-                        src="/src/assets/logo.png"
+                        src="/logo.png"
                         alt="SubTracker Logo"
-                        className="h-24 mx-auto mb-6 transform hover:scale-105 transition-transform duration-300"
+                        className="h-20 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
                     />
-                    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Join SubTracker</h2>
-                    <p className="text-gray-600 dark:text-gray-400">Start tracking your subscriptions today</p>
+                    <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">Join SubTracker</h2>
+                    <p className="text-muted-foreground font-medium">Start tracking your subscriptions today</p>
                 </div>
 
                 {/* Register Form */}
-                <div className="card">
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="card p-8 backdrop-blur-xl border-white/10 shadow-2xl">
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                                <User className="inline-block w-4 h-4 mr-1" />
+                            <label htmlFor="name" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                <User className="w-4 h-4 text-primary" />
                                 Full Name
                             </label>
                             <input
@@ -93,8 +97,8 @@ const Register: React.FC = () => {
                         </div>
 
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                <Mail className="inline-block w-4 h-4 mr-1" />
+                            <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                <Mail className="w-4 h-4 text-primary" />
                                 Email Address
                             </label>
                             <input
@@ -110,45 +114,46 @@ const Register: React.FC = () => {
                             />
                         </div>
 
-                        <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                                <Lock className="inline-block w-4 h-4 mr-1" />
-                                Password
-                            </label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                required
-                                className="input-field"
-                                placeholder="••••••••"
-                                disabled={loading}
-                            />
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="password" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                    <Lock className="w-4 h-4 text-primary" />
+                                    Password
+                                </label>
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required
+                                    className="input-field"
+                                    placeholder="••••••••"
+                                    disabled={loading}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="confirmPassword" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                    <Lock className="w-4 h-4 text-primary" />
+                                    Confirm
+                                </label>
+                                <input
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    type="password"
+                                    value={formData.confirmPassword}
+                                    onChange={handleChange}
+                                    required
+                                    className="input-field"
+                                    placeholder="••••••••"
+                                    disabled={loading}
+                                />
+                            </div>
                         </div>
 
                         <div>
-                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                <Lock className="inline-block w-4 h-4 mr-1" />
-                                Confirm Password
-                            </label>
-                            <input
-                                id="confirmPassword"
-                                name="confirmPassword"
-                                type="password"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
-                                required
-                                className="input-field"
-                                placeholder="••••••••"
-                                disabled={loading}
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor="home_currency" className="block text-sm font-medium text-gray-700 mb-2">
-                                <DollarSign className="inline-block w-4 h-4 mr-1" />
+                            <label htmlFor="home_currency" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
+                                <DollarSign className="w-4 h-4 text-primary" />
                                 Home Currency
                             </label>
                             <select
@@ -156,11 +161,11 @@ const Register: React.FC = () => {
                                 name="home_currency"
                                 value={formData.home_currency}
                                 onChange={handleChange}
-                                className="input-field"
+                                className="input-field appearance-none"
                                 disabled={loading}
                             >
                                 {CURRENCIES.map((currency) => (
-                                    <option key={currency} value={currency}>
+                                    <option key={currency} value={currency} className="dark:bg-gray-800">
                                         {currency}
                                     </option>
                                 ))}
@@ -168,7 +173,8 @@ const Register: React.FC = () => {
                         </div>
 
                         {error && (
-                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                            <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
                                 {error}
                             </div>
                         )}
@@ -176,7 +182,7 @@ const Register: React.FC = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn-primary w-full flex items-center justify-center"
+                            className="btn-primary w-full flex items-center justify-center py-4 text-lg shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all mt-4"
                         >
                             {loading ? (
                                 <>
@@ -192,10 +198,10 @@ const Register: React.FC = () => {
                         </button>
                     </form>
 
-                    <div className="mt-6 text-center">
-                        <p className="text-gray-600">
+                    <div className="mt-8 text-center">
+                        <p className="text-muted-foreground text-sm font-medium">
                             Already have an account?{' '}
-                            <Link to="/login" className="text-primary hover:text-primary-600 font-semibold">
+                            <Link to="/login" className="text-primary hover:brightness-125 font-bold underline-offset-4 hover:underline transition-all">
                                 Log in
                             </Link>
                         </p>

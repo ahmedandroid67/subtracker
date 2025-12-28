@@ -125,12 +125,19 @@ const Dashboard: React.FC = () => {
     }
 
     return (
-        <div className="min-h-screen">
+        <div className="min-h-screen bg-background relative overflow-hidden">
+            {/* Ambient Background Glows */}
+            <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
+            <div className="absolute top-[20%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+            <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '4s' }} />
+
             <Header onAddClick={() => setShowAddModal(true)} />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
                 {/* Expiry Alerts */}
-                <PaymentExpiryAlert />
+                <div className="mb-10">
+                    <PaymentExpiryAlert />
+                </div>
 
                 {/* Stats Cards */}
                 <StatsCards
@@ -140,41 +147,56 @@ const Dashboard: React.FC = () => {
                     upcomingCount={upcomingSubscriptions.length}
                 />
 
-                {/* Analytics Charts */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                    <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
-                    <SpendingTrends
-                        homeCurrency={user?.home_currency || 'USD'}
-                        hasData={subscriptions.length > 0}
-                    />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    {/* Main Content Area (8/12) */}
+                    <div className="lg:col-span-8 space-y-12">
+                        {/* Analytics Charts */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
+                                <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
+                            </div>
+                            <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
+                                <SpendingTrends
+                                    homeCurrency={user?.home_currency || 'USD'}
+                                    hasData={subscriptions.length > 0}
+                                />
+                            </div>
+                        </div>
+
+                        {/* All Subscriptions List/Grid */}
+                        <div className="space-y-8">
+                            <FilterControls
+                                searchQuery={searchQuery}
+                                onSearchChange={setSearchQuery}
+                                selectedCategory={selectedCategory}
+                                onCategoryChange={setSelectedCategory}
+                                sortBy={sortBy}
+                                onSortChange={setSortBy}
+                                showTrialsOnly={showTrialsOnly}
+                                onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
+                                onClearFilters={handleClearFilters}
+                                hasActiveFilters={hasActiveFilters}
+                            />
+
+                            <SubscriptionGrid
+                                subscriptions={filteredSubscriptions}
+                                onDelete={handleDeleteSubscription}
+                                onRefresh={fetchData}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Sidebar Area (4/12) */}
+                    <div className="lg:col-span-4">
+                        <div className="sticky top-24 space-y-8">
+                            <div className="bg-card/50 backdrop-blur-xl rounded-[2.5rem] p-8 border border-border/50 shadow-2xl">
+                                <UpcomingPayments
+                                    subscriptions={upcomingSubscriptions}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
-                {/* Upcoming Payments */}
-                {upcomingSubscriptions.length > 0 && (
-                    <UpcomingPayments
-                        subscriptions={upcomingSubscriptions}
-                    />
-                )}
-
-                {/* All Subscriptions */}
-                <FilterControls
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    selectedCategory={selectedCategory}
-                    onCategoryChange={setSelectedCategory}
-                    sortBy={sortBy}
-                    onSortChange={setSortBy}
-                    showTrialsOnly={showTrialsOnly}
-                    onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
-                    onClearFilters={handleClearFilters}
-                    hasActiveFilters={hasActiveFilters}
-                />
-
-                <SubscriptionGrid
-                    subscriptions={filteredSubscriptions}
-                    onDelete={handleDeleteSubscription}
-                    onRefresh={fetchData}
-                />
             </main>
 
             {/* Add Subscription Modal */}

@@ -171,6 +171,32 @@
     box-shadow: 0 0 0 2px hsl(var(--primary) / 0.5);
     border-color: transparent;
   }
+
+  .input-field {
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+    background-color: hsl(var(--muted) / 0.1);
+    border: 1px solid hsl(var(--border) / 0.5);
+    border-radius: 1rem;
+    color: hsl(var(--foreground));
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .dark .input-field {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-color: hsl(var(--border) / 0.3);
+  }
+
+  .input-field:focus {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+  }
+
+  .input-field::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 0.6;
+  }
 }
 
 @layer utilities {
@@ -193,6 +219,40 @@
     display: grid;
     gap: 1.25rem;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  .glass-card {
+    background: hsla(var(--card) / 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsla(var(--border) / 0.2);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .glass-card {
+    background: hsla(var(--card) / 0.4);
+    border: 1px solid hsla(var(--border) / 0.1);
+  }
+
+  .premium-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+
+    100% {
+      transform: translateY(0px);
+    }
   }
 }
 

@@ -24,18 +24,15 @@ const PaymentMethodsManager: React.FC = () => {
     const [methods, setMethods] = useState<PaymentMethod[]>([]);
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [showAdd, setShowAdd] = useState(false);
-    const [newCard, setNewCard] = setNewCardState();
-
-    function setNewCardState() {
-        return useState({
-            name: '',
-            last4: '',
-            brand: 'Visa',
-            expiry_month: 1,
-            expiry_year: new Date().getFullYear()
-        });
-    }
+    const [newCard, setNewCard] = useState({
+        name: '',
+        last4: '',
+        brand: 'Visa',
+        expiry_month: 1,
+        expiry_year: new Date().getFullYear()
+    });
 
     const fetchData = async () => {
         try {
@@ -59,6 +56,7 @@ const PaymentMethodsManager: React.FC = () => {
 
     const handleAddCard = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
         setLoading(true);
         try {
             const token = localStorage.getItem('token');
@@ -66,9 +64,17 @@ const PaymentMethodsManager: React.FC = () => {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setShowAdd(false);
+            setNewCard({
+                name: '',
+                last4: '',
+                brand: 'Visa',
+                expiry_month: 1,
+                expiry_year: new Date().getFullYear()
+            });
             fetchData();
-        } catch (err) {
+        } catch (err: any) {
             console.error('Failed to add card', err);
+            setError(err.response?.data?.error || 'Failed to add card. Please check your connection.');
         } finally {
             setLoading(false);
         }
@@ -126,24 +132,24 @@ const PaymentMethodsManager: React.FC = () => {
                 <form onSubmit={handleAddCard} className="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">Card Nickname</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Card Nickname</label>
                             <input
                                 required
                                 type="text"
                                 placeholder="Main Visa"
-                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                className="input-field"
                                 value={newCard.name}
                                 onChange={e => setNewCard({ ...newCard, name: e.target.value })}
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Last 4 Digits</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Last 4 Digits</label>
                             <input
                                 required
                                 type="text"
                                 maxLength={4}
                                 placeholder="4242"
-                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                className="input-field"
                                 value={newCard.last4}
                                 onChange={e => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '') })}
                             />
@@ -151,43 +157,70 @@ const PaymentMethodsManager: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-3 gap-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">Brand</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Brand</label>
                             <select
-                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                className="input-field"
                                 value={newCard.brand}
                                 onChange={e => setNewCard({ ...newCard, brand: e.target.value })}
                             >
-                                <option>Visa</option>
-                                <option>Mastercard</option>
-                                <option>Amex</option>
-                                <option>Discover</option>
+                                <option className="dark:bg-gray-800">Visa</option>
+                                <option className="dark:bg-gray-800">Mastercard</option>
+                                <option className="dark:bg-gray-800">Amex</option>
+                                <option className="dark:bg-gray-800">Discover</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Expiry Month</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Expiry Month</label>
                             <select
-                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                className="input-field"
                                 value={newCard.expiry_month}
                                 onChange={e => setNewCard({ ...newCard, expiry_month: parseInt(e.target.value) })}
                             >
                                 {Array.from({ length: 12 }, (_, i) => (
-                                    <option key={i + 1} value={i + 1}>{i + 1}</option>
+                                    <option key={i + 1} value={i + 1} className="dark:bg-gray-800">{i + 1}</option>
                                 ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Expiry Year</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Expiry Year</label>
                             <input
                                 type="number"
-                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg"
+                                className="input-field"
                                 value={newCard.expiry_year}
                                 onChange={e => setNewCard({ ...newCard, expiry_year: parseInt(e.target.value) })}
                             />
                         </div>
                     </div>
-                    <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2">Cancel</button>
-                        <button type="submit" className="btn-primary">Save Card</button>
+
+                    {error && (
+                        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 text-sm rounded-xl flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4" />
+                            {error}
+                        </div>
+                    )}
+                    <div className="flex justify-end gap-3 mt-6">
+                        <button
+                            type="button"
+                            onClick={() => setShowAdd(false)}
+                            className="px-6 py-2.5 rounded-xl font-medium text-muted-foreground hover:bg-secondary/20 transition-all"
+                            disabled={loading}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            className="btn-primary flex items-center gap-2 px-8 py-2.5 shadow-lg shadow-primary/20"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    Saving...
+                                </>
+                            ) : (
+                                'Save Card'
+                            )}
+                        </button>
                     </div>
                 </form>
             )}

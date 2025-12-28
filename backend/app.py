@@ -1,3 +1,4 @@
+import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
@@ -77,8 +78,6 @@ def create_app():
     
     return app
 
-# Import os for environment check
-import os
 
 if __name__ == '__main__':
     app = create_app()
