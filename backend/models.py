@@ -1,0 +1,131 @@
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
+import uuid
+
+db = SQLAlchemy()
+
+class User(db.Model):
+    """User model for authentication and profile"""
+    __tablename__ = 'users'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    email = db.Column(db.String(255), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    name = db.Column(db.String(255))
+    home_currency = db.Column(db.String(3), default='USD')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    subscriptions = db.relationship('Subscription', backref='user', lazy=True, cascade='all, delete-orphan')
+    
+    def to_dict(self):
+        """Convert user to dictionary for JSON serialization"""
+        return {
+            'id': self.id,
+            'email': self.email,
+            'name': self.name,
+            'home_currency': self.home_currency,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Subscription(db.Model):
+    """Subscription model for tracking user subscriptions"""
+    __tablename__ = 'subscriptions'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    
+    # Basic Info
+    service_name = db.Column(db.String(255), nullable=False)
+    logo = db.Column(db.String(10), default='📦')
+    color = db.Column(db.String(7), default='#6366f1')
+    category = db.Column(db.String(100))
+    
+    # Pricing
+    cost = db.Column(db.Numeric(10, 2), nullable=False)
+    currency = db.Column(db.String(3), default='USD')
+    
+    # Billing
+    billing_cycle = db.Column(db.String(20), default='Monthly')
+    billing_cycle_value = db.Column(db.Integer, default=1)
+    
+    # Dates
+    start_date = db.Column(db.Date, default=datetime.utcnow().date)
+    next_billing_date = db.Column(db.Date, nullable=False)
+    trial_end_date = db.Column(db.Date)
+    last_payment_date = db.Column(db.Date)
+    
+    # Settings
+    reminder_days = db.Column(db.Integer, default=3)
+    notification_enabled = db.Column(db.Boolean, default=True)
+    is_trial = db.Column(db.Boolean, default=False)
+    is_shared = db.Column(db.Boolean, default=False)
+    shared_with_count = db.Column(db.Integer)
+    my_share_percentage = db.Column(db.Numeric(5, 2), default=100.00)
+    
+    # Status
+    status = db.Column(db.String(20), default='active')
+    notes = db.Column(db.Text)
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    notification_logs = db.relationship('NotificationLog', backref='subscription', lazy=True, cascade='all, delete-orphan')
+    
+    # Indexes
+    __table_args__ = (
+        db.Index('idx_user_subscriptions', 'user_id', 'status'),
+        db.Index('idx_next_billing', 'next_billing_date'),
+    )
+    
+    def to_dict(self):
+        """Convert subscription to dictionary for JSON serialization"""
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'service_name': self.service_name,
+            'logo': self.logo,
+            'color': self.color,
+            'category': self.category,
+            'cost': float(self.cost) if self.cost else 0,
+            'currency': self.currency,
+            'billing_cycle': self.billing_cycle,
+            'billing_cycle_value': self.billing_cycle_value,
+            'start_date': self.start_date.isoformat() if self.start_date else None,
+            'next_billing_date': self.next_billing_date.isoformat() if self.next_billing_date else None,
+            'trial_end_date': self.trial_end_date.isoformat() if self.trial_end_date else None,
+            'last_payment_date': self.last_payment_date.isoformat() if self.last_payment_date else None,
+            'reminder_days': self.reminder_days,
+            'notification_enabled': self.notification_enabled,
+            'is_trial': self.is_trial,
+            'is_shared': self.is_shared,
+            'shared_with_count': self.shared_with_count,
+            'my_share_percentage': float(self.my_share_percentage) if self.my_share_percentage else 100.00,
+            'status': self.status,
+            'notes': self.notes,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+
+
+class NotificationLog(db.Model):
+    """Log of sent notifications"""
+    __tablename__ = 'notification_logs'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    subscription_id = db.Column(db.String(36), db.ForeignKey('subscriptions.id', ondelete='CASCADE'), nullable=False)
+    notification_type = db.Column(db.String(50))
+    sent_at = db.Column(db.DateTime, default=datetime.utcnow)
+    delivered = db.Column(db.Boolean, default=False)
+    
+    def to_dict(self):
+        """Convert notification log to dictionary for JSON serialization"""
+        return {
+            'id': self.id,
+            'subscription_id': self.subscription_id,
+            'notification_type': self.notification_type,
+            'sent_at': self.sent_at.isoformat() if self.sent_at else None,
+            'delivered': self.delivered
+        }

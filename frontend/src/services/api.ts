@@ -1,0 +1,114 @@
+import axios from 'axios';
+import type {
+    AuthResponse,
+    LoginCredentials,
+    RegisterData,
+    User,
+    Subscription,
+    SubscriptionFormData,
+    MonthlyTotal,
+    CategoryBreakdown,
+} from '../types';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const api = axios.create({
+    baseURL: API_URL,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
+
+// Request interceptor to add JWT token
+api.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
+// Response interceptor for error handling
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
+// Authentication
+export const authAPI = {
+    register: async (data: RegisterData): Promise<AuthResponse> => {
+        const response = await api.post<AuthResponse>('/auth/register', data);
+        return response.data;
+    },
+
+    login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
+        const response = await api.post<AuthResponse>('/auth/login', credentials);
+        return response.data;
+    },
+
+    getCurrentUser: async (): Promise<User> => {
+        const response = await api.get<User>('/auth/me');
+        return response.data;
+    },
+};
+
+// Subscriptions
+export const subscriptionsAPI = {
+    getAll: async (): Promise<Subscription[]> => {
+        const response = await api.get<Subscription[]>('/subscriptions');
+        return response.data;
+    },
+
+    getById: async (id: string): Promise<Subscription> => {
+        const response = await api.get<Subscription>(`/subscriptions/${id}`);
+        return response.data;
+    },
+
+    create: async (data: SubscriptionFormData): Promise<Subscription> => {
+        const response = await api.post<Subscription>('/subscriptions', data);
+        return response.data;
+    },
+
+    update: async (id: string, data: Partial<SubscriptionFormData>): Promise<Subscription> => {
+        const response = await api.put<Subscription>(`/subscriptions/${id}`, data);
+        return response.data;
+    },
+
+    delete: async (id: string): Promise<void> => {
+        await api.delete(`/subscriptions/${id}`);
+    },
+
+    getUpcoming: async (): Promise<Subscription[]> => {
+        const response = await api.get<Subscription[]>('/subscriptions/upcoming');
+        return response.data;
+    },
+};
+
+// Analytics
+export const analyticsAPI = {
+    getMonthlyTotal: async (month?: number, year?: number): Promise<MonthlyTotal> => {
+        const params = new URLSearchParams();
+        if (month) params.append('month', month.toString());
+        if (year) params.append('year', year.toString());
+
+        const response = await api.get<MonthlyTotal>(`/analytics/monthly-total?${params}`);
+        return response.data;
+    },
+
+    getByCategory: async (): Promise<CategoryBreakdown[]> => {
+        const response = await api.get<CategoryBreakdown[]>('/analytics/by-category');
+        return response.data;
+    },
+};
+
+export default api;
