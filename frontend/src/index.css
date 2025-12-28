@@ -28,61 +28,62 @@
   }
 
   .dark {
-    /* Deep Violet Theme - Global Background */
-    --background: 270 30% 7%;
-    /* #120c18 - Very deep indigo */
+    /* Deep Purple/Violet Theme - Matching Reference Design */
+    --background: 260 45% 11%;
+    /* #1a0f2e - Very deep purple background */
     --foreground: 0 0% 100%;
     /* #ffffff - Pure white for text */
 
-    /* Surface/Card Colors */
-    --card: 270 25% 16%;
-    /* #2c2440 - Rich purple-indigo for cards */
+    /* Surface/Card Colors - Purple with pink glow */
+    --card: 265 35% 22%;
+    /* #3a2456 - Medium purple for cards */
     --card-foreground: 0 0% 100%;
     /* White text on cards */
 
     /* Popover/Modal */
-    --popover: 270 25% 16%;
+    --popover: 265 35% 22%;
     --popover-foreground: 0 0% 100%;
 
-    /* Primary Action - Vibrant Teal */
+    /* Primary Action - Vibrant Teal (kept from original) */
     --primary: 166 76% 66%;
     /* #4ade80 - Teal/Mint Green */
-    --primary-foreground: 270 30% 7%;
-    /* Dark text on teal buttons */
+    --primary-foreground: 260 45% 11%;
+    /* Dark purple text on teal buttons */
 
-    /* Secondary - Purple toned */
-    --secondary: 270 20% 25%;
-    /* Darker purple for secondary elements */
+    /* Secondary - Deeper purple for secondary elements */
+    --secondary: 260 35% 18%;
+    /* Darker purple for secondary */
     --secondary-foreground: 0 0% 100%;
 
-    /* Muted - Lavender Gray (purple tint, not standard gray!) */
-    --muted: 270 20% 20%;
-    --muted-foreground: 250 18% 70%;
-    /* #a5a6c8 - Cool lavender-gray */
+    /* Muted - Purple-tinted gray */
+    --muted: 260 25% 25%;
+    --muted-foreground: 270 15% 75%;
+    /* Light lavender-gray for labels */
 
-    /* Accent - Can be used for highlights */
-    --accent: 270 20% 25%;
+    /* Accent - Pink/Magenta for borders and highlights */
+    --accent: 320 70% 60%;
+    /* #e056c4 - Pink/magenta accent */
     --accent-foreground: 0 0% 100%;
 
     /* Destructive/Error - Pink/Red */
     --destructive: 330 81% 70%;
     /* #f472b6 - Pink for errors */
-    --destructive-foreground: 270 30% 7%;
+    --destructive-foreground: 260 45% 11%;
 
-    /* Borders and Inputs */
-    --border: 270 20% 25%;
-    /* Subtle purple border */
-    --input: 270 20% 25%;
+    /* Borders - Pink/Magenta glow */
+    --border: 320 60% 50%;
+    /* Pink border for card glow effect */
+    --input: 260 30% 30%;
     --ring: 166 76% 66%;
     /* Teal focus ring */
 
     /* Additional Accent Colors */
     --accent-orange: 25 95% 61%;
-    /* #fb923c - Orange/Gold for warnings */
+    /* #fb923c - Orange/Gold */
     --accent-blue: 199 89% 61%;
-    /* #38bdf8 - Blue for info */
-    --accent-pink: 330 81% 70%;
-    /* #f472b6 - Pink for expenses */
+    /* #38bdf8 - Blue */
+    --accent-pink: 320 70% 60%;
+    /* #e056c4 - Pink/Magenta */
   }
 
   body {
@@ -118,8 +119,11 @@
 
   .dark .card {
     background-color: hsl(var(--card));
-    box-shadow: 0 4px 12px 0 rgba(18, 12, 24, 0.3);
-    border: none;
+    /* Pink/Magenta glowing border effect */
+    border: 1px solid hsl(var(--border) / 0.4);
+    box-shadow:
+      0 0 20px rgba(224, 86, 196, 0.15),
+      0 4px 12px 0 rgba(26, 15, 46, 0.5);
   }
 
   /* Smooth transitions for theme switching */

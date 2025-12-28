@@ -58,19 +58,13 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency }) => {
 
             {/* Summary */}
             <div className="mt-6 grid grid-cols-2 gap-4">
-                <div
-                    className="rounded-lg p-4"
-                    style={{ backgroundColor: 'hsl(219deg 37.04% 10.59%)' }}
-                >
+                <div className="bg-gray-100 dark:bg-[hsl(219deg_37.04%_10.59%)] rounded-lg p-4">
                     <p className="text-xs text-muted-foreground mb-1">Monthly Average</p>
                     <p className="text-xl font-bold text-foreground">
                         ${(data.reduce((acc, item) => acc + item.spending, 0) / data.length).toFixed(2)}
                     </p>
                 </div>
-                <div
-                    className="rounded-lg p-4"
-                    style={{ backgroundColor: 'hsl(219deg 37.04% 10.59%)' }}
-                >
+                <div className="bg-gray-100 dark:bg-[hsl(219deg_37.04%_10.59%)] rounded-lg p-4">
                     <p className="text-xs text-muted-foreground mb-1">End of Year Total</p>
                     <p className="text-xl font-bold text-foreground">
                         ${data[data.length - 1].spending.toFixed(2)}
