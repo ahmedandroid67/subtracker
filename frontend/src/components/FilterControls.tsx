@@ -1,0 +1,120 @@
+import React from 'react';
+import { Search, Filter, SortAsc, X } from 'lucide-react';
+
+interface FilterControlsProps {
+    searchQuery: string;
+    onSearchChange: (value: string) => void;
+    selectedCategory: string;
+    onCategoryChange: (value: string) => void;
+    sortBy: string;
+    onSortChange: (value: string) => void;
+    showTrialsOnly: boolean;
+    onTrialsToggle: () => void;
+    onClearFilters: () => void;
+    hasActiveFilters: boolean;
+}
+
+const FilterControls: React.FC<FilterControlsProps> = ({
+    searchQuery,
+    onSearchChange,
+    selectedCategory,
+    onCategoryChange,
+    sortBy,
+    onSortChange,
+    showTrialsOnly,
+    onTrialsToggle,
+    onClearFilters,
+    hasActiveFilters,
+}) => {
+    const categories = [
+        'All Categories',
+        'Entertainment',
+        'Development',
+        'Productivity',
+        'Cloud Storage',
+        'Communication',
+        'Other'
+    ];
+
+    const sortOptions = [
+        { value: 'name-asc', label: 'Name (A-Z)' },
+        { value: 'cost-asc', label: 'Cost (Low to High)' },
+        { value: 'cost-desc', label: 'Cost (High to Low)' },
+        { value: 'date-asc', label: 'Next Billing (Soonest)' },
+    ];
+
+    return (
+        <div className="mb-6 space-y-4">
+            {/* Search Bar */}
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                    type="text"
+                    placeholder="Search subscriptions..."
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                />
+            </div>
+
+            {/* Filters Row */}
+            <div className="flex flex-wrap gap-3 items-center">
+                {/* Category Filter */}
+                <div className="flex items-center gap-2">
+                    <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <select
+                        value={selectedCategory}
+                        onChange={(e) => onCategoryChange(e.target.value)}
+                        className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                        {categories.map((category) => (
+                            <option key={category} value={category}>
+                                {category}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Sort */}
+                <div className="flex items-center gap-2">
+                    <SortAsc className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <select
+                        value={sortBy}
+                        onChange={(e) => onSortChange(e.target.value)}
+                        className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                        {sortOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Trials Toggle */}
+                <label className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <input
+                        type="checkbox"
+                        checked={showTrialsOnly}
+                        onChange={onTrialsToggle}
+                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary focus:ring-2"
+                    />
+                    <span className="text-sm text-gray-900 dark:text-white">Show only trials</span>
+                </label>
+
+                {/* Clear Filters */}
+                {hasActiveFilters && (
+                    <button
+                        onClick={onClearFilters}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 rounded-lg transition-colors text-sm font-medium"
+                    >
+                        <X className="w-4 h-4" />
+                        Clear Filters
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default FilterControls;

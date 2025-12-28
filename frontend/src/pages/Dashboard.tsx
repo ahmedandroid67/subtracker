@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { subscriptionsAPI, analyticsAPI } from '../services/api';
 import type { Subscription, MonthlyTotal } from '../types';
@@ -9,6 +9,7 @@ import SubscriptionGrid from '../components/SubscriptionGrid';
 import AddSubscriptionModal from '../components/AddSubscriptionModal';
 import SpendingByCategory from '../components/SpendingByCategory';
 import SpendingTrends from '../components/SpendingTrends';
+import FilterControls from '../components/FilterControls';
 import { Loader } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
@@ -18,6 +19,12 @@ const Dashboard: React.FC = () => {
     const [monthlyTotal, setMonthlyTotal] = useState<MonthlyTotal | null>(null);
     const [loading, setLoading] = useState(true);
     const [showAddModal, setShowAddModal] = useState(false);
+
+    // Filter states
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('All Categories');
+    const [sortBy, setSortBy] = useState('name-asc');
+    const [showTrialsOnly, setShowTrialsOnly] = useState(false);
 
     const fetchData = async () => {
         setLoading(true);
@@ -57,6 +64,57 @@ const Dashboard: React.FC = () => {
         }
     };
 
+    // Filter and sort subscriptions
+    const filteredSubscriptions = useMemo(() => {
+        let filtered = [...subscriptions];
+
+        // Apply search filter
+        if (searchQuery) {
+            filtered = filtered.filter(sub =>
+                sub.service_name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+
+        // Apply category filter
+        if (selectedCategory !== 'All Categories') {
+            filtered = filtered.filter(sub => sub.category === selectedCategory);
+        }
+
+        // Apply trials filter
+        if (showTrialsOnly) {
+            filtered = filtered.filter(sub => sub.is_trial);
+        }
+
+        // Apply sorting
+        filtered.sort((a, b) => {
+            switch (sortBy) {
+                case 'name-asc':
+                    return a.service_name.localeCompare(b.service_name);
+                case 'cost-asc':
+                    return a.cost - b.cost;
+                case 'cost-desc':
+                    return b.cost - a.cost;
+                case 'date-asc':
+                    return new Date(a.next_billing_date).getTime() - new Date(b.next_billing_date).getTime();
+                default:
+                    return 0;
+            }
+        });
+
+        return filtered;
+    }, [subscriptions, searchQuery, selectedCategory, sortBy, showTrialsOnly]);
+
+    // Check if any filters are active
+    const hasActiveFilters = searchQuery !== '' || selectedCategory !== 'All Categories' || showTrialsOnly;
+
+    // Filter handlers
+    const handleClearFilters = () => {
+        setSearchQuery('');
+        setSelectedCategory('All Categories');
+        setSortBy('name-asc');
+        setShowTrialsOnly(false);
+    };
+
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -93,8 +151,21 @@ const Dashboard: React.FC = () => {
                 )}
 
                 {/* All Subscriptions */}
+                <FilterControls
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    selectedCategory={selectedCategory}
+                    onCategoryChange={setSelectedCategory}
+                    sortBy={sortBy}
+                    onSortChange={setSortBy}
+                    showTrialsOnly={showTrialsOnly}
+                    onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
+                    onClearFilters={handleClearFilters}
+                    hasActiveFilters={hasActiveFilters}
+                />
+
                 <SubscriptionGrid
-                    subscriptions={subscriptions}
+                    subscriptions={filteredSubscriptions}
                     onDelete={handleDeleteSubscription}
                     onRefresh={fetchData}
                 />

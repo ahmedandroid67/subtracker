@@ -22,18 +22,27 @@ interface ThemeProviderProps {
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     const [isDarkMode, setIsDarkMode] = useState(false);
 
-    // Load theme preference from localStorage
+    // Load theme preference from localStorage on mount
     useEffect(() => {
         const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        // Use saved preference, or system preference if no saved preference
+        const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+
+        if (shouldBeDark) {
             setIsDarkMode(true);
             document.documentElement.classList.add('dark');
         }
     }, []);
 
-    const toggleTheme = () => {
+    const toggleTheme = async () => {
         setIsDarkMode((prev) => {
             const newMode = !prev;
+
+            // Add transition class for smooth animation
+            document.documentElement.style.setProperty('transition', 'background-color 300ms ease-in-out, color 300ms ease-in-out');
+
             if (newMode) {
                 document.documentElement.classList.add('dark');
                 localStorage.setItem('theme', 'dark');
@@ -41,6 +50,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
                 document.documentElement.classList.remove('dark');
                 localStorage.setItem('theme', 'light');
             }
+
+            // TODO: Save to user profile via API
+            // try {
+            //     await userAPI.updatePreferences({ theme: newMode ? 'dark' : 'light' });
+            // } catch (error) {
+            //     console.error('Failed to save theme preference:', error);
+            // }
+
+            // Remove transition class after animation completes
+            setTimeout(() => {
+                document.documentElement.style.removeProperty('transition');
+            }, 300);
+
             return newMode;
         });
     };

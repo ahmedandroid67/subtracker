@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    /* Light Mode Colors */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -27,29 +28,82 @@
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 262 83% 58%;
+    /* Deep Violet Theme - Global Background */
+    --background: 270 30% 7%;
+    /* #120c18 - Very deep indigo */
+    --foreground: 0 0% 100%;
+    /* #ffffff - Pure white for text */
+
+    /* Surface/Card Colors */
+    --card: 270 25% 16%;
+    /* #2c2440 - Rich purple-indigo for cards */
+    --card-foreground: 0 0% 100%;
+    /* White text on cards */
+
+    /* Popover/Modal */
+    --popover: 270 25% 16%;
+    --popover-foreground: 0 0% 100%;
+
+    /* Primary Action - Vibrant Teal */
+    --primary: 166 76% 66%;
+    /* #4ade80 - Teal/Mint Green */
+    --primary-foreground: 270 30% 7%;
+    /* Dark text on teal buttons */
+
+    /* Secondary - Purple toned */
+    --secondary: 270 20% 25%;
+    /* Darker purple for secondary elements */
+    --secondary-foreground: 0 0% 100%;
+
+    /* Muted - Lavender Gray (purple tint, not standard gray!) */
+    --muted: 270 20% 20%;
+    --muted-foreground: 250 18% 70%;
+    /* #a5a6c8 - Cool lavender-gray */
+
+    /* Accent - Can be used for highlights */
+    --accent: 270 20% 25%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Destructive/Error - Pink/Red */
+    --destructive: 330 81% 70%;
+    /* #f472b6 - Pink for errors */
+    --destructive-foreground: 270 30% 7%;
+
+    /* Borders and Inputs */
+    --border: 270 20% 25%;
+    /* Subtle purple border */
+    --input: 270 20% 25%;
+    --ring: 166 76% 66%;
+    /* Teal focus ring */
+
+    /* Additional Accent Colors */
+    --accent-orange: 25 95% 61%;
+    /* #fb923c - Orange/Gold for warnings */
+    --accent-blue: 199 89% 61%;
+    /* #38bdf8 - Blue for info */
+    --accent-pink: 330 81% 70%;
+    /* #f472b6 - Pink for expenses */
   }
 
   body {
     background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition-property: background-color, color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-weight: 700;
     color: hsl(var(--foreground));
   }
 }
@@ -59,7 +113,100 @@
     background-color: hsl(var(--card));
     color: hsl(var(--card-foreground));
     border-radius: var(--radius);
-    border: 1px solid hsl(var(--border));
     box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
   }
+
+  .dark .card {
+    background-color: hsl(var(--card));
+    box-shadow: 0 4px 12px 0 rgba(18, 12, 24, 0.3);
+    border: none;
+  }
+
+  /* Smooth transitions for theme switching */
+  * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+  }
+
+  /* Button Styles */
+  .btn-primary {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-radius: 9999px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.1);
+  }
+
+  .btn-secondary {
+    background-color: hsl(var(--secondary) / 0.1);
+    color: hsl(var(--primary));
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background-color: hsl(var(--secondary) / 0.2);
+  }
+
+  /* Pill-shaped Search/Input */
+  .input-pill {
+    border-radius: 9999px;
+    background-color: hsl(var(--muted) / 0.5);
+    border-color: transparent;
+  }
+
+  .input-pill:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.5);
+    border-color: transparent;
+  }
+}
+
+@layer utilities {
+
+  /* Gradient utilities for charts */
+  .gradient-teal {
+    background: linear-gradient(to bottom, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0));
+  }
+
+  .gradient-pink {
+    background: linear-gradient(to bottom, hsl(var(--accent-pink) / 0.3), hsl(var(--accent-pink) / 0));
+  }
+
+  .gradient-blue {
+    background: linear-gradient(to bottom, hsl(var(--accent-blue) / 0.3), hsl(var(--accent-blue) / 0));
+  }
+
+  /* Bento Grid Layout */
+  .bento-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+/* Custom scrollbar for dark mode */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
 }
