@@ -30,7 +30,10 @@ def register():
         # Check if user already exists
         existing_user = User.query.filter_by(email=email).first()
         if existing_user:
-            return jsonify({'error': 'Email already registered'}), 409
+            return jsonify({
+                'error': 'Email already registered',
+                'is_verified': existing_user.is_verified
+            }), 409
         
         # Hash password using bcrypt
         password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(rounds=12))

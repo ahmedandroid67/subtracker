@@ -35,7 +35,8 @@ class Config:
     
     # Email Settings (SendGrid)
     SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
-    FROM_EMAIL = os.getenv('FROM_EMAIL', 'noreply@subtracker.app')
+    FROM_EMAIL = os.getenv('SENDGRID_FROM_EMAIL', 'noreply@subtracker.app')
+    FROM_NAME = os.getenv('SENDGRID_FROM_NAME', 'SubTracker')
     
     # Exchange Rate API
     EXCHANGE_RATE_API_URL = 'https://api.exchangerate-api.com/v4/latest/'

@@ -12,10 +12,13 @@ def send_email_async(app, message):
         try:
             sg = SendGridAPIClient(Config.SENDGRID_API_KEY)
             response = sg.send(message)
+            print(f"SendGrid response status: {response.status_code}")
             if response.status_code >= 300:
-                print(f"SendGrid error: Status {response.status_code}")
+                print(f"SendGrid error body: {response.body}")
         except Exception as e:
-            print(f"Error sending email via SendGrid: {e}")
+            print(f"CRITICAL: SendGrid exception: {str(e)}")
+            if hasattr(e, 'body'):
+                print(f"SendGrid error body: {e.body}")
 
 def send_email(subject, recipient_email, html_content):
     """Universal helper to send email via SendGrid (Asynchronous)"""
@@ -25,7 +28,7 @@ def send_email(subject, recipient_email, html_content):
         
     try:
         message = SG_Mail(
-            from_email=Config.FROM_EMAIL,
+            from_email=(Config.FROM_EMAIL, Config.FROM_NAME),
             to_emails=recipient_email,
             subject=subject,
             html_content=html_content

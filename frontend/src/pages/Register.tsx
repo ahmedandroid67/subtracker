@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { UserPlus, Mail, Lock, User, DollarSign, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { authAPI } from '../services/api';
+import { UserPlus, Mail, Lock, User, DollarSign, Loader, RefreshCw, KeyRound } from 'lucide-react';
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
@@ -19,6 +20,9 @@ const Register: React.FC = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [isRegisteredButUnverified, setIsRegisteredButUnverified] = useState(false);
+    const [resendLoading, setResendLoading] = useState(false);
+    const [resendMessage, setResendMessage] = useState('');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         setFormData({
@@ -27,22 +31,39 @@ const Register: React.FC = () => {
         });
     };
 
+    const handleResend = async () => {
+        setResendLoading(true);
+        setResendMessage('');
+        try {
+            const response = await authAPI.resendVerification(formData.email);
+            setResendMessage(response.message);
+            setIsRegisteredButUnverified(false);
+        } catch (err: any) {
+            setError(err.response?.data?.error || 'Failed to resend verification link.');
+        } finally {
+            setResendLoading(false);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setIsRegisteredButUnverified(false);
+        setResendMessage('');
+        setLoading(true);
 
         // Validation
         if (formData.password !== formData.confirmPassword) {
             setError(t('auth.passwords_dont_match'));
+            setLoading(false);
             return;
         }
 
         if (formData.password.length < 6) {
             setError(t('auth.password_too_short'));
+            setLoading(false);
             return;
         }
-
-        setLoading(true);
 
         try {
             await register({
@@ -53,6 +74,12 @@ const Register: React.FC = () => {
             });
             setSuccess(true);
         } catch (err: any) {
+            if (err.response?.status === 409) {
+                // Email already exists
+                if (err.response.data.is_verified === false) {
+                    setIsRegisteredButUnverified(true);
+                }
+            }
             setError(err.message || t('auth.registration_failed'));
         } finally {
             setLoading(false);
@@ -199,9 +226,45 @@ const Register: React.FC = () => {
                             </div>
 
                             {error && (
-                                <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
-                                    <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
-                                    {error}
+                                <div className="space-y-3">
+                                    <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                        <div className="w-1.5 h-1.5 bg-destructive rounded-full" />
+                                        {error}
+                                    </div>
+
+                                    {(isRegisteredButUnverified || error.includes('already registered')) && (
+                                        <div className="flex flex-col gap-2 ml-1">
+                                            {isRegisteredButUnverified && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleResend}
+                                                    disabled={resendLoading}
+                                                    className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
+                                                >
+                                                    {resendLoading ? (
+                                                        <Loader className="w-3.5 h-3.5 animate-spin" />
+                                                    ) : (
+                                                        <RefreshCw className="w-3.5 h-3.5" />
+                                                    )}
+                                                    Resend verification email
+                                                </button>
+                                            )}
+                                            <Link
+                                                to="/login?reset=true"
+                                                className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
+                                            >
+                                                <KeyRound className="w-3.5 h-3.5" />
+                                                Forgot your password?
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {resendMessage && (
+                                <div className="bg-green-500/10 border border-green-500/20 text-green-500 px-4 py-3 rounded-2xl text-sm flex items-center gap-2 font-medium">
+                                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
+                                    {resendMessage}
                                 </div>
                             )}
 
