@@ -232,23 +232,21 @@ const Register: React.FC = () => {
                                         {error}
                                     </div>
 
-                                    {(isRegisteredButUnverified || error.includes('already registered')) && (
+                                    {(isRegisteredButUnverified || (error && error.toLowerCase().includes('already registered'))) && (
                                         <div className="flex flex-col gap-2 ml-1">
-                                            {isRegisteredButUnverified && (
-                                                <button
-                                                    type="button"
-                                                    onClick={handleResend}
-                                                    disabled={resendLoading}
-                                                    className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
-                                                >
-                                                    {resendLoading ? (
-                                                        <Loader className="w-3.5 h-3.5 animate-spin" />
-                                                    ) : (
-                                                        <RefreshCw className="w-3.5 h-3.5" />
-                                                    )}
-                                                    Resend verification email
-                                                </button>
-                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={handleResend}
+                                                disabled={resendLoading}
+                                                className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
+                                            >
+                                                {resendLoading ? (
+                                                    <Loader className="w-3.5 h-3.5 animate-spin" />
+                                                ) : (
+                                                    <RefreshCw className="w-3.5 h-3.5" />
+                                                )}
+                                                Resend activation email
+                                            </button>
                                             <Link
                                                 to="/login?reset=true"
                                                 className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
