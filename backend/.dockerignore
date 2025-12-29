@@ -9,5 +9,5 @@ ENV/
 .gitignore
 Dockerfile
 docker-compose.yml
-migrations/
+# migrations/
 *.log
