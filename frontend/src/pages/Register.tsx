@@ -47,6 +47,7 @@ const Register: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        console.log("Submitting register form...");
         setError('');
         setIsRegisteredButUnverified(false);
         setResendMessage('');
@@ -54,26 +55,31 @@ const Register: React.FC = () => {
 
         // Validation
         if (formData.password !== formData.confirmPassword) {
+            console.warn("Passwords mismatch");
             setError(t('auth.passwords_dont_match'));
             setLoading(false);
             return;
         }
 
         if (formData.password.length < 6) {
+            console.warn("Password too short");
             setError(t('auth.password_too_short'));
             setLoading(false);
             return;
         }
 
         try {
+            console.log("Calling register context...");
             await register({
                 name: formData.name,
                 email: formData.email,
                 password: formData.password,
                 home_currency: formData.home_currency,
             });
+            console.log("Registration success");
             setSuccess(true);
         } catch (err: any) {
+            console.error("Register caught error:", err);
             if (err.response?.status === 409) {
                 // Email already exists
                 if (err.response.data.is_verified === false) {
@@ -89,8 +95,8 @@ const Register: React.FC = () => {
     return (
         <div className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden bg-background">
             {/* Ambient Background Glows */}
-            <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-            <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px] animate-pulse" />
+            <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse pointer-events-none" />
+            <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px] animate-pulse pointer-events-none" />
 
             <div className="max-w-md w-full relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {/* Logo/Header */}
@@ -130,7 +136,7 @@ const Register: React.FC = () => {
                             </Link>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                             <div>
                                 <label htmlFor="name" className="block text-sm font-semibold text-muted-foreground mb-1.5 ml-1 flex items-center gap-2">
                                     <User className="w-4 h-4 text-primary" />

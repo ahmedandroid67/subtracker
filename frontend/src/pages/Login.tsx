@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, Loader, RefreshCw, KeyRound, ArrowLeft } from 'lucide-react';
@@ -12,8 +12,17 @@ const Login: React.FC = () => {
     const { login } = useAuth();
 
     // UI States
-    const isResetRequest = searchParams.get('reset') === 'true';
+    const [isResetRequest, setIsResetRequest] = useState(searchParams.get('reset') === 'true');
     const resetToken = searchParams.get('reset_token');
+
+    // Sync URL params to local state if needed (optional but good for Link-based navigation)
+    useEffect(() => {
+        if (searchParams.get('reset') === 'true') {
+            setIsResetRequest(true);
+        } else {
+            setIsResetRequest(false);
+        }
+    }, [searchParams]);
 
     // Form States
     const [email, setEmail] = useState('');
@@ -29,6 +38,7 @@ const Login: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        console.log('Login attempt with:', email);
         setError('');
         setShowResend(false);
         setMessage('');
@@ -36,8 +46,10 @@ const Login: React.FC = () => {
 
         try {
             await login({ email, password });
+            console.log('Login successful');
             navigate('/dashboard');
         } catch (err: any) {
+            console.error('Login error:', err);
             if (err.response?.status === 403 && err.response?.data?.not_verified) {
                 setShowResend(true);
             }
@@ -49,6 +61,7 @@ const Login: React.FC = () => {
 
     const handleRequestReset = async (e: React.FormEvent) => {
         e.preventDefault();
+        console.log('Requesting reset for:', email);
         setError('');
         setMessage('');
         setLoading(true);
@@ -57,6 +70,7 @@ const Login: React.FC = () => {
             const response = await authAPI.requestPasswordReset(email);
             setMessage(response.message);
         } catch (err: any) {
+            console.error('Reset request error:', err);
             setError(err.response?.data?.error || 'Failed to request password reset.');
         } finally {
             setLoading(false);
@@ -77,7 +91,6 @@ const Login: React.FC = () => {
         try {
             const response = await authAPI.resetPassword(resetToken!, password);
             setMessage(response.message);
-            // After success, clear search params to show login after a few seconds
             setTimeout(() => {
                 setSearchParams({});
                 setMessage('');
@@ -85,6 +98,7 @@ const Login: React.FC = () => {
                 setConfirmPassword('');
             }, 3000);
         } catch (err: any) {
+            console.error('Reset password error:', err);
             setError(err.response?.data?.error || 'Failed to reset password.');
         } finally {
             setLoading(false);
@@ -119,8 +133,8 @@ const Login: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-background">
-            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px] animate-pulse" />
+            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse pointer-events-none" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px] animate-pulse pointer-events-none" />
 
             <div className="max-w-md w-full relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <div className="text-center mb-10">
@@ -237,7 +251,7 @@ const Login: React.FC = () => {
                         </form>
                     ) : (
                         /* LOGIN FORM */
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                             <div>
                                 <label htmlFor="email" className="block text-sm font-semibold text-muted-foreground mb-2 ml-1 flex items-center gap-2">
                                     <Mail className="w-4 h-4 text-primary" />
@@ -302,7 +316,11 @@ const Login: React.FC = () => {
                             <div className="flex justify-between items-center px-1">
                                 <button
                                     type="button"
-                                    onClick={() => setSearchParams({ reset: 'true' })}
+                                    onClick={() => {
+                                        console.log("Forgot Password clicked");
+                                        setSearchParams({ reset: 'true' });
+                                        setIsResetRequest(true);
+                                    }}
                                     className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
                                 >
                                     <KeyRound className="w-3.5 h-3.5" />
