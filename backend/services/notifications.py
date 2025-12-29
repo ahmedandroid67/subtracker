@@ -89,6 +89,49 @@ def send_verification_email(user, token):
     
     return send_email(subject, user.email, html)
 
+def send_password_reset_email(user, token):
+    """Send password reset link to user"""
+    reset_url = f"{Config.FRONTEND_URL}/login?reset_token={token}"
+    
+    subject = "Reset Your SubTracker Password"
+    
+    html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .button {{
+            display: inline-block;
+            background: #6366f1;
+            color: white !important;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+        }}
+    </style>
+</head>
+<body style="font-family: sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #6366f1;">Reset Your Password</h1>
+        <p>Hello {user.name or 'there'},</p>
+        <p>We received a request to reset your password. Click the button below to choose a new one:</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{reset_url}" class="button">Reset Password</a>
+        </p>
+        <p>This link will expire in 1 hour.</p>
+        <p>Or copy and paste this link: <br> {reset_url}</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+        <p style="font-size: 12px; color: #777; text-align: center;">
+            If you didn't request a password reset, you can safely ignore this email.
+        </p>
+    </div>
+</body>
+</html>
+    """
+    
+    return send_email(subject, user.email, html)
+
 def send_renewal_reminder(subscription, user):
     """Send email reminder for upcoming subscription renewal"""
     try:

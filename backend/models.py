@@ -18,6 +18,10 @@ class User(db.Model):
     is_verified = db.Column(db.Boolean, default=False)
     verification_token = db.Column(db.String(64), nullable=True)
     
+    # Password Reset Fields
+    reset_token = db.Column(db.String(64), nullable=True)
+    reset_token_expiry = db.Column(db.DateTime, nullable=True)
+    
     # SMS Notification Fields
     phone_number = db.Column(db.String(20))  # E.164 format: +1234567890
     phone_verified = db.Column(db.Boolean, default=False)

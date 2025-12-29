@@ -64,7 +64,15 @@
         "passwords_dont_match": "Las contraseñas no coinciden",
         "password_too_short": "La contraseña debe tener al menos 6 caracteres",
         "registration_failed": "Error en el registro",
-        "login_failed": "Error en el inicio de sesión"
+        "login_failed": "Error en el inicio de sesión",
+        "forgot_password": "¿Olvidaste tu contraseña?",
+        "forgot_password_desc": "Ingresa tu correo para recibir un enlace de restablecimiento",
+        "reset_password": "Restablecer contraseña",
+        "reset_password_desc": "Elige una nueva contraseña para tu cuenta",
+        "new_password": "Nueva contraseña",
+        "confirm_new_password": "Confirmar nueva contraseña",
+        "send_reset_link": "Enviar enlace de restablecimiento",
+        "resend_activation": "Reenviar correo de activación"
     },
     "sms": {
         "title": "Notificaciones SMS",

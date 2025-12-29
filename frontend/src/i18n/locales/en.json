@@ -64,7 +64,15 @@
         "passwords_dont_match": "Passwords do not match",
         "password_too_short": "Password must be at least 6 characters",
         "registration_failed": "Registration failed",
-        "login_failed": "Login failed"
+        "login_failed": "Login failed",
+        "forgot_password": "Forgot Password",
+        "forgot_password_desc": "Enter your email to receive a reset link",
+        "reset_password": "Reset Password",
+        "reset_password_desc": "Choose a new password for your account",
+        "new_password": "New Password",
+        "confirm_new_password": "Confirm New Password",
+        "send_reset_link": "Send Reset Link",
+        "resend_activation": "Resend activation email"
     },
     "sms": {
         "title": "SMS Notifications",

@@ -245,14 +245,14 @@ const Register: React.FC = () => {
                                                 ) : (
                                                     <RefreshCw className="w-3.5 h-3.5" />
                                                 )}
-                                                Resend activation email
+                                                {t('auth.resend_activation')}
                                             </button>
                                             <Link
                                                 to="/login?reset=true"
                                                 className="text-primary text-sm font-bold hover:brightness-125 transition-all flex items-center gap-2"
                                             >
                                                 <KeyRound className="w-3.5 h-3.5" />
-                                                Forgot your password?
+                                                {t('auth.forgot_password')}
                                             </Link>
                                         </div>
                                     )}

@@ -4,7 +4,8 @@ import bcrypt
 import uuid
 from models import db, User
 from config import Config
-from services.notifications import send_verification_email
+from services.notifications import send_verification_email, send_password_reset_email
+from datetime import datetime, timedelta
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -173,6 +174,64 @@ def get_current_user():
             return jsonify({'error': 'User not found'}), 404
         
         return jsonify(user.to_dict()), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+@auth_bp.route('/request-password-reset', methods=['POST'])
+def request_password_reset():
+    """Request a password reset link"""
+    try:
+        data = request.get_json()
+        if not data or not data.get('email'):
+            return jsonify({'error': 'Email is required'}), 400
+            
+        email = data.get('email').lower().strip()
+        user = User.query.filter_by(email=email).first()
+        
+        if not user:
+            # For security, we don't reveal if the email exists
+            return jsonify({'message': 'If an account exists with this email, a reset link has been sent.'}), 200
+            
+        # Create reset token and expiry
+        reset_token = str(uuid.uuid4())
+        user.reset_token = reset_token
+        user.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
+        db.session.commit()
+        
+        # Send reset email
+        send_password_reset_email(user, reset_token)
+        
+        return jsonify({'message': 'Password reset link sent! Please check your email.'}), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@auth_bp.route('/reset-password', methods=['POST'])
+def reset_password():
+    """Reset password using token"""
+    try:
+        data = request.get_json()
+        if not data or not data.get('token') or not data.get('password'):
+            return jsonify({'error': 'Token and new password are required'}), 400
+            
+        token = data.get('token')
+        new_password = data.get('password')
+        
+        user = User.query.filter_by(reset_token=token).first()
+        
+        if not user or not user.reset_token_expiry or user.reset_token_expiry < datetime.utcnow():
+            return jsonify({'error': 'Invalid or expired reset token'}), 400
+            
+        # Hash new password
+        password_hash = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt(rounds=12))
+        
+        user.password_hash = password_hash.decode('utf-8')
+        user.reset_token = None
+        user.reset_token_expiry = None
+        db.session.commit()
+        
+        return jsonify({'message': 'Password reset successfully! You can now log in.'}), 200
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500
