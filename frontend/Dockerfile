@@ -30,25 +30,15 @@ COPY --from=build /app/dist /usr/share/nginx/html
 # Copy a custom Nginx configuration to handle SPA routing and proxying
 RUN echo 'server { \
     listen 80; \
-    server_name localhost; \
     root /usr/share/nginx/html; \
     index index.html; \
  \
-    # Improve performance & stability \
-    gzip on; \
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript; \
- \
+    # SPA Routing: Any route that does not match a file should serve index.html \
     location / { \
         try_files $uri $uri/ /index.html; \
     } \
  \
-    # Explicitly handle static assets to avoid proxying them \
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|otf|map)$ { \
-        expires 30d; \
-        add_header Cache-Control "public, no-transform"; \
-        try_files $uri =404; \
-    } \
- \
+    # Backend API Proxy \
     location /api { \
         proxy_pass http://backend:5000/api; \
         proxy_http_version 1.1; \
@@ -58,12 +48,13 @@ RUN echo 'server { \
         proxy_set_header X-Real-IP $remote_addr; \
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; \
         proxy_set_header X-Forwarded-Proto $scheme; \
-        proxy_connect_timeout 5s; \
-        proxy_send_timeout 10s; \
-        proxy_read_timeout 10s; \
     } \
  \
-    error_page 404 /index.html; \
+    # Cache static assets \
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|otf)$ { \
+        expires 1y; \
+        add_header Cache-Control "public, no-transform"; \
+    } \
 }' > /etc/nginx/conf.d/default.conf
 
 # Expose port 80
