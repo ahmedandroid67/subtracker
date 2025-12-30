@@ -25,5 +25,5 @@ ENV FLASK_APP=app.py
 ENV FLASK_ENV=production
 ENV PYTHONUNBUFFERED=1
 
-# Run gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:create_app()"]
+# Run gunicorn with access logs
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--access-logfile", "-", "--error-logfile", "-", "app:create_app()"]
