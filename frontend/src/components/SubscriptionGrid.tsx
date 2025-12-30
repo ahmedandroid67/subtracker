@@ -143,130 +143,105 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
 
             {/* Grid View */}
             {viewMode === 'grid' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {subscriptions.map((sub) => {
-                        // Calculate billing cycle progress
-                        const today = new Date();
-                        const nextBilling = new Date(sub.next_billing_date);
-                        const prevBilling = new Date(nextBilling);
-                        if (sub.billing_cycle === 'Monthly') prevBilling.setMonth(nextBilling.getMonth() - 1);
-                        else if (sub.billing_cycle === 'Weekly') prevBilling.setDate(nextBilling.getDate() - 7);
-                        else if (sub.billing_cycle === 'Yearly') prevBilling.setFullYear(nextBilling.getFullYear() - 1);
-
-                        const totalDays = (nextBilling.getTime() - prevBilling.getTime()) / (1000 * 60 * 60 * 24);
-                        const daysRemaining = (nextBilling.getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
-                        const progress = Math.min(Math.max(((totalDays - daysRemaining) / totalDays) * 100, 0), 100);
-
-                        return (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+                    {subscriptions.map((sub) => (
+                        <div
+                            key={sub.id}
+                            className="group bg-card rounded-[2rem] shadow-xl hover:shadow-2xl dark:shadow-black/20 dark:hover:shadow-primary/10 border border-border/50 overflow-hidden transition-all duration-500 hover:-translate-y-2 flex flex-col"
+                        >
+                            {/* Header with logo */}
                             <div
-                                key={sub.id}
-                                className="group relative bg-white dark:bg-card rounded-[2.5rem] shadow-premium card-hover border border-border/40 overflow-hidden flex flex-col h-full"
+                                className="h-28 flex items-center justify-center text-6xl relative overflow-hidden transition-transform duration-500 group-hover:scale-105"
+                                style={{ backgroundColor: sub.color }}
                             >
-                                {/* Header with Pattern and Logo */}
-                                <div
-                                    className="h-32 flex items-center justify-center text-6xl relative overflow-hidden transition-all duration-700 group-hover:h-40"
-                                    style={{ backgroundColor: sub.color }}
-                                >
-                                    <div className="absolute inset-0 opacity-20 bg-pattern transform scale-150 rotate-12" />
-                                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/20" />
+                                <div className="absolute inset-0 bg-black/5" />
+                                <span className="relative z-10 drop-shadow-2xl animate-float" style={{ animationDelay: `${Math.random() * 2}s` }}>
+                                    {sub.logo}
+                                </span>
+                            </div>
 
-                                    <span className="relative z-10 drop-shadow-2xl translate-y-2 group-hover:scale-110 transition-transform duration-500">
-                                        {sub.logo}
-                                    </span>
-
-                                    {/* Glass Overlay on Hover */}
-                                    <div className="absolute inset-0 bg-white/10 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
-                                        <button
-                                            onClick={() => setEditingSubscription(sub)}
-                                            className="bg-white/90 text-slate-900 px-6 py-2.5 rounded-2xl font-black text-sm shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:scale-105"
-                                        >
-                                            {t('common.manage')}
-                                        </button>
+                            {/* Content */}
+                            <div className="p-6 flex-1 flex flex-col">
+                                <div className="mb-6">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="text-2xl font-bold text-foreground line-clamp-1">{sub.service_name}</h3>
+                                    </div>
+                                    <div className="flex gap-2 items-center">
+                                        {sub.category && (
+                                            <span className="text-xs font-bold uppercase tracking-wider bg-secondary/50 text-muted-foreground px-3 py-1 rounded-full border border-border/20">
+                                                {sub.category}
+                                            </span>
+                                        )}
+                                        {sub.is_trial && (
+                                            <span className="text-xs font-bold uppercase tracking-wider bg-orange-500/10 text-orange-500 px-3 py-1 rounded-full border border-orange-500/20">
+                                                Trial
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
 
-                                {/* Content */}
-                                <div className="p-7 flex-1 flex flex-col">
-                                    <div className="mb-6">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <h3 className="text-2xl font-black text-foreground tracking-tight group-hover:text-primary transition-colors">{sub.service_name}</h3>
+                                <div className="space-y-4 mb-8">
+                                    <div className="flex items-center justify-between p-3 bg-secondary/5 rounded-2xl border border-border/10">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2 bg-primary/10 rounded-lg">
+                                                <Clock className="w-4 h-4 text-primary" />
+                                            </div>
+                                            <span className="text-sm font-semibold text-muted-foreground">Monthly</span>
                                         </div>
-                                        <div className="flex flex-wrap gap-2 items-center">
-                                            {sub.category && (
-                                                <span className="text-[10px] font-black uppercase tracking-[0.1em] bg-slate-100 dark:bg-primary/10 text-muted-foreground px-3 py-1 rounded-full border border-border/30">
-                                                    {sub.category}
-                                                </span>
-                                            )}
-                                            {sub.is_trial && (
-                                                <span className="text-[10px] font-black uppercase tracking-[0.1em] bg-orange-500/10 text-orange-500 px-3 py-1 rounded-full border border-orange-500/20">
-                                                    {t('common.trial')}
-                                                </span>
-                                            )}
-                                        </div>
+                                        <span className="text-2xl font-black text-foreground">
+                                            {sub.cost}<span className="text-sm ml-1 text-muted-foreground font-medium">{sub.currency}</span>
+                                        </span>
                                     </div>
 
-                                    <div className="space-y-4 mb-8">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <Clock className="w-4 h-4 text-primary/60" />
-                                                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{sub.billing_cycle}</span>
-                                            </div>
-                                            <div className="text-right">
-                                                <span className="text-3xl font-black text-foreground">{sub.cost}</span>
-                                                <span className="text-xs ml-1 text-muted-foreground font-black uppercase">{sub.currency}</span>
-                                            </div>
-                                        </div>
-
-                                        {/* Billing Progress Bar */}
-                                        <div className="space-y-2">
-                                            <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                                                <span>{formatDate(prevBilling.toISOString())}</span>
-                                                <span className="text-primary">{Math.max(0, Math.ceil(daysRemaining))} Days Left</span>
-                                            </div>
-                                            <div className="progress-bg h-1.5 overflow-hidden">
-                                                <div
-                                                    className="progress-fill shadow-[0_0_10px_rgba(0,0,0,0.1)]"
-                                                    style={{ width: `${progress}%`, backgroundColor: sub.color }}
-                                                />
-                                            </div>
-                                        </div>
+                                    <div className="px-1 text-sm font-medium flex justify-between items-center">
+                                        <span className="text-muted-foreground">Next Payment</span>
+                                        <span className="text-foreground font-bold">{formatDate(sub.next_billing_date)}</span>
                                     </div>
+                                </div>
 
-                                    {/* Actions Container */}
-                                    <div className="mt-auto flex gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                {/* Actions Container */}
+                                <div className="mt-auto space-y-3 pt-6 border-t border-border/10 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                    <div className="flex gap-2">
                                         <button
                                             onClick={() => setSnoozeModal({ show: true, subscription: sub })}
-                                            className="flex-1 p-3 bg-slate-100 dark:bg-primary/5 hover:bg-blue-500 hover:text-white text-slate-600 dark:text-slate-400 rounded-2xl transition-all flex items-center justify-center font-bold"
-                                            title={t('common.snooze')}
+                                            className="flex-1 p-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-xl transition-all flex items-center justify-center gap-2 font-bold text-xs"
                                         >
-                                            <Clock className="w-5 h-5" />
+                                            <Clock className="w-4 h-4" />
+                                            {t('common.snooze')}
                                         </button>
                                         <button
                                             onClick={() => handleMarkAsPaid(sub.id)}
-                                            className="flex-1 p-3 bg-slate-100 dark:bg-primary/5 hover:bg-emerald-500 hover:text-white text-slate-600 dark:text-slate-400 rounded-2xl transition-all flex items-center justify-center font-bold"
-                                            title={t('common.paid')}
+                                            className="flex-1 p-3 bg-green-500/10 hover:bg-green-500/20 text-green-500 rounded-xl transition-all flex items-center justify-center gap-2 font-bold text-xs"
                                         >
-                                            <CheckCircle className="w-5 h-5" />
+                                            <CheckCircle className="w-4 h-4" />
+                                            {t('common.paid')}
+                                        </button>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => setEditingSubscription(sub)}
+                                            className="p-3 bg-secondary/20 hover:bg-primary/10 hover:text-primary text-muted-foreground rounded-xl transition-all"
+                                        >
+                                            <Edit className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={() => handleShare(sub)}
-                                            className="flex-1 p-3 bg-slate-100 dark:bg-primary/5 hover:bg-indigo-500 hover:text-white text-slate-600 dark:text-slate-400 rounded-2xl transition-all flex items-center justify-center font-bold"
-                                            title={t('common.share')}
+                                            className="p-3 bg-secondary/20 hover:bg-primary/10 hover:text-primary text-muted-foreground rounded-xl transition-all"
                                         >
-                                            <Share2 className="w-5 h-5" />
+                                            <Share2 className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={() => onDelete(sub.id)}
-                                            className="flex-1 p-3 bg-slate-100 dark:bg-primary/5 hover:bg-rose-500 hover:text-white text-slate-600 dark:text-slate-400 rounded-2xl transition-all flex items-center justify-center font-bold"
-                                            title={t('common.delete')}
+                                            className="flex-1 p-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl transition-all font-bold text-xs flex items-center justify-center gap-2"
                                         >
-                                            <Trash2 className="w-5 h-5" />
+                                            <Trash2 className="w-4 h-4" />
+                                            {t('common.delete')}
                                         </button>
                                     </div>
                                 </div>
                             </div>
-                        );
-                    })}
+                        </div>
+                    ))}
                 </div>
             )}
 
@@ -276,66 +251,65 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                     {subscriptions.map((sub) => (
                         <div
                             key={sub.id}
-                            className="group glass relative rounded-3xl border border-border/40 p-5 flex items-center gap-6 transition-all duration-300 hover:translate-x-2 shadow-premium"
+                            className="group bg-card rounded-3xl shadow-lg hover:shadow-xl border border-border/50 p-6 flex items-center gap-8 transition-all duration-300 hover:translate-x-2"
                         >
-                            {/* Accent Bar */}
-                            <div
-                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-10 rounded-r-full"
-                                style={{ backgroundColor: sub.color }}
-                            />
-
                             {/* Logo */}
                             <div
-                                className="w-16 h-16 rounded-[1.25rem] flex items-center justify-center text-3xl shadow-xl shrink-0 group-hover:scale-110 transition-transform duration-500 relative overflow-hidden"
+                                className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl shadow-2xl shrink-0 group-hover:scale-110 transition-transform duration-500"
                                 style={{ backgroundColor: sub.color }}
                             >
-                                <div className="absolute inset-0 bg-pattern opacity-10 rotate-12" />
-                                <span className="relative z-10">{sub.logo}</span>
+                                {sub.logo}
                             </div>
 
                             {/* Info */}
                             <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-3 mb-1.5">
-                                    <h3 className="text-xl font-black text-foreground truncate">{sub.service_name}</h3>
-                                    <div className="flex gap-1.5 shrink-0">
+                                <div className="flex items-center gap-4 mb-2">
+                                    <h3 className="text-2xl font-bold text-foreground truncate">{sub.service_name}</h3>
+                                    <div className="flex gap-2 shrink-0">
                                         {sub.category && (
-                                            <span className="text-[9px] font-black uppercase tracking-wider bg-slate-100 dark:bg-white/5 px-2.5 py-1 rounded-full text-muted-foreground border border-border/20">
+                                            <span className="text-[10px] font-black uppercase tracking-widest bg-secondary px-2.5 py-1 rounded-lg text-muted-foreground">
                                                 {sub.category}
+                                            </span>
+                                        )}
+                                        {sub.is_trial && (
+                                            <span className="text-[10px] font-black uppercase tracking-widest bg-orange-500 text-white px-2.5 py-1 rounded-lg">
+                                                Trial
                                             </span>
                                         )}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-5 text-xs font-bold text-muted-foreground/70">
-                                    <div className="flex items-center gap-1.5">
-                                        <Clock className="w-3.5 h-3.5 text-primary" />
-                                        <span className="text-foreground">{formatDate(sub.next_billing_date)}</span>
+                                <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
+                                    <div className="flex items-center gap-2">
+                                        <Clock className="w-4 h-4 text-primary/60" />
+                                        Next Payment: <span className="text-foreground">{formatDate(sub.next_billing_date)}</span>
                                     </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-border" />
-                                        <span>{sub.billing_cycle}</span>
+                                    <span className="hidden md:block w-1.5 h-1.5 rounded-full bg-border" />
+                                    <div className="hidden md:block">
+                                        Frequency: <span className="text-foreground">{sub.billing_cycle}</span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Price */}
-                            <div className="text-right shrink-0 px-6">
-                                <div className="text-2xl font-black text-foreground">
+                            <div className="text-right shrink-0">
+                                <div className="text-3xl font-black text-foreground">
                                     {sub.cost}
-                                    <span className="text-[10px] ml-1 text-muted-foreground uppercase">{sub.currency}</span>
+                                    <span className="text-sm ml-1.5 text-muted-foreground">{sub.currency}</span>
                                 </div>
+                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t('common.per_month_short')}</p>
                             </div>
 
                             {/* Quick Actions (List) */}
-                            <div className="flex items-center gap-2 pl-6 border-l border-border/30">
+                            <div className="flex items-center gap-2 pl-6 border-l border-border/20">
                                 <button
                                     onClick={() => setEditingSubscription(sub)}
-                                    className="p-3 bg-slate-50 dark:bg-white/5 hover:bg-primary/10 hover:text-primary text-muted-foreground rounded-2xl transition-all"
+                                    className="p-3 bg-secondary/50 hover:bg-primary/10 hover:text-primary text-muted-foreground rounded-2xl transition-all"
                                 >
                                     <Edit className="w-5 h-5" />
                                 </button>
                                 <button
                                     onClick={() => onDelete(sub.id)}
-                                    className="p-3 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-500 hover:text-white text-rose-500 rounded-2xl transition-all"
+                                    className="p-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-2xl transition-all"
                                 >
                                     <Trash2 className="w-5 h-5" />
                                 </button>
