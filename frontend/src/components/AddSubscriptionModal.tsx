@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { subscriptionsAPI } from '../services/api';
 import { X, Save, Loader, CreditCard, DollarSign, Calendar, Tag, Info } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import EmojiPicker from './EmojiPicker';
 import { Category } from '../types';
 
@@ -15,6 +16,7 @@ const BILLING_CYCLES = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'On
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
 const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, onSuccess, userCategories }) => {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
         service_name: '',
         logo: '📦',
@@ -167,7 +169,7 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
                                         {userCategories.length > 0 ? (
                                             userCategories.map((cat) => (
                                                 <option key={cat.id} value={cat.name} className="bg-card dark:bg-[#1a0f2e]">
-                                                    {cat.icon} {cat.name}
+                                                    {cat.icon} {t(`categories.${cat.name.toLowerCase()}`, cat.name)}
                                                 </option>
                                             ))
                                         ) : (

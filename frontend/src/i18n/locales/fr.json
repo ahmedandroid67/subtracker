@@ -132,7 +132,17 @@
         "productivity": "Productivité",
         "cloud storage": "Stockage Cloud",
         "communication": "Communication",
-        "other": "Autre"
+        "other": "Autre",
+        "manage_title": "Gérer les catégories",
+        "manage_desc": "Personnalisez vos catégories d'abonnement",
+        "add_placeholder": "Nom de la nouvelle catégorie...",
+        "add_button": "Ajouter",
+        "delete_confirm": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cela ne supprimera pas les abonnements, mais ils perdront leur catégorie.",
+        "error_load": "Échec du chargement des catégories",
+        "error_add": "Échec de l'ajout de la catégorie",
+        "error_delete": "Échec de la suppression de la catégorie",
+        "error_update": "Échec de la mise à jour de la catégorie",
+        "loading": "Chargement des catégories..."
     },
     "admin": {
         "title": "Tableau de Bord Admin",
@@ -213,5 +223,24 @@
         "footer_desc": "Les notifications push du navigateur fonctionnent même lorsque l'application est fermée. Cela transforme SubTracker en une expérience puissante de type natif.",
         "not_supported": "Les notifications push ne sont pas prises en charge par ce navigateur.",
         "permission_denied": "Autorisation refusée pour les notifications"
+    },
+    "billing": {
+        "title": "Modes de paiement",
+        "description": "Gérez les cartes liées à vos abonnements",
+        "add_card": "Ajouter une carte",
+        "nickname": "Nom de la carte",
+        "nickname_placeholder": "Visa Principale",
+        "last4": "4 derniers chiffres",
+        "brand": "Marque",
+        "expiry_month": "Mois d'expiration",
+        "expiry_year": "Année d'expiration",
+        "save_card": "Enregistrer la carte",
+        "expiring_soon": "Expire bientôt",
+        "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+        "linked_subscriptions": "Abonnements liés",
+        "no_linked": "Aucun abonnement lié à cette carte.",
+        "bulk_link": "Lier des abonnements en masse :",
+        "select_to_link": "Sélectionnez un abonnement à lier...",
+        "no_methods": "Aucun mode de paiement ajouté pour le moment."
     }
 }

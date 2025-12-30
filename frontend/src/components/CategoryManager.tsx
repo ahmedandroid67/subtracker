@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { categoriesAPI } from '../services/api';
 import { Category } from '../types';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Edit2, Check, X, Folder } from 'lucide-react';
 
 const CategoryManager: React.FC = () => {
+    const { t } = useTranslation();
     const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(true);
     const [newCategoryName, setNewCategoryName] = useState('');
@@ -21,7 +23,7 @@ const CategoryManager: React.FC = () => {
             const data = await categoriesAPI.getAll();
             setCategories(data);
         } catch (err) {
-            setError('Failed to load categories');
+            setError(t('categories.error_load'));
         } finally {
             setLoading(false);
         }
@@ -37,18 +39,18 @@ const CategoryManager: React.FC = () => {
             setNewCategoryName('');
             setError(null);
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Failed to add category');
+            setError(err.response?.data?.error || t('categories.error_add'));
         }
     };
 
     const handleDelete = async (id: string, name: string) => {
-        if (!window.confirm(`Are you sure you want to delete "${name}"? This won't delete subscriptions, but they will lose their category.`)) return;
+        if (!window.confirm(t('categories.delete_confirm', { name }))) return;
 
         try {
             await categoriesAPI.delete(id);
             setCategories(categories.filter(c => c.id !== id));
         } catch (err) {
-            setError('Failed to delete category');
+            setError(t('categories.error_delete'));
         }
     };
 
@@ -66,11 +68,11 @@ const CategoryManager: React.FC = () => {
             setEditingId(null);
             setError(null);
         } catch (err) {
-            setError('Failed to update category');
+            setError(t('categories.error_update'));
         }
     };
 
-    if (loading) return <div className="py-4 text-center text-muted-foreground italic">Loading categories...</div>;
+    if (loading) return <div className="py-4 text-center text-muted-foreground italic">{t('categories.loading')}</div>;
 
     return (
         <div className="space-y-6">
@@ -79,8 +81,8 @@ const CategoryManager: React.FC = () => {
                     <Folder className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-foreground">Manage Categories</h3>
-                    <p className="text-sm text-muted-foreground">Customize your subscription categories</p>
+                    <h3 className="text-lg font-bold text-foreground">{t('categories.manage_title')}</h3>
+                    <p className="text-sm text-muted-foreground">{t('categories.manage_desc')}</p>
                 </div>
             </div>
 
@@ -114,7 +116,9 @@ const CategoryManager: React.FC = () => {
                             <>
                                 <div className="flex items-center gap-3">
                                     <span className="text-lg">{category.icon}</span>
-                                    <span className="font-medium text-foreground">{category.name}</span>
+                                    <span className="font-medium text-foreground">
+                                        {t(`categories.${category.name.toLowerCase()}`, category.name)}
+                                    </span>
                                 </div>
                                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
@@ -142,7 +146,7 @@ const CategoryManager: React.FC = () => {
                     type="text"
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
-                    placeholder="New category name..."
+                    placeholder={t('categories.add_placeholder')}
                     className="flex-1 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <button
@@ -151,7 +155,7 @@ const CategoryManager: React.FC = () => {
                     className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-lg font-bold transition-all disabled:opacity-50"
                 >
                     <Plus className="w-4 h-4" />
-                    Add
+                    {t('categories.add_button')}
                 </button>
             </form>
         </div>

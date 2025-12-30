@@ -132,7 +132,17 @@
         "productivity": "Productividad",
         "cloud storage": "Almacenamiento en la nube",
         "communication": "Comunicación",
-        "other": "Otro"
+        "other": "Otro",
+        "manage_title": "Gestionar categorías",
+        "manage_desc": "Personaliza tus categorías de suscripción",
+        "add_placeholder": "Nombre de la nueva categoría...",
+        "add_button": "Añadir",
+        "delete_confirm": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esto no eliminará las suscripciones, pero perderán su categoría.",
+        "error_load": "Error al cargar las categorías",
+        "error_add": "Error al añadir la categoría",
+        "error_delete": "Error al eliminar la categoría",
+        "error_update": "Error al actualizar la categoría",
+        "loading": "Cargando categorías..."
     },
     "admin": {
         "title": "Panel de Control Admin",
@@ -213,5 +223,24 @@
         "footer_desc": "Las notificaciones push del navegador funcionan incluso cuando la aplicación está cerrada. Esto convierte a SubTracker en una experiencia potente de tipo nativo.",
         "not_supported": "Las notificaciones push no son compatibles con este navegador.",
         "permission_denied": "Permiso denegado para las notificaciones"
+    },
+    "billing": {
+        "title": "Métodos de pago",
+        "description": "Gestiona las tarjetas vinculadas a tus suscripciones",
+        "add_card": "Añadir tarjeta",
+        "nickname": "Apodo de la tarjeta",
+        "nickname_placeholder": "Visa Principal",
+        "last4": "Últimos 4 dígitos",
+        "brand": "Marca",
+        "expiry_month": "Mes de expiración",
+        "expiry_year": "Año de expiración",
+        "save_card": "Guardar tarjeta",
+        "expiring_soon": "Expira pronto",
+        "delete_confirm": "¿Estás seguro de que deseas eliminar esta tarjeta?",
+        "linked_subscriptions": "Suscripciones vinculadas",
+        "no_linked": "No hay suscripciones vinculadas a esta tarjeta.",
+        "bulk_link": "Vincular suscripciones en masa:",
+        "select_to_link": "Selecciona una suscripción para vincular...",
+        "no_methods": "Aún no se han añadido métodos de pago."
     }
 }

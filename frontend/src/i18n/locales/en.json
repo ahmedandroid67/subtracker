@@ -132,7 +132,17 @@
         "productivity": "Productivity",
         "cloud storage": "Cloud Storage",
         "communication": "Communication",
-        "other": "Other"
+        "other": "Other",
+        "manage_title": "Manage Categories",
+        "manage_desc": "Customize your subscription categories",
+        "add_placeholder": "New category name...",
+        "add_button": "Add",
+        "delete_confirm": "Are you sure you want to delete \"{{name}}\"? This won't delete subscriptions, but they will lose their category.",
+        "error_load": "Failed to load categories",
+        "error_add": "Failed to add category",
+        "error_delete": "Failed to delete category",
+        "error_update": "Failed to update category",
+        "loading": "Loading categories..."
     },
     "admin": {
         "title": "Admin Dashboard",
@@ -213,5 +223,24 @@
         "footer_desc": "Browser push notifications work even when the app is closed. This turns SubTracker into a powerful native-like experience.",
         "not_supported": "Push notifications are not supported in this browser.",
         "permission_denied": "Permission not granted for notifications"
+    },
+    "billing": {
+        "title": "Payment Methods",
+        "description": "Manage cards linked to your subscriptions",
+        "add_card": "Add Card",
+        "nickname": "Card Nickname",
+        "nickname_placeholder": "Main Visa",
+        "last4": "Last 4 Digits",
+        "brand": "Brand",
+        "expiry_month": "Expiry Month",
+        "expiry_year": "Expiry Year",
+        "save_card": "Save Card",
+        "expiring_soon": "Expiring Soon",
+        "delete_confirm": "Are you sure you want to delete this card?",
+        "linked_subscriptions": "Linked Subscriptions",
+        "no_linked": "No subscriptions linked to this card.",
+        "bulk_link": "Bulk Link Subscriptions:",
+        "select_to_link": "Select subscription to link...",
+        "no_methods": "No payment methods added yet."
     }
 }

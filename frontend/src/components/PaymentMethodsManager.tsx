@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CreditCard, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -21,6 +22,7 @@ interface Subscription {
 }
 
 const PaymentMethodsManager: React.FC = () => {
+    const { t } = useTranslation();
     const [methods, setMethods] = useState<PaymentMethod[]>([]);
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(true);
@@ -81,7 +83,7 @@ const PaymentMethodsManager: React.FC = () => {
     };
 
     const handleDeleteCard = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this card?')) return;
+        if (!confirm(t('billing.delete_confirm'))) return;
         try {
             const token = localStorage.getItem('token');
             await axios.delete(`${API_URL}/payment-methods/${id}`, {
@@ -115,8 +117,8 @@ const PaymentMethodsManager: React.FC = () => {
                         <CreditCard className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-bold text-foreground">Payment Methods</h3>
-                        <p className="text-sm text-muted-foreground">Manage cards linked to your subscriptions</p>
+                        <h3 className="text-lg font-bold text-foreground">{t('billing.title')}</h3>
+                        <p className="text-sm text-muted-foreground">{t('billing.description')}</p>
                     </div>
                 </div>
                 <button
@@ -124,7 +126,7 @@ const PaymentMethodsManager: React.FC = () => {
                     className="btn-secondary flex items-center gap-2"
                 >
                     <Plus className="w-4 h-4" />
-                    Add Card
+                    {t('billing.add_card')}
                 </button>
             </div>
 
@@ -132,18 +134,18 @@ const PaymentMethodsManager: React.FC = () => {
                 <form onSubmit={handleAddCard} className="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Card Nickname</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">{t('billing.nickname')}</label>
                             <input
                                 required
                                 type="text"
-                                placeholder="Main Visa"
+                                placeholder={t('billing.nickname_placeholder')}
                                 className="input-field"
                                 value={newCard.name}
                                 onChange={e => setNewCard({ ...newCard, name: e.target.value })}
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Last 4 Digits</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">{t('billing.last4')}</label>
                             <input
                                 required
                                 type="text"
@@ -157,7 +159,7 @@ const PaymentMethodsManager: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-3 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Brand</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">{t('billing.brand')}</label>
                             <select
                                 className="input-field"
                                 value={newCard.brand}
@@ -170,7 +172,7 @@ const PaymentMethodsManager: React.FC = () => {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Expiry Month</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">{t('billing.expiry_month')}</label>
                             <select
                                 className="input-field"
                                 value={newCard.expiry_month}
@@ -182,7 +184,7 @@ const PaymentMethodsManager: React.FC = () => {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">Expiry Year</label>
+                            <label className="block text-sm font-medium text-muted-foreground mb-1 ml-1">{t('billing.expiry_year')}</label>
                             <input
                                 type="number"
                                 className="input-field"
@@ -205,7 +207,7 @@ const PaymentMethodsManager: React.FC = () => {
                             className="px-6 py-2.5 rounded-xl font-medium text-muted-foreground hover:bg-secondary/20 transition-all"
                             disabled={loading}
                         >
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -215,10 +217,10 @@ const PaymentMethodsManager: React.FC = () => {
                             {loading ? (
                                 <>
                                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                    Saving...
+                                    {t('settings.saving')}
                                 </>
                             ) : (
-                                'Save Card'
+                                t('billing.save_card')
                             )}
                         </button>
                     </div>
@@ -226,9 +228,9 @@ const PaymentMethodsManager: React.FC = () => {
             )}
 
             <div className="space-y-6">
-                {methods.map(card => {
-                    const linkedSubs = subscriptions.filter(s => s.payment_method_id === card.id);
-                    const unlinkedSubs = subscriptions.filter(s => s.payment_method_id !== card.id);
+                {methods.map((card: PaymentMethod) => {
+                    const linkedSubs = subscriptions.filter((s: Subscription) => s.payment_method_id === card.id);
+                    const unlinkedSubs = subscriptions.filter((s: Subscription) => s.payment_method_id !== card.id);
 
                     return (
                         <div key={card.id} className="p-4 bg-gray-50 dark:bg-gray-800/30 rounded-lg border dark:border-gray-700/50">
@@ -244,7 +246,7 @@ const PaymentMethodsManager: React.FC = () => {
                                     {card.is_expiring_soon && (
                                         <div className="flex items-center gap-1 text-amber-500 bg-amber-500/10 px-2 py-1 rounded text-xs font-medium">
                                             <AlertTriangle className="w-3 h-3" />
-                                            Expiring Soon
+                                            {t('billing.expiring_soon')}
                                         </div>
                                     )}
                                 </div>
@@ -255,22 +257,22 @@ const PaymentMethodsManager: React.FC = () => {
 
                             {/* Linked Subscriptions */}
                             <div className="pl-16 space-y-2">
-                                <div className="text-sm font-medium text-muted-foreground mb-2">Linked Subscriptions ({linkedSubs.length}):</div>
+                                <div className="text-sm font-medium text-muted-foreground mb-2">{t('billing.linked_subscriptions')} ({linkedSubs.length}):</div>
                                 {linkedSubs.length > 0 ? (
                                     <div className="flex flex-wrap gap-2">
-                                        {linkedSubs.map(sub => (
+                                        {linkedSubs.map((sub: Subscription) => (
                                             <span key={sub.id} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium border border-primary/20">
                                                 {sub.service_name}
                                             </span>
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="text-xs text-muted-foreground/60 italic">No subscriptions linked to this card.</div>
+                                    <div className="text-xs text-muted-foreground/60 italic">{t('billing.no_linked')}</div>
                                 )}
 
                                 {unlinkedSubs.length > 0 && (
                                     <div className="mt-4 pt-4 border-t dark:border-gray-700/50">
-                                        <label className="block text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-tight">Bulk Link Subscriptions:</label>
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-tight">{t('billing.bulk_link')}</label>
                                         <select
                                             className="w-full md:w-auto text-xs px-2 py-1.5 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded focus:ring-1 focus:ring-primary outline-none"
                                             onChange={(e) => {
@@ -280,8 +282,8 @@ const PaymentMethodsManager: React.FC = () => {
                                                 }
                                             }}
                                         >
-                                            <option value="">Select subscription to link...</option>
-                                            {unlinkedSubs.map(sub => (
+                                            <option value="">{t('billing.select_to_link')}</option>
+                                            {unlinkedSubs.map((sub: Subscription) => (
                                                 <option key={sub.id} value={sub.id}>{sub.service_name}</option>
                                             ))}
                                         </select>
@@ -294,7 +296,7 @@ const PaymentMethodsManager: React.FC = () => {
 
                 {methods.length === 0 && !loading && (
                     <div className="text-center py-6 text-muted-foreground">
-                        No payment methods added yet.
+                        {t('billing.no_methods')}
                     </div>
                 )}
             </div>
