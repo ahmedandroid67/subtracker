@@ -230,6 +230,13 @@ def update_profile():
             else:
                 return jsonify({'error': f'Unsupported currency. Supported: {", ".join(Config.SUPPORTED_CURRENCIES)}'}), 400
         
+        # Update preferences if provided
+        if 'default_view' in data:
+            user.default_view = data.get('default_view')
+            
+        if 'date_format' in data:
+            user.date_format = data.get('date_format')
+        
         db.session.commit()
         
         return jsonify({

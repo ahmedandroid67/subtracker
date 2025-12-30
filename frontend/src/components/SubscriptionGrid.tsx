@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { formatDate } from '../utils/dateUtils';
 import type { Subscription, Category } from '../types';
 import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
@@ -12,8 +14,9 @@ interface SubscriptionGridProps {
 }
 
 const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDelete, onRefresh, userCategories }) => {
-    const { t, i18n } = useTranslation();
-    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+    const { t } = useTranslation();
+    const { user } = useAuth();
+    const [viewMode, setViewMode] = useState<'grid' | 'list'>((user?.default_view?.toLowerCase() as 'grid' | 'list') || 'grid');
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
     const [snoozeModal, setSnoozeModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
     const [shareModal, setShareModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
@@ -21,14 +24,6 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     const handleEditSuccess = () => {
         setEditingSubscription(null);
         onRefresh();
-    };
-
-    const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString(i18n.language, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-        });
     };
 
     // Handler for Snooze action
@@ -45,7 +40,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
             // TODO: Add API call to update subscription
             console.log(`Snoozing subscription ${subscriptionId} by ${days} days. New date: ${newDate.toISOString()}`);
 
-            alert(`✅ ${t('common.snooze')}! ${t('common.next_payment')} ${formatDate(newDate.toISOString())}`);
+            alert(`✅ ${t('common.snooze')}! ${t('common.next_payment')} ${formatDate(newDate.toISOString(), user)}`);
             setSnoozeModal({ show: false, subscription: null });
             onRefresh();
         } catch (error) {
@@ -196,7 +191,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
 
                                     <div className="px-1 text-sm font-medium flex justify-between items-center">
                                         <span className="text-muted-foreground">{t('common.next_payment')}</span>
-                                        <span className="text-foreground font-bold">{formatDate(sub.next_billing_date)}</span>
+                                        <span className="text-foreground font-bold">{formatDate(sub.next_billing_date, user)}</span>
                                     </div>
                                 </div>
 
@@ -282,7 +277,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                 <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
                                     <div className="flex items-center gap-2">
                                         <Clock className="w-4 h-4 text-primary/60" />
-                                        {t('common.next_payment')}: <span className="text-foreground">{formatDate(sub.next_billing_date)}</span>
+                                        {t('common.next_payment')}: <span className="text-foreground">{formatDate(sub.next_billing_date, user)}</span>
                                     </div>
                                     <span className="hidden md:block w-1.5 h-1.5 rounded-full bg-border" />
                                     <div className="hidden md:block">

@@ -22,6 +22,8 @@ const Settings: React.FC = () => {
     // Profile state
     const [name, setName] = useState(user?.name || '');
     const [homeCurrency, setHomeCurrency] = useState(user?.home_currency || 'USD');
+    const [defaultView, setDefaultView] = useState(user?.default_view || 'Grid');
+    const [dateFormat, setDateFormat] = useState(user?.date_format || 'DD/MM/YYYY');
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
@@ -33,7 +35,9 @@ const Settings: React.FC = () => {
         try {
             const response = await authAPI.updateProfile({
                 name,
-                home_currency: homeCurrency
+                home_currency: homeCurrency,
+                default_view: defaultView,
+                date_format: dateFormat
             });
             updateUser(response.user);
             setMessage({ type: 'success', text: t('settings.profile.update_success') });
@@ -244,22 +248,41 @@ const Settings: React.FC = () => {
                                         <label className="block text-sm font-medium text-foreground mb-2">
                                             {t('settings.preferences.default_view')}
                                         </label>
-                                        <select className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
-                                            <option>{t('settings.preferences.grid_view')}</option>
-                                            <option>{t('settings.preferences.list_view')}</option>
+                                        <select
+                                            value={defaultView}
+                                            onChange={(e) => setDefaultView(e.target.value as 'Grid' | 'List')}
+                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                        >
+                                            <option value="Grid">{t('settings.preferences.grid_view')}</option>
+                                            <option value="List">{t('settings.preferences.list_view')}</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
                                             {t('settings.preferences.date_format')}
                                         </label>
-                                        <select className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
-                                            <option>MM/DD/YYYY</option>
-                                            <option>DD/MM/YYYY</option>
-                                            <option>YYYY-MM-DD</option>
+                                        <select
+                                            value={dateFormat}
+                                            onChange={(e) => setDateFormat(e.target.value)}
+                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                        >
+                                            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                                         </select>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    onClick={handleUpdateProfile}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    {saving ? t('settings.saving') : t('settings.save_changes')}
+                                </button>
                             </div>
 
                             <div className="card p-6">

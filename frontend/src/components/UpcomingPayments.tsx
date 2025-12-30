@@ -1,4 +1,6 @@
 import React from 'react';
+import { useAuth } from '../context/AuthContext';
+import { formatDate } from '../utils/dateUtils';
 import type { Subscription } from '../types';
 import { Calendar, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +10,8 @@ interface UpcomingPaymentsProps {
 }
 
 const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
+    const { user } = useAuth();
 
     const getDaysUntil = (date: string): number => {
         const today = new Date();
@@ -30,14 +33,6 @@ const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) =>
         if (days <= 3) return 'bg-orange-500/10 border-orange-500/30 text-orange-500';
         if (days <= 7) return 'bg-yellow-500/10 border-yellow-500/30 text-yellow-500';
         return 'bg-green-500/10 border-green-500/30 text-green-500';
-    };
-
-    const formatDate = (date: string): string => {
-        return new Date(date).toLocaleDateString(i18n.language, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-        });
     };
 
     return (
@@ -88,7 +83,7 @@ const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) =>
                                             <span className="text-foreground">
                                                 {sub.cost} {sub.currency}
                                             </span>
-                                            <span className="opacity-70">{formatDate(sub.next_billing_date)}</span>
+                                            <span className="opacity-70">{formatDate(sub.next_billing_date, user)}</span>
                                         </div>
                                     </div>
                                 </div>

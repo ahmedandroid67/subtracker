@@ -82,7 +82,7 @@ export const authAPI = {
         return response.data;
     },
 
-    updateProfile: async (data: { name?: string; home_currency?: string }): Promise<AuthResponse> => {
+    updateProfile: async (data: { name?: string; home_currency?: string; default_view?: string; date_format?: string }): Promise<AuthResponse> => {
         const response = await api.put<AuthResponse>('/auth/profile', data);
         return response.data;
     },

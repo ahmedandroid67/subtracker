@@ -30,6 +30,10 @@ class User(db.Model):
     sms_enabled = db.Column(db.Boolean, default=False)
     sms_reminder_days = db.Column(db.Integer, default=1)  # Default: text 1 day before
     
+    # App Preferences
+    default_view = db.Column(db.String(20), default='Grid') # 'Grid' or 'List'
+    date_format = db.Column(db.String(20), default='DD/MM/YYYY')
+    
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -51,6 +55,8 @@ class User(db.Model):
             'phone_verified': self.phone_verified,
             'sms_enabled': self.sms_enabled,
             'sms_reminder_days': self.sms_reminder_days,
+            'default_view': self.default_view,
+            'date_format': self.date_format,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 
