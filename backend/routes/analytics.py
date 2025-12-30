@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import db, Subscription, User
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from services.currency import CurrencyConverter
 
@@ -153,7 +153,9 @@ def get_by_category():
         result.sort(key=lambda x: x['total'], reverse=True)
         
         return jsonify(result), 200
-        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @analytics_bp.route('/trends', methods=['GET'])
 @jwt_required()
 def get_spending_trends():
