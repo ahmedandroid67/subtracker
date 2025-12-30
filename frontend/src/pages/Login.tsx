@@ -141,7 +141,7 @@ const Login: React.FC = () => {
                     <img
                         src="/logo.png"
                         alt="SubTracker Logo"
-                        className="h-20 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
+                        className="h-32 mx-auto mb-6 transform hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]"
                     />
                     <h2 className="text-4xl font-extrabold text-foreground mb-3 tracking-tight">
                         {renderTitle()}

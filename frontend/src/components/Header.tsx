@@ -35,7 +35,7 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
                         className="flex items-center space-x-3 cursor-pointer group"
                         onClick={() => navigate('/')}
                     >
-                        <img src="/logo.png" alt="SubTracker Logo" className="h-10 w-auto group-hover:scale-105 transition-transform" />
+                        <img src="/logo.png" alt="SubTracker Logo" className="h-14 w-auto group-hover:scale-105 transition-transform" />
                     </div>
 
                     {/* Actions */}
