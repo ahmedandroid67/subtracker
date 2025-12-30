@@ -86,6 +86,11 @@ export const authAPI = {
         const response = await api.put<AuthResponse>('/auth/profile', data);
         return response.data;
     },
+
+    changePassword: async (data: { current_password: string; new_password: string }): Promise<{ message: string }> => {
+        const response = await api.put<{ message: string }>('/auth/change-password', data);
+        return response.data;
+    },
 };
 
 // Subscriptions

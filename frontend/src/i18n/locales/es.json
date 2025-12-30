@@ -203,7 +203,13 @@
             "default_view": "Vista predeterminada",
             "grid_view": "Cuadrícula",
             "list_view": "Lista",
-            "date_format": "Formato de fecha"
+            "date_format": "Formato de fecha",
+            "security": "Seguridad",
+            "change_password": "Cambiar contraseña",
+            "current_password": "Contraseña actual",
+            "new_password": "Nueva contraseña",
+            "confirm_password": "Confirmar nueva contraseña",
+            "change_password_success": "¡Contraseña cambiada con éxito!"
         },
         "save_changes": "Guardar cambios",
         "saving": "Guardando..."

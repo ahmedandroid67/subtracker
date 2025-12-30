@@ -4,7 +4,7 @@ import bcrypt
 import uuid
 from models import db, User, Category
 from config import Config
-from services.notifications import send_verification_email, send_password_reset_email
+from services.notifications import send_verification_email, send_password_reset_email, send_admin_new_user_notification
 from datetime import datetime, timedelta
 
 auth_bp = Blueprint('auth', __name__)
@@ -80,6 +80,9 @@ def register():
         
         # Send verification email
         send_verification_email(new_user, verification_token)
+        
+        # Notify Superadmin
+        send_admin_new_user_notification(new_user)
         
         return jsonify({
             'message': 'Registration successful! Please check your email to verify your account.'
@@ -245,6 +248,40 @@ def update_profile():
             'message': 'Profile updated successfully',
             'user': user.to_dict()
         }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@auth_bp.route('/change-password', methods=['PUT'])
+@jwt_required()
+def change_password():
+    """Change user password"""
+    try:
+        current_user_id = get_jwt_identity()
+        user = User.query.get(current_user_id)
+        
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        data = request.get_json()
+        current_password = data.get('current_password')
+        new_password = data.get('new_password')
+        
+        if not current_password or not new_password:
+            return jsonify({'error': 'Current and new passwords are required'}), 400
+            
+        # Verify current password
+        if not bcrypt.checkpw(current_password.encode('utf-8'), user.password_hash.encode('utf-8')):
+            return jsonify({'error': 'Invalid current password'}), 401
+            
+        # Hash new password
+        password_hash = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt(rounds=12))
+        user.password_hash = password_hash.decode('utf-8')
+        
+        db.session.commit()
+        
+        return jsonify({'message': 'Password changed successfully'}), 200
         
     except Exception as e:
         db.session.rollback()

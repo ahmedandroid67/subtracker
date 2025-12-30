@@ -38,7 +38,7 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
                         <img src="/logo.png" alt="SubTracker Logo" className="h-8 sm:h-12 w-auto group-hover:scale-105 transition-transform" />
                     </div>
 
-                    <div className="flex items-center space-x-1.5 sm:space-x-4 overflow-x-auto no-scrollbar">
+                    <div className="flex items-center space-x-1.5 sm:space-x-4">
                         {/* Add Button */}
                         <div className="flex items-center space-x-1 sm:space-x-4">
                             <LanguageSwitcher />

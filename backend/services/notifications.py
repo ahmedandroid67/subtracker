@@ -89,6 +89,28 @@ def send_verification_email(user, token):
     
     return send_email(subject, user.email, html)
 
+def send_admin_new_user_notification(user):
+    """Notify superadmin about new user registration"""
+    admin_email = "k.ahmed.lara@gmail.com"
+    subject = f"🔔 New Registration: {user.email}"
+    
+    html = f"""
+    <div style="font-family: sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #6366f1;">New User Joined SubTracker! 🎉</h2>
+        <div style="background: #f9fafb; padding: 20px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <p><strong>Name:</strong> {user.name or 'Not provided'}</p>
+            <p><strong>Email:</strong> {user.email}</p>
+            <p><strong>Currency:</strong> {user.home_currency}</p>
+            <p><strong>Registered At:</strong> {user.created_at.strftime('%B %d, %Y at %I:%M %p')}</p>
+        </div>
+        <p style="margin-top: 20px; font-size: 12px; color: #777;">
+            This is an automated notification for the superadmin.
+        </p>
+    </div>
+    """
+    
+    return send_email(subject, admin_email, html)
+
 def send_password_reset_email(user, token):
     """Send password reset link to user"""
     reset_url = f"{Config.FRONTEND_URL}/login?reset_token={token}"

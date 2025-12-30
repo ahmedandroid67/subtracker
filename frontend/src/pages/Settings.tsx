@@ -27,6 +27,15 @@ const Settings: React.FC = () => {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
+    // Password change state
+    const [passwords, setPasswords] = useState({
+        current: '',
+        new: '',
+        confirm: ''
+    });
+    const [passwordError, setPasswordError] = useState('');
+    const [changingPassword, setChangingPassword] = useState(false);
+
     const handleUpdateProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -48,6 +57,35 @@ const Settings: React.FC = () => {
             });
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handlePasswordChange = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setPasswordError('');
+
+        if (passwords.new !== passwords.confirm) {
+            setPasswordError(t('auth.passwords_dont_match'));
+            return;
+        }
+
+        if (passwords.new.length < 6) {
+            setPasswordError(t('auth.password_too_short'));
+            return;
+        }
+
+        setChangingPassword(true);
+        try {
+            await authAPI.changePassword({
+                current_password: passwords.current,
+                new_password: passwords.new
+            });
+            setPasswords({ current: '', new: '', confirm: '' });
+            setMessage({ type: 'success', text: t('settings.preferences.change_password_success') || 'Password changed successfully!' });
+        } catch (error: any) {
+            setPasswordError(error.response?.data?.error || 'Failed to change password');
+        } finally {
+            setChangingPassword(false);
         }
     };
 
@@ -272,6 +310,65 @@ const Settings: React.FC = () => {
                                         </select>
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Change Password Section */}
+                            <div className="card p-6">
+                                <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.preferences.change_password')}</h3>
+                                <form onSubmit={handlePasswordChange} className="space-y-4">
+                                    {passwordError && (
+                                        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-lg text-sm">
+                                            {passwordError}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <label className="block text-sm font-medium text-foreground mb-2">
+                                            {t('settings.preferences.current_password')}
+                                        </label>
+                                        <input
+                                            type="password"
+                                            value={passwords.current}
+                                            onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            required
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-foreground mb-2">
+                                                {t('settings.preferences.new_password')}
+                                            </label>
+                                            <input
+                                                type="password"
+                                                value={passwords.new}
+                                                onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-foreground mb-2">
+                                                {t('settings.preferences.confirm_password')}
+                                            </label>
+                                            <input
+                                                type="password"
+                                                value={passwords.confirm}
+                                                onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-end pt-2">
+                                        <button
+                                            type="submit"
+                                            disabled={changingPassword}
+                                            className="bg-secondary/10 hover:bg-secondary/20 text-foreground px-6 py-2 rounded-xl font-bold transition-all disabled:opacity-50"
+                                        >
+                                            {changingPassword ? t('settings.saving') : t('settings.preferences.change_password')}
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
 
                             <div className="flex justify-end">

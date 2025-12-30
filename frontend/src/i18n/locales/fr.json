@@ -203,7 +203,13 @@
             "default_view": "Vue par défaut",
             "grid_view": "Grille",
             "list_view": "Liste",
-            "date_format": "Format de date"
+            "date_format": "Format de date",
+            "security": "Sécurité",
+            "change_password": "Changer le mot de passe",
+            "current_password": "Mot de passe actuel",
+            "new_password": "Nouveau mot de passe",
+            "confirm_password": "Confirmer le nouveau mot de passe",
+            "change_password_success": "Mot de passe changé avec succès !"
         },
         "save_changes": "Enregistrer les modifications",
         "saving": "Enregistrement..."

@@ -42,7 +42,7 @@ const LanguageSwitcher: React.FC = () => {
             </button>
 
             {isOpen && (
-                <div className="absolute left-0 sm:left-auto sm:right-0 mt-3 w-40 sm:w-48 bg-card/90 backdrop-blur-2xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden z-[100] animate-in fade-in zoom-in duration-200">
+                <div className="absolute right-0 mt-3 w-40 sm:w-48 bg-card/90 backdrop-blur-2xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden z-[100] animate-in fade-in zoom-in duration-200">
                     <div className="p-2 space-y-1">
                         {languages.map((lang) => (
                             <button
