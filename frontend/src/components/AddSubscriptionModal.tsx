@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { subscriptionsAPI } from '../services/api';
 import { X, Save, Loader, CreditCard, DollarSign, Calendar, Tag, Info } from 'lucide-react';
+import EmojiPicker from './EmojiPicker';
 
 interface AddSubscriptionModalProps {
     onClose: () => void;
@@ -134,20 +135,11 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
                                 {/* Logo */}
                                 <div>
                                     <label className="block text-sm font-medium text-muted-foreground mb-2 ml-1">Logo (Emoji)</label>
-                                    <div className="relative">
-                                        <input
-                                            type="text"
-                                            name="logo"
-                                            value={formData.logo}
-                                            onChange={handleChange}
-                                            className="input-field text-2xl text-center"
-                                            maxLength={2}
-                                            disabled={loading}
-                                        />
-                                        <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-muted-foreground/30">
-                                            <span className="text-xs">Emoji</span>
-                                        </div>
-                                    </div>
+                                    <EmojiPicker
+                                        value={formData.logo}
+                                        onChange={(emoji) => setFormData({ ...formData, logo: emoji })}
+                                        disabled={loading}
+                                    />
                                 </div>
 
                                 {/* Color */}

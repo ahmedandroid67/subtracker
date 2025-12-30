@@ -41,7 +41,7 @@ const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) =>
     };
 
     return (
-        <div className="mb-8 p-6 bg-card rounded-[2rem] border border-border/10 shadow-xl backdrop-blur-md">
+        <div className="w-full">
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
                     <div className="p-2.5 bg-primary/10 rounded-xl">
@@ -54,7 +54,7 @@ const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) =>
                 </span>
             </div>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {subscriptions.map((sub) => {
                     const daysUntil = getDaysUntil(sub.next_billing_date);
                     return (
@@ -68,44 +68,48 @@ const UpcomingPayments: React.FC<UpcomingPaymentsProps> = ({ subscriptions }) =>
                                 <div className="flex items-center space-x-4">
                                     {/* Logo */}
                                     <div
-                                        className="w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-lg transform group-hover:rotate-6 transition-transform"
+                                        className="w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-lg transform group-hover:rotate-6 transition-transform flex-shrink-0"
                                         style={{ backgroundColor: sub.color }}
                                     >
                                         {sub.logo}
                                     </div>
 
                                     {/* Details */}
-                                    <div>
-                                        <div className="flex items-center space-x-2">
-                                            <h3 className="font-bold text-foreground">{sub.service_name}</h3>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center space-x-2 truncate">
+                                            <h3 className="font-bold text-foreground truncate">{sub.service_name}</h3>
                                             {sub.is_trial && (
-                                                <span className="bg-orange-500/10 text-orange-500 text-[10px] font-black px-2 py-0.5 rounded border border-orange-500/20 uppercase tracking-wider">
+                                                <span className="bg-orange-500/10 text-orange-500 text-[10px] font-black px-2 py-0.5 rounded border border-orange-500/20 uppercase tracking-wider flex-shrink-0">
                                                     {t('common.trial')}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="flex items-center space-x-4 mt-1 text-sm font-medium">
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm font-medium">
                                             <span className="text-foreground">
                                                 {sub.cost} {sub.currency}
                                             </span>
-                                            <span className="opacity-40">•</span>
                                             <span className="opacity-70">{formatDate(sub.next_billing_date)}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Days Until */}
-                                <div className="text-right">
+                                <div className="text-right flex-shrink-0 ml-2">
                                     <div className="flex items-center justify-end space-x-2 mb-1">
                                         <Clock className="w-4 h-4 opacity-70" />
                                         <span className="font-bold">{getDaysText(daysUntil)}</span>
                                     </div>
-                                    <span className="text-[10px] font-bold opacity-60 uppercase tracking-widest">{sub.billing_cycle}</span>
+                                    <span className="text-[10px] font-bold opacity-60 uppercase tracking-widest block">{sub.billing_cycle}</span>
                                 </div>
                             </div>
                         </div>
                     );
                 })}
+                {subscriptions.length === 0 && (
+                    <div className="col-span-full py-12 text-center">
+                        <p className="text-muted-foreground">{t('common.no_upcoming')}</p>
+                    </div>
+                )}
             </div>
         </div>
     );
