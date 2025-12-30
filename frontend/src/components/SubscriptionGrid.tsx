@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Subscription } from '../types';
+import type { Subscription, Category } from '../types';
 import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
 
@@ -8,9 +8,10 @@ interface SubscriptionGridProps {
     subscriptions: Subscription[];
     onDelete: (id: string) => void;
     onRefresh: () => void;
+    userCategories: Category[];
 }
 
-const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDelete, onRefresh }) => {
+const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDelete, onRefresh, userCategories }) => {
     const { t, i18n } = useTranslation();
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
@@ -325,6 +326,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                     subscription={editingSubscription}
                     onClose={() => setEditingSubscription(null)}
                     onSuccess={handleEditSuccess}
+                    userCategories={userCategories}
                 />
             )}
 

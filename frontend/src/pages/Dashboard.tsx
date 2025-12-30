@@ -189,6 +189,7 @@ const Dashboard: React.FC = () => {
                             subscriptions={filteredSubscriptions}
                             onDelete={handleDeleteSubscription}
                             onRefresh={fetchData}
+                            userCategories={userCategories}
                         />
                     </div>
                 </div>
