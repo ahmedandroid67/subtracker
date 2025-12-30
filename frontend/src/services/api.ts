@@ -129,6 +129,10 @@ export const analyticsAPI = {
         const response = await api.get<CategoryBreakdown[]>('/analytics/by-category');
         return response.data;
     },
+    getTrends: async (): Promise<{ month: string, year: number, spending: number }[]> => {
+        const response = await api.get<{ month: string, year: number, spending: number }[]>('/analytics/trends');
+        return response.data;
+    },
 };
 
 export default api;

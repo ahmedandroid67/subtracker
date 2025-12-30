@@ -1,24 +1,51 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { analyticsAPI } from '../services/api';
+import { Loader } from 'lucide-react';
 
 interface SpendingTrendsProps {
     homeCurrency: string;
     hasData: boolean;
 }
 
-// Mock data for now - this would come from the backend in a real implementation
-const generateMockData = () => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months.map((month, index) => ({
-        month,
-        spending: Math.floor(Math.random() * 50) + index * 5, // Trending upward
-    }));
-};
+interface TrendData {
+    month: string;
+    year: number;
+    spending: number;
+}
 
 const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }) => {
-    const data = generateMockData();
+    const [data, setData] = useState<TrendData[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    if (!hasData) {
+    useEffect(() => {
+        const fetchTrends = async () => {
+            try {
+                const trendData = await analyticsAPI.getTrends();
+                setData(trendData);
+            } catch (error) {
+                console.error('Error fetching trend data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (hasData) {
+            fetchTrends();
+        } else {
+            setLoading(false);
+        }
+    }, [hasData]);
+
+    if (loading) {
+        return (
+            <div className="card h-full flex items-center justify-center py-12">
+                <Loader className="w-8 h-8 text-primary animate-spin" />
+            </div>
+        );
+    }
+
+    if (!hasData || data.length === 0) {
         return (
             <div className="card h-full flex flex-col items-center justify-center py-12">
                 <h3 className="text-xl font-bold text-foreground mb-4">Spending Trends</h3>
@@ -28,6 +55,9 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
             </div>
         );
     }
+
+    const avgSpending = data.reduce((acc, item) => acc + item.spending, 0) / data.length;
+    const latestSpending = data[data.length - 1]?.spending || 0;
 
     return (
         <div className="card h-full">
@@ -45,10 +75,10 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                     <YAxis
                         stroke="#9ca3af"
                         style={{ fontSize: '12px' }}
-                        tickFormatter={(value) => `$${value}`}
+                        tickFormatter={(value) => `${value}`}
                     />
                     <Tooltip
-                        formatter={(value: number | undefined) => [`$${(value || 0).toFixed(2)} ${homeCurrency}`, 'Spending']}
+                        formatter={(value: number | undefined) => [`${(value || 0).toFixed(2)} ${homeCurrency}`, 'Spending']}
                         contentStyle={{
                             backgroundColor: 'rgba(31, 41, 55, 0.95)',
                             border: 'none',
@@ -73,13 +103,13 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                 <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
                     <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">Monthly Average</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">
-                        ${(data.reduce((acc, item) => acc + item.spending, 0) / data.length).toFixed(2)}
+                        {avgSpending.toFixed(2)} {homeCurrency}
                     </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">End of Year Total</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">This Month</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">
-                        ${data[data.length - 1].spending.toFixed(2)}
+                        {latestSpending.toFixed(2)} {homeCurrency}
                     </p>
                 </div>
             </div>
