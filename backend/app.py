@@ -39,20 +39,37 @@ def create_app():
     app.register_blueprint(admin_bp, url_prefix='/api/admin')
     app.register_blueprint(categories_bp, url_prefix='/api/categories')
     
-    # Create database tables
+    # Create database tables and handle migrations
     try:
         with app.app_context():
-            print("Attempting to create database tables...")
+            from sqlalchemy import text
+            print("Attempting to initialize database...")
             db.create_all()
-            print("Database tables created successfully!")
+            
+            # Manual migrations for existing tables
+            try:
+                # Add columns to users table if they don't exist
+                # Using raw SQL to avoid model mismatch crashes
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS default_view VARCHAR(20) DEFAULT 'Grid'"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY'"))
+                db.session.commit()
+                print("Database schema updated successfully!")
+            except Exception as e:
+                db.session.rollback()
+                print(f"Migration warning: {e}")
             
             # Auto-set super admin
-            admin_email = "k.ahmed.lara@gmail.com"
-            admin_user = User.query.filter_by(email=admin_email).first()
-            if admin_user and not admin_user.is_admin:
-                admin_user.is_admin = True
-                db.session.commit()
-                print(f"User {admin_email} promoted to Super Admin")
+            try:
+                admin_email = "k.ahmed.lara@gmail.com"
+                admin_user = User.query.filter_by(email=admin_email).first()
+                if admin_user and not admin_user.is_admin:
+                    admin_user.is_admin = True
+                    db.session.commit()
+                    print(f"User {admin_email} promoted to Super Admin")
+            except Exception as e:
+                print(f"Admin setup warning: {e}")
+
     except Exception as e:
         print(f"CRITICAL ERROR during database initialization: {e}")
         # In production, we might want to continue and let requests fail, 
