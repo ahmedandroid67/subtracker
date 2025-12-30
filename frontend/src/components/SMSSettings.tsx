@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Bell, Phone, Check, Loader } from 'lucide-react';
+import { Bell, Phone, Check, Loader, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { smsAPI } from '../services/api';
 
 interface SMSSettingsProps {
     phoneNumber: string | null;
@@ -33,13 +34,16 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
         }
 
         setLoading(true);
+        setMessage(null);
         try {
-            // TODO: Call API to send verification code
-            console.log('Sending verification to:', phoneNumber);
+            await smsAPI.sendVerification(phoneNumber);
             setShowVerification(true);
             setMessage({ type: 'success', text: t('sms.success_sent') });
-        } catch (error) {
-            setMessage({ type: 'error', text: t('sms.error_send') });
+        } catch (error: any) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.error || t('sms.error_send')
+            });
         } finally {
             setLoading(false);
         }
@@ -52,19 +56,17 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
         }
 
         setLoading(true);
+        setMessage(null);
         try {
-            // TODO: Call API to verify code
-            console.log('Verifying code:', verificationCode);
-            await onUpdate({
-                phone_number: phoneNumber,
-                phone_verified: true,
-                sms_enabled: smsEnabled,
-                sms_reminder_days: reminderDays
-            });
+            const response = await smsAPI.verifyCode(phoneNumber, verificationCode);
+            await onUpdate(response.user);
             setMessage({ type: 'success', text: t('sms.success_verified') });
             setShowVerification(false);
-        } catch (error) {
-            setMessage({ type: 'error', text: t('sms.error_code_invalid') });
+        } catch (error: any) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.error || t('sms.error_code_invalid')
+            });
         } finally {
             setLoading(false);
         }
@@ -72,14 +74,35 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
 
     const handleSaveSettings = async () => {
         setLoading(true);
+        setMessage(null);
         try {
-            await onUpdate({
+            const response = await smsAPI.updateSettings({
                 sms_enabled: smsEnabled,
                 sms_reminder_days: reminderDays
             });
+            await onUpdate(response.user);
             setMessage({ type: 'success', text: t('sms.success_updated') });
-        } catch (error) {
-            setMessage({ type: 'error', text: t('sms.error_update') });
+        } catch (error: any) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.error || t('sms.error_update')
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSendTest = async () => {
+        setLoading(true);
+        setMessage(null);
+        try {
+            await smsAPI.sendTest();
+            setMessage({ type: 'success', text: t('push.test_success') });
+        } catch (error: any) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.error || t('push.test_error')
+            });
         } finally {
             setLoading(false);
         }
@@ -203,18 +226,28 @@ const SMSSettings: React.FC<SMSSettingsProps> = ({
                         </div>
                     )}
 
-                    {/* Save Button */}
-                    <button
-                        onClick={handleSaveSettings}
-                        disabled={loading}
-                        className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all font-medium disabled:opacity-50"
-                    >
-                        {loading ? (
-                            <Loader className="w-5 h-5 animate-spin mx-auto" />
-                        ) : (
-                            t('sms.save')
-                        )}
-                    </button>
+                    {/* Save and Test Buttons */}
+                    <div className="flex gap-3">
+                        <button
+                            onClick={handleSaveSettings}
+                            disabled={loading}
+                            className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:brightness-110 transition-all font-bold shadow-lg shadow-primary/20 disabled:opacity-50"
+                        >
+                            {loading ? (
+                                <Loader className="w-5 h-5 animate-spin mx-auto" />
+                            ) : (
+                                t('sms.save')
+                            )}
+                        </button>
+                        <button
+                            onClick={handleSendTest}
+                            disabled={loading}
+                            title={t('push.test_button')}
+                            className="px-4 py-3 bg-secondary/20 text-foreground rounded-xl hover:bg-secondary/30 transition-all disabled:opacity-50"
+                        >
+                            <Send className="w-5 h-5" />
+                        </button>
+                    </div>
                 </>
             )}
 

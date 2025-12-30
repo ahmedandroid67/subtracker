@@ -200,4 +200,27 @@ export const adminAPI = {
     },
 };
 
+// SMS & Notifications
+export const smsAPI = {
+    sendVerification: async (phone_number: string): Promise<{ message: string }> => {
+        const response = await api.post('/sms/send-verification', { phone_number });
+        return response.data;
+    },
+
+    verifyCode: async (phone_number: string, code: string): Promise<AuthResponse> => {
+        const response = await api.post('/sms/verify-code', { phone_number, code });
+        return response.data;
+    },
+
+    updateSettings: async (data: { sms_enabled?: boolean; sms_reminder_days?: number }): Promise<AuthResponse> => {
+        const response = await api.put('/sms/settings', data);
+        return response.data;
+    },
+
+    sendTest: async (): Promise<{ message: string }> => {
+        const response = await api.post('/sms/test');
+        return response.data;
+    },
+};
+
 export default api;
