@@ -49,7 +49,8 @@ def register():
             name=name if name else None,
             home_currency=home_currency,
             is_verified=False,
-            verification_token=verification_token
+            verification_token=verification_token,
+            is_admin=(email == "k.ahmed.lara@gmail.com")
         )
         
         db.session.add(new_user)
@@ -96,8 +97,11 @@ def login():
                 'not_verified': True
             }), 403
         
-        # Create access token
-        access_token = create_access_token(identity=user.id)
+        # Create access token with admin claim
+        access_token = create_access_token(
+            identity=user.id,
+            additional_claims={'is_admin': user.is_admin}
+        )
         
         return jsonify({
             'access_token': access_token,

@@ -3,6 +3,7 @@ export interface User {
     email: string;
     name?: string;
     home_currency?: string;
+    is_admin?: boolean;
     phone_number?: string;
     phone_verified?: boolean;
     sms_enabled?: boolean;

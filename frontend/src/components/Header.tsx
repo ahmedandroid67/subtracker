@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-import { Plus, LogOut, User, Moon, Sun, Settings } from 'lucide-react';
+import { Plus, LogOut, User, Moon, Sun, Settings, Shield } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 
@@ -59,12 +59,23 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
 
                             {/* Settings Button */}
                             <button
-                                onClick={() => window.location.href = '/settings'}
+                                onClick={() => navigate('/settings')}
                                 className="p-2 sm:p-2.5 rounded-2xl bg-secondary/10 hover:bg-secondary/20 transition-all border border-border/50"
                                 title="Settings"
                             >
                                 <Settings className="w-5 h-5 text-gray-700 dark:text-gray-300" />
                             </button>
+
+                            {/* Admin Dashboard Button */}
+                            {user?.is_admin && (
+                                <button
+                                    onClick={() => navigate('/admin/dashboard')}
+                                    className="p-2 sm:p-2.5 rounded-2xl bg-primary/10 hover:bg-primary/20 transition-all border border-primary/20"
+                                    title="Admin Dashboard"
+                                >
+                                    <Shield className="w-5 h-5 text-primary" />
+                                </button>
+                            )}
 
                             {/* Add New Button */}
                             <button

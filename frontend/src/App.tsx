@@ -7,6 +7,8 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
 import VerifyEmail from './pages/VerifyEmail';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminGuard from './components/AdminGuard';
 
 function App() {
     return (
@@ -31,6 +33,14 @@ function App() {
                                 <ProtectedRoute>
                                     <Settings />
                                 </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/dashboard"
+                            element={
+                                <AdminGuard>
+                                    <AdminDashboard />
+                                </AdminGuard>
                             }
                         />
                         <Route path="/" element={<Navigate to="/dashboard" replace />} />

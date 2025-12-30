@@ -140,4 +140,32 @@ export const analyticsAPI = {
     },
 };
 
+// Admin
+export const adminAPI = {
+    getStatistics: async () => {
+        const response = await api.get('/admin/statistics');
+        return response.data;
+    },
+    getUsers: async () => {
+        const response = await api.get('/admin/users');
+        return response.data;
+    },
+    getCategories: async () => {
+        const response = await api.get('/admin/categories');
+        return response.data;
+    },
+    getUserGrowth: async () => {
+        const response = await api.get('/admin/user-growth');
+        return response.data;
+    },
+    getSubscriptionTrends: async () => {
+        const response = await api.get('/admin/subscription-trends');
+        return response.data;
+    },
+    getUserDetails: async (userId: string) => {
+        const response = await api.get(`/admin/users/${userId}`);
+        return response.data;
+    },
+};
+
 export default api;

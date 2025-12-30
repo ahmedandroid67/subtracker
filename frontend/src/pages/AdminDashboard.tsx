@@ -1,0 +1,380 @@
+import React, { useState, useEffect } from 'react';
+import { adminAPI } from '../services/api';
+import Header from '../components/Header';
+import {
+    Users,
+    CreditCard,
+    BarChart3,
+    PieChart,
+    TrendingUp,
+    Search,
+    ChevronRight,
+    ArrowUpRight,
+    Shield,
+    Calendar,
+    DollarSign,
+    Box,
+    Loader
+} from 'lucide-react';
+import {
+    LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell,
+    XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+} from 'recharts';
+
+const AdminDashboard: React.FC = () => {
+    const [stats, setStats] = useState<any>(null);
+    const [users, setUsers] = useState<any[]>([]);
+    const [categories, setCategories] = useState<any[]>([]);
+    const [growthData, setGrowthData] = useState<any[]>([]);
+    const [trends, setTrends] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedUser, setSelectedUser] = useState<any>(null);
+
+    useEffect(() => {
+        fetchAdminData();
+    }, []);
+
+    const fetchAdminData = async () => {
+        setLoading(true);
+        try {
+            const [statsRes, usersRes, categoriesRes, growthRes, trendsRes] = await Promise.all([
+                adminAPI.getStatistics(),
+                adminAPI.getUsers(),
+                adminAPI.getCategories(),
+                adminAPI.getUserGrowth(),
+                adminAPI.getSubscriptionTrends()
+            ]);
+
+            setStats(statsRes);
+            setUsers(usersRes);
+            setCategories(categoriesRes);
+            setGrowthData(growthRes);
+            setTrends(trendsRes);
+        } catch (error) {
+            console.error('Error fetching admin data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleViewUserDetails = async (userId: string) => {
+        try {
+            const details = await adminAPI.getUserDetails(userId);
+            setSelectedUser(details);
+        } catch (error) {
+            console.error('Error fetching user details:', error);
+        }
+    };
+
+    const filteredUsers = users.filter(u =>
+        u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (u.name && u.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+                <Loader className="w-8 h-8 text-primary animate-spin" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+            <Header onAddClick={() => { }} />
+
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Admin Header */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <div className="flex items-center gap-2 mb-2">
+                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Admin Dashboard</h1>
+                            <span className="px-2 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full border border-primary/20 flex items-center gap-1">
+                                <Shield className="w-3 h-3" /> SUPER ADMIN
+                            </span>
+                        </div>
+                        <p className="text-slate-500 dark:text-slate-400 font-medium">Platform-wide oversight and analytics</p>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm text-slate-600 dark:text-slate-300">
+                        <Calendar className="w-4 h-4" />
+                        <span className="text-sm font-semibold">{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                    </div>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                    <StatCard
+                        title="Total Users"
+                        value={stats?.total_users}
+                        icon={Users}
+                        trend={stats?.new_users_month}
+                        trendLabel="new this month"
+                    />
+                    <StatCard
+                        title="Active Subs"
+                        value={stats?.active_subscriptions}
+                        icon={CreditCard}
+                    />
+                    <StatCard
+                        title="Total Value"
+                        value={`$${stats?.total_revenue?.toLocaleString()}`}
+                        icon={DollarSign}
+                    />
+                    <StatCard
+                        title="New Users"
+                        value={stats?.new_users_month}
+                        icon={TrendingUp}
+                        color="green"
+                    />
+                    <StatCard
+                        title="Avg Subs/User"
+                        value={stats?.avg_subscriptions_per_user}
+                        icon={Box}
+                    />
+                </div>
+
+                {/* Charts Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    {/* User Growth */}
+                    <div className="card">
+                        <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
+                            <TrendingUp className="w-5 h-5 text-primary" /> User Growth Registration
+                        </h3>
+                        <div className="h-[300px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={growthData}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                                    <Tooltip
+                                        contentStyle={{ backgroundColor: '#1E293B', border: 'none', borderRadius: '12px', color: '#fff' }}
+                                        itemStyle={{ color: '#E2E8F0' }}
+                                    />
+                                    <Line type="monotone" dataKey="count" stroke="#6366f1" strokeWidth={3} dot={{ fill: '#6366f1', strokeWidth: 2, r: 4 }} activeDot={{ r: 6 }} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    {/* Category Distribution */}
+                    <div className="card">
+                        <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
+                            <PieChart className="w-5 h-5 text-primary" /> Subscription Categories
+                        </h3>
+                        <div className="h-[300px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <RePieChart>
+                                    <Pie
+                                        data={categories}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={60}
+                                        outerRadius={100}
+                                        paddingAngle={5}
+                                        dataKey="subscription_count"
+                                        nameKey="category"
+                                    >
+                                        {categories.map((_, index) => (
+                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip />
+                                    <Legend verticalAlign="bottom" height={36} />
+                                </RePieChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    {/* Popular Services */}
+                    <div className="card">
+                        <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
+                            <BarChart3 className="w-5 h-5 text-primary" /> Top 10 Popular Services
+                        </h3>
+                        <div className="h-[300px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={trends} layout="vertical">
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#E2E8F0" />
+                                    <XAxis type="number" hide />
+                                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} width={100} />
+                                    <Tooltip cursor={{ fill: 'rgba(99, 102, 241, 0.1)' }} />
+                                    <Bar dataKey="user_count" name="Users" fill="#6366f1" radius={[0, 4, 4, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    {/* Revenue Contribution */}
+                    <div className="card">
+                        <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
+                            <DollarSign className="w-5 h-5 text-primary" /> Revenue by Service
+                        </h3>
+                        <div className="h-[300px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={trends}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                                    <Tooltip />
+                                    <Bar dataKey="revenue" fill="#10b981" radius={[4, 4, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Users Table */}
+                <div className="card overflow-hidden">
+                    <div className="p-6 border-b border-slate-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">All Platform Users</h3>
+                        <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <input
+                                type="text"
+                                placeholder="Search users by email or name..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm w-full md:w-[300px]"
+                            />
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
+                                <tr>
+                                    <th className="px-6 py-4">User</th>
+                                    <th className="px-6 py-4">Current Monthly Spending</th>
+                                    <th className="px-6 py-4">Subscriptions</th>
+                                    <th className="px-6 py-4">Joined At</th>
+                                    <th className="px-6 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                                {filteredUsers.map((u) => (
+                                    <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
+                                                    {(u.name || u.email).charAt(0).toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm font-bold text-slate-900 dark:text-white">{u.name || 'Anonymous'}</div>
+                                                    <div className="text-xs text-slate-500">{u.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                                ${u.total_spending?.toLocaleString()}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold font-mono">
+                                                {u.subscription_count}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-slate-500">
+                                            {new Date(u.created_at).toLocaleDateString()}
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <button
+                                                onClick={() => handleViewUserDetails(u.id)}
+                                                className="p-2 text-slate-400 hover:text-primary transition-colors"
+                                            >
+                                                <ChevronRight className="w-5 h-5" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+
+            {/* User Details Modal */}
+            {selectedUser && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="p-6 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                                    {selectedUser.user.email.charAt(0).toUpperCase()}
+                                </div>
+                                <h2 className="text-xl font-bold">{selectedUser.user.name || selectedUser.user.email}'s Subscriptions</h2>
+                            </div>
+                            <button
+                                onClick={() => setSelectedUser(null)}
+                                className="text-slate-400 hover:text-slate-600 transition-colors"
+                            >
+                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                        </div>
+                        <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {selectedUser.subscriptions.map((sub: any) => (
+                                    <div key={sub.id} className="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10">
+                                        <div className="flex items-center gap-3 mb-3">
+                                            <span className="text-2xl">{sub.logo}</span>
+                                            <span className="font-bold">{sub.service_name}</span>
+                                        </div>
+                                        <div className="flex justify-between text-sm">
+                                            <span className="text-slate-500">Cost:</span>
+                                            <span className="font-bold">${sub.cost} {sub.currency}</span>
+                                        </div>
+                                        <div className="flex justify-between text-sm">
+                                            <span className="text-slate-500">Cycle:</span>
+                                            <span>{sub.billing_cycle}</span>
+                                        </div>
+                                        <div className="flex justify-between text-sm">
+                                            <span className="text-slate-500">Status:</span>
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold ${sub.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                                                }`}>
+                                                {sub.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                                {selectedUser.subscriptions.length === 0 && (
+                                    <div className="col-span-full py-12 text-center text-slate-500 italic">No subscriptions found for this user.</div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+interface StatCardProps {
+    title: string;
+    value: string | number;
+    icon: any;
+    trend?: number;
+    trendLabel?: string;
+    color?: 'primary' | 'green';
+}
+
+const StatCard: React.FC<StatCardProps> = ({ title, value, icon: Icon, trend, trendLabel, color = 'primary' }) => (
+    <div className="card !p-5">
+        <div className="flex items-center justify-between mb-4">
+            <div className={`p-2 rounded-xl ${color === 'primary' ? 'bg-primary/10 text-primary' : 'bg-green-500/10 text-green-500'}`}>
+                <Icon size={20} />
+            </div>
+            {trend !== undefined && (
+                <div className="flex items-center gap-1 text-[10px] font-bold text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full uppercase tracking-tight">
+                    <ArrowUpRight size={10} /> +{trend}
+                </div>
+            )}
+        </div>
+        <div className="text-2xl font-black text-slate-900 dark:text-white mb-1">{value}</div>
+        <div className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 uppercase tracking-wider">
+            {title} {trendLabel && <span className="lowercase font-medium opacity-60">({trendLabel})</span>}
+        </div>
+    </div>
+);
+
+export default AdminDashboard;

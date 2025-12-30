@@ -25,6 +25,7 @@ def create_app():
     from routes.sms import sms_bp
     from routes.payment_methods import payment_methods_bp
     from routes.notifications import notifications_bp
+    from routes.admin import admin_bp
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(subscriptions_bp, url_prefix='/api/subscriptions')
@@ -32,6 +33,7 @@ def create_app():
     app.register_blueprint(sms_bp, url_prefix='/api/sms')
     app.register_blueprint(payment_methods_bp, url_prefix='/api/payment-methods')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
+    app.register_blueprint(admin_bp, url_prefix='/api/admin')
     
     # Create database tables
     try:
@@ -39,6 +41,14 @@ def create_app():
             print("Attempting to create database tables...")
             db.create_all()
             print("Database tables created successfully!")
+            
+            # Auto-set super admin
+            admin_email = "k.ahmed.lara@gmail.com"
+            admin_user = User.query.filter_by(email=admin_email).first()
+            if admin_user and not admin_user.is_admin:
+                admin_user.is_admin = True
+                db.session.commit()
+                print(f"User {admin_email} promoted to Super Admin")
     except Exception as e:
         print(f"CRITICAL ERROR during database initialization: {e}")
         # In production, we might want to continue and let requests fail, 

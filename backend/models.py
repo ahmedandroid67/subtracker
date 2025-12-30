@@ -13,6 +13,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     name = db.Column(db.String(255))
     home_currency = db.Column(db.String(3), default='USD')
+    is_admin = db.Column(db.Boolean, default=False)
     
     # Verification Fields
     is_verified = db.Column(db.Boolean, default=False)
@@ -41,6 +42,7 @@ class User(db.Model):
             'email': self.email,
             'name': self.name,
             'home_currency': self.home_currency,
+            'is_admin': self.is_admin,
             'is_verified': self.is_verified,
             'phone_number': self.phone_number,
             'phone_verified': self.phone_verified,
