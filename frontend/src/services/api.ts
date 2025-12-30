@@ -166,6 +166,18 @@ export const adminAPI = {
         const response = await api.get(`/admin/users/${userId}`);
         return response.data;
     },
+    updateUser: async (userId: string, data: Partial<User>) => {
+        const response = await api.put(`/admin/users/${userId}`, data);
+        return response.data;
+    },
+    toggleBlockUser: async (userId: string) => {
+        const response = await api.post(`/admin/users/${userId}/block`);
+        return response.data;
+    },
+    deleteUser: async (userId: string) => {
+        const response = await api.delete(`/admin/users/${userId}`);
+        return response.data;
+    },
 };
 
 export default api;

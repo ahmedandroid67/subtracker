@@ -4,6 +4,7 @@ export interface User {
     name?: string;
     home_currency?: string;
     is_admin?: boolean;
+    is_blocked?: boolean;
     phone_number?: string;
     phone_verified?: boolean;
     sms_enabled?: boolean;

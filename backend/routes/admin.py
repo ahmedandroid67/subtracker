@@ -91,6 +91,7 @@ def get_all_users():
                 'email': user.email,
                 'name': user.name,
                 'is_admin': user.is_admin,
+                'is_blocked': user.is_blocked,
                 'created_at': user.created_at.isoformat() if user.created_at else None,
                 'subscription_count': sub_count,
                 'total_spending': round(total_spending, 2)
@@ -196,4 +197,74 @@ def get_user_details(user_id):
             'subscriptions': [sub.to_dict() for sub in subscriptions]
         }), 200
     except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@admin_bp.route('/users/<user_id>', methods=['PUT'])
+@admin_required
+def update_user(user_id):
+    """Update user information as admin"""
+    try:
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        data = request.get_json()
+        
+        if 'name' in data:
+            user.name = data['name']
+        if 'email' in data:
+            # Check if email is already taken by another user
+            existing = User.query.filter_by(email=data['email']).first()
+            if existing and existing.id != user_id:
+                return jsonify({'error': 'Email already in use'}), 400
+            user.email = data['email']
+        if 'is_admin' in data:
+            user.is_admin = data['is_admin']
+            
+        db.session.commit()
+        return jsonify({'message': 'User updated successfully', 'user': user.to_dict()}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@admin_bp.route('/users/<user_id>/block', methods=['POST'])
+@admin_required
+def toggle_user_block(user_id):
+    """Toggle block status for a user"""
+    try:
+        current_admin_id = get_jwt_identity()
+        if current_admin_id == user_id:
+            return jsonify({'error': 'You cannot block yourself'}), 400
+            
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        user.is_blocked = not user.is_blocked
+        db.session.commit()
+        
+        status = "blocked" if user.is_blocked else "unblocked"
+        return jsonify({'message': f'User {status} successfully', 'is_blocked': user.is_blocked}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@admin_bp.route('/users/<user_id>', methods=['DELETE'])
+@admin_required
+def delete_user(user_id):
+    """Delete a user from the platform"""
+    try:
+        current_admin_id = get_jwt_identity()
+        if current_admin_id == user_id:
+            return jsonify({'error': 'You cannot delete yourself'}), 400
+            
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        db.session.delete(user)
+        db.session.commit()
+        return jsonify({'message': 'User deleted successfully from platform'}), 200
+    except Exception as e:
+        db.session.rollback()
         return jsonify({'error': str(e)}), 500

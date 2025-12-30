@@ -15,7 +15,10 @@ import {
     DollarSign,
     Box,
     Loader,
-    X
+    X,
+    Ban,
+    Trash2,
+    Edit2
 } from 'lucide-react';
 import {
     LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell,
@@ -67,6 +70,37 @@ const AdminDashboard: React.FC = () => {
             setSelectedUser(details);
         } catch (error) {
             console.error('Error fetching user details:', error);
+        }
+    };
+
+    const handleToggleBlock = async (userId: string) => {
+        try {
+            await adminAPI.toggleBlockUser(userId);
+            await fetchAdminData(); // Refresh list
+        } catch (error) {
+            alert('Failed to update user status');
+        }
+    };
+
+    const handleDeleteUser = async (userId: string) => {
+        if (!window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+        try {
+            await adminAPI.deleteUser(userId);
+            await fetchAdminData(); // Refresh list
+        } catch (error) {
+            alert('Failed to delete user');
+        }
+    };
+
+    const handleEditUser = async (user: any) => {
+        const newName = window.prompt('Enter new name for user:', user.name || '');
+        if (newName === null) return;
+
+        try {
+            await adminAPI.updateUser(user.id, { name: newName });
+            await fetchAdminData(); // Refresh list
+        } catch (error) {
+            alert('Failed to update user');
         }
     };
 
@@ -248,6 +282,7 @@ const AdminDashboard: React.FC = () => {
                             <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                                 <tr>
                                     <th className="px-6 py-4">{t('admin.email')}</th>
+                                    <th className="px-6 py-4">{t('admin.status')}</th>
                                     <th className="px-6 py-4">{t('stats.monthly_spending')}</th>
                                     <th className="px-6 py-4">{t('common.subscriptions')}</th>
                                     <th className="px-6 py-4">{t('admin.joined')}</th>
@@ -256,16 +291,28 @@ const AdminDashboard: React.FC = () => {
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-white/10">
                                 {filteredUsers.map((u) => (
-                                    <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                                    <tr key={u.id} className={`hover:bg-slate-50 dark:hover:bg-white/5 transition-colors ${u.is_blocked ? 'bg-red-50/30 dark:bg-red-900/10' : ''}`}>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${u.is_blocked ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'}`}>
                                                     {(u.name || u.email).charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <div className="text-sm font-bold text-slate-900 dark:text-white">{u.name || 'Anonymous'}</div>
                                                     <div className="text-xs text-slate-500">{u.email}</div>
                                                 </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex gap-2">
+                                                {u.is_admin && (
+                                                    <span className="px-2 py-0.5 bg-indigo-100 text-indigo-600 rounded-full text-[10px] uppercase font-black tracking-tighter">Admin</span>
+                                                )}
+                                                {u.is_blocked ? (
+                                                    <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-[10px] uppercase font-black tracking-tighter">Blocked</span>
+                                                ) : (
+                                                    <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-[10px] uppercase font-black tracking-tighter">Active</span>
+                                                )}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
@@ -282,12 +329,37 @@ const AdminDashboard: React.FC = () => {
                                             {new Date(u.created_at).toLocaleDateString()}
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <button
-                                                onClick={() => handleViewUserDetails(u.id)}
-                                                className="p-2 text-slate-400 hover:text-primary transition-colors"
-                                            >
-                                                <ChevronRight className="w-5 h-5" />
-                                            </button>
+                                            <div className="flex items-center justify-end gap-1">
+                                                <button
+                                                    onClick={() => handleEditUser(u)}
+                                                    className="p-1.5 text-slate-400 hover:text-primary transition-colors hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg"
+                                                    title="Edit User"
+                                                >
+                                                    <Edit2 className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleToggleBlock(u.id)}
+                                                    className={`p-1.5 transition-colors rounded-lg ${u.is_blocked ? 'text-green-500 hover:bg-green-50' : 'text-amber-500 hover:bg-amber-50'}`}
+                                                    title={u.is_blocked ? 'Unblock User' : 'Block User'}
+                                                >
+                                                    <Ban className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteUser(u.id)}
+                                                    className="p-1.5 text-slate-400 hover:text-red-500 transition-colors hover:bg-red-50 rounded-lg"
+                                                    title="Delete User"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                                <div className="w-px h-4 bg-slate-200 dark:bg-white/10 mx-1" />
+                                                <button
+                                                    onClick={() => handleViewUserDetails(u.id)}
+                                                    className="p-1.5 text-slate-400 hover:text-primary transition-colors hover:bg-primary/5 rounded-lg"
+                                                    title="View Subscriptions"
+                                                >
+                                                    <ChevronRight className="w-5 h-5" />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}

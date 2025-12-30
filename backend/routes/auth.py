@@ -96,6 +96,10 @@ def login():
                 'error': 'Email not verified. Please check your inbox or resend the verification email.',
                 'not_verified': True
             }), 403
+
+        # Check if blocked
+        if user.is_blocked:
+            return jsonify({'error': 'Your account has been suspended by an administrator.'}), 403
         
         # Create access token with admin claim
         access_token = create_access_token(
