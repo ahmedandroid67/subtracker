@@ -30,7 +30,32 @@
         "today": "Aujourd'hui",
         "tomorrow": "Demain",
         "in_days": "Dans {{count}} jours",
-        "next_30_days": "30 prochains jours"
+        "next_30_days": "30 prochains jours",
+        "no_upcoming": "Aucun paiement à venir dans les 30 prochains jours",
+        "all_categories": "Toutes les catégories"
+    },
+    "dashboard": {
+        "spending_by_category": "Dépenses par Catégorie",
+        "spending_trends": "Tendances de Dépenses",
+        "no_data": "Aucune donnée disponible.",
+        "add_subs_to_see_data": "Ajoutez des abonnements pour voir la répartition.",
+        "add_subs_to_see_trends": "Ajoutez des abonnements pour voir les tendances.",
+        "monthly_spending_desc": "Dépenses mensuelles sur la dernière année",
+        "monthly_average": "Moyenne Mensuelle",
+        "this_month": "Ce Mois",
+        "per_month": "/mois",
+        "spending": "Dépenses"
+    },
+    "filters": {
+        "search_placeholder": "Rechercher des abonnements...",
+        "show_only_trials": "Afficher uniquement les essais",
+        "clear_filters": "Effacer les filtres",
+        "sort": {
+            "name_asc": "Nom (A-Z)",
+            "cost_asc": "Prix (Croissant)",
+            "cost_desc": "Prix (Décroissant)",
+            "date_asc": "Prochain paiement (Plus proche)"
+        }
     },
     "stats": {
         "active_subscriptions": "Abonnements Actifs",
@@ -100,5 +125,42 @@
         "error_code_len": "Veuillez entrer le code à 6 chiffres",
         "error_code_invalid": "Code de vérification invalide",
         "error_update": "Échec de la mise à jour"
+    },
+    "categories": {
+        "entertainment": "Divertissement",
+        "development": "Développement",
+        "productivity": "Productivité",
+        "cloud storage": "Stockage Cloud",
+        "communication": "Communication",
+        "other": "Autre"
+    },
+    "admin": {
+        "title": "Tableau de Bord Admin",
+        "super_admin": "SUPER ADMIN",
+        "desc": "Surveillance et analyses de la plateforme",
+        "total_users": "Total Utilisateurs",
+        "active_subs": "Abonnements Actifs",
+        "total_value": "Valeur Totale",
+        "new_users_month": "Nouveaux Utilisateurs (Mois)",
+        "avg_subs_user": "Moy. Abos/User",
+        "user_growth": "Croissance Utilisateurs",
+        "subs_by_category": "Abonnements par Catégorie",
+        "popular_services": "Top 10 Services Populaires",
+        "revenue_by_service": "Revenus par Top Services",
+        "all_platform_users": "Tous les Utilisateurs de la Plateforme",
+        "users_found": "utilisateurs trouvés",
+        "search_users": "Rechercher par email ou nom...",
+        "user_id": "ID Utilisateur",
+        "email": "E-mail",
+        "status": "Statut",
+        "subs": "Abos",
+        "total_spent": "Dépense Totale",
+        "joined": "Rejoint le",
+        "verified": "Vérifié",
+        "unverified": "Non vérifié",
+        "view_details": "Voir Détails",
+        "close": "Fermer",
+        "user_details": "Détails de l'Utilisateur",
+        "subscriptions_for": "Abonnements pour"
     }
 }

@@ -30,7 +30,32 @@
         "today": "Hoy",
         "tomorrow": "Mañana",
         "in_days": "En {{count}} días",
-        "next_30_days": "Próximos 30 días"
+        "next_30_days": "Próximos 30 días",
+        "no_upcoming": "No hay pagos próximos en los próximos 30 días",
+        "all_categories": "Todas las categorías"
+    },
+    "dashboard": {
+        "spending_by_category": "Gastos por Categoría",
+        "spending_trends": "Tendencias de Gastos",
+        "no_data": "No hay datos disponibles.",
+        "add_subs_to_see_data": "Añade suscripciones para ver el desglose.",
+        "add_subs_to_see_trends": "Añade suscripciones para ver las tendencias.",
+        "monthly_spending_desc": "Gasto mensual durante el último año",
+        "monthly_average": "Promedio Mensual",
+        "this_month": "Este Mes",
+        "per_month": "/mes",
+        "spending": "Gasto"
+    },
+    "filters": {
+        "search_placeholder": "Buscar suscripciones...",
+        "show_only_trials": "Mostrar solo pruebas",
+        "clear_filters": "Borrar filtros",
+        "sort": {
+            "name_asc": "Nombre (A-Z)",
+            "cost_asc": "Precio (Menor a Mayor)",
+            "cost_desc": "Precio (Mayor a Menor)",
+            "date_asc": "Siguiente pago (Más cercano)"
+        }
     },
     "stats": {
         "active_subscriptions": "Suscripciones Activas",
@@ -100,5 +125,42 @@
         "error_code_len": "Por favor ingresa el código de 6 dígitos",
         "error_code_invalid": "Código de verificación inválido",
         "error_update": "Error al actualizar los ajustes"
+    },
+    "categories": {
+        "entertainment": "Entretenimiento",
+        "development": "Desarrollo",
+        "productivity": "Productividad",
+        "cloud storage": "Almacenamiento en la nube",
+        "communication": "Comunicación",
+        "other": "Otro"
+    },
+    "admin": {
+        "title": "Panel de Control Admin",
+        "super_admin": "SÚPER ADMIN",
+        "desc": "Supervisión y análisis de toda la plataforma",
+        "total_users": "Total Usuarios",
+        "active_subs": "Suscripciones Activas",
+        "total_value": "Valor Total",
+        "new_users_month": "Nuevos Usuarios (Mes)",
+        "avg_subs_user": "Prom. Subs/User",
+        "user_growth": "Crecimiento de Usuarios",
+        "subs_by_category": "Suscripciones por Categoría",
+        "popular_services": "Top 10 Servicios Populares",
+        "revenue_by_service": "Ingresos por Servicios Top",
+        "all_platform_users": "Todos los Usuarios de la Plataforma",
+        "users_found": "usuarios encontrados",
+        "search_users": "Buscar usuarios por email o nombre...",
+        "user_id": "ID de Usuario",
+        "email": "Correo",
+        "status": "Estado",
+        "subs": "Subs",
+        "total_spent": "Gasto Total",
+        "joined": "Se unió",
+        "verified": "Verificado",
+        "unverified": "No verificado",
+        "view_details": "Ver Detalles",
+        "close": "Cerrar",
+        "user_details": "Detalles del Usuario",
+        "subscriptions_for": "Suscripciones de"
     }
 }

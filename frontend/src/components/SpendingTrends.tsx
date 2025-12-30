@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import { Loader } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SpendingTrendsProps {
     homeCurrency: string;
@@ -15,6 +16,7 @@ interface TrendData {
 }
 
 const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }) => {
+    const { t } = useTranslation();
     const [data, setData] = useState<TrendData[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -48,9 +50,9 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
     if (!hasData || data.length === 0) {
         return (
             <div className="card h-full flex flex-col items-center justify-center py-12">
-                <h3 className="text-xl font-bold text-foreground mb-4">Spending Trends</h3>
+                <h3 className="text-xl font-bold text-foreground mb-4">{t('dashboard.spending_trends')}</h3>
                 <p className="text-muted-foreground text-center">
-                    No data available. Add subscriptions to see spending trends.
+                    {t('dashboard.no_data')} {t('dashboard.add_subs_to_see_trends')}
                 </p>
             </div>
         );
@@ -61,8 +63,8 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
 
     return (
         <div className="card h-full">
-            <h3 className="text-xl font-bold text-foreground mb-2">Spending Trends</h3>
-            <p className="text-sm text-muted-foreground mb-6">Monthly spending over the past year</p>
+            <h3 className="text-xl font-bold text-foreground mb-2">{t('dashboard.spending_trends')}</h3>
+            <p className="text-sm text-muted-foreground mb-6">{t('dashboard.monthly_spending_desc')}</p>
 
             <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={data}>
@@ -78,7 +80,7 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         tickFormatter={(value) => `${value}`}
                     />
                     <Tooltip
-                        formatter={(value: number | undefined) => [`${(value || 0).toFixed(2)} ${homeCurrency}`, 'Spending']}
+                        formatter={(value: number | undefined) => [`${(value || 0).toFixed(2)} ${homeCurrency}`, t('dashboard.spending')]}
                         contentStyle={{
                             backgroundColor: 'rgba(31, 41, 55, 0.95)',
                             border: 'none',
@@ -101,13 +103,13 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
             {/* Summary */}
             <div className="mt-6 grid grid-cols-2 gap-4">
                 <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">Monthly Average</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">{t('dashboard.monthly_average')}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">
                         {avgSpending.toFixed(2)} {homeCurrency}
                     </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-pink-500/20 rounded-xl p-4">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">This Month</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">{t('dashboard.this_month')}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">
                         {latestSpending.toFixed(2)} {homeCurrency}
                     </p>

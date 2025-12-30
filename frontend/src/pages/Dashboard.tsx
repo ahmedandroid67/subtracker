@@ -23,7 +23,7 @@ const Dashboard: React.FC = () => {
 
     // Filter states
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('All Categories');
+    const [selectedCategory, setSelectedCategory] = useState('all');
     const [sortBy, setSortBy] = useState('name-asc');
     const [showTrialsOnly, setShowTrialsOnly] = useState(false);
 
@@ -77,7 +77,7 @@ const Dashboard: React.FC = () => {
         }
 
         // Apply category filter
-        if (selectedCategory !== 'All Categories') {
+        if (selectedCategory !== 'all') {
             filtered = filtered.filter(sub => sub.category === selectedCategory);
         }
 
@@ -106,12 +106,12 @@ const Dashboard: React.FC = () => {
     }, [subscriptions, searchQuery, selectedCategory, sortBy, showTrialsOnly]);
 
     // Check if any filters are active
-    const hasActiveFilters = searchQuery !== '' || selectedCategory !== 'All Categories' || showTrialsOnly;
+    const hasActiveFilters = searchQuery !== '' || selectedCategory !== 'all' || showTrialsOnly;
 
     // Filter handlers
     const handleClearFilters = () => {
         setSearchQuery('');
-        setSelectedCategory('All Categories');
+        setSelectedCategory('all');
         setSortBy('name-asc');
         setShowTrialsOnly(false);
     };

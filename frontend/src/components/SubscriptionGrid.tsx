@@ -169,12 +169,12 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     <div className="flex gap-2 items-center">
                                         {sub.category && (
                                             <span className="text-xs font-bold uppercase tracking-wider bg-secondary/50 text-muted-foreground px-3 py-1 rounded-full border border-border/20">
-                                                {sub.category}
+                                                {t(`categories.${sub.category.toLowerCase()}`)}
                                             </span>
                                         )}
                                         {sub.is_trial && (
                                             <span className="text-xs font-bold uppercase tracking-wider bg-orange-500/10 text-orange-500 px-3 py-1 rounded-full border border-orange-500/20">
-                                                Trial
+                                                {t('common.trial')}
                                             </span>
                                         )}
                                     </div>
@@ -186,7 +186,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                             <div className="p-2 bg-primary/10 rounded-lg">
                                                 <Clock className="w-4 h-4 text-primary" />
                                             </div>
-                                            <span className="text-sm font-semibold text-muted-foreground">Monthly</span>
+                                            <span className="text-sm font-semibold text-muted-foreground">{sub.billing_cycle}</span>
                                         </div>
                                         <span className="text-2xl font-black text-foreground">
                                             {sub.cost}<span className="text-sm ml-1 text-muted-foreground font-medium">{sub.currency}</span>
@@ -194,7 +194,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     </div>
 
                                     <div className="px-1 text-sm font-medium flex justify-between items-center">
-                                        <span className="text-muted-foreground">Next Payment</span>
+                                        <span className="text-muted-foreground">{t('common.next_payment')}</span>
                                         <span className="text-foreground font-bold">{formatDate(sub.next_billing_date)}</span>
                                     </div>
                                 </div>
@@ -268,12 +268,12 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     <div className="flex gap-2 shrink-0">
                                         {sub.category && (
                                             <span className="text-[10px] font-black uppercase tracking-widest bg-secondary px-2.5 py-1 rounded-lg text-muted-foreground">
-                                                {sub.category}
+                                                {t(`categories.${sub.category.toLowerCase()}`)}
                                             </span>
                                         )}
                                         {sub.is_trial && (
                                             <span className="text-[10px] font-black uppercase tracking-widest bg-orange-500 text-white px-2.5 py-1 rounded-lg">
-                                                Trial
+                                                {t('common.trial')}
                                             </span>
                                         )}
                                     </div>
@@ -281,11 +281,11 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                 <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
                                     <div className="flex items-center gap-2">
                                         <Clock className="w-4 h-4 text-primary/60" />
-                                        Next Payment: <span className="text-foreground">{formatDate(sub.next_billing_date)}</span>
+                                        {t('common.next_payment')}: <span className="text-foreground">{formatDate(sub.next_billing_date)}</span>
                                     </div>
                                     <span className="hidden md:block w-1.5 h-1.5 rounded-full bg-border" />
                                     <div className="hidden md:block">
-                                        Frequency: <span className="text-foreground">{sub.billing_cycle}</span>
+                                        {t('common.frequency')}: <span className="text-foreground">{sub.billing_cycle}</span>
                                     </div>
                                 </div>
                             </div>

@@ -18,6 +18,8 @@ def create_app():
     CORS(app, origins=Config.CORS_ORIGINS)
     JWTManager(app)
     
+    from models import User
+    
     # Register blueprints
     from routes.auth import auth_bp
     from routes.subscriptions import subscriptions_bp

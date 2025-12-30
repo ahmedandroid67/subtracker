@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import type { CategoryBreakdown } from '../types';
 import { Loader } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SpendingByCategoryProps {
     homeCurrency: string;
@@ -11,6 +12,7 @@ interface SpendingByCategoryProps {
 const COLORS = ['#f97316', '#3b82f6', '#64748b', '#8b5cf6', '#10b981', '#ef4444', '#f59e0b', '#06b6d4'];
 
 const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency }) => {
+    const { t } = useTranslation();
     const [data, setData] = useState<CategoryBreakdown[]>([]);
     const [loading, setLoading] = useState(true);
     const [total, setTotal] = useState(0);
@@ -43,9 +45,9 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
     if (data.length === 0) {
         return (
             <div className="card h-full flex flex-col items-center justify-center py-12">
-                <h3 className="text-xl font-bold text-foreground mb-4">Spending by Category</h3>
+                <h3 className="text-xl font-bold text-foreground mb-4">{t('dashboard.spending_by_category')}</h3>
                 <p className="text-muted-foreground text-center">
-                    No data available. Add subscriptions to see category breakdown.
+                    {t('dashboard.no_data')} {t('dashboard.add_subs_to_see_data')}
                 </p>
             </div>
         );
@@ -53,7 +55,7 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
 
     return (
         <div className="card h-full">
-            <h3 className="text-xl font-bold text-foreground mb-6">Spending by Category</h3>
+            <h3 className="text-xl font-bold text-foreground mb-6">{t('dashboard.spending_by_category')}</h3>
 
             <div className="flex flex-col lg:flex-row items-center gap-8">
                 {/* Donut Chart */}
@@ -88,7 +90,7 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
                         <p className="text-3xl font-bold text-foreground">
                             ${total.toFixed(0)}
                         </p>
-                        <p className="text-sm text-muted-foreground">/month</p>
+                        <p className="text-sm text-muted-foreground">{t('dashboard.per_month')}</p>
                     </div>
                 </div>
 

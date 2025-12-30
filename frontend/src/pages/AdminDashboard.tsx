@@ -14,14 +14,17 @@ import {
     Calendar,
     DollarSign,
     Box,
-    Loader
+    Loader,
+    X
 } from 'lucide-react';
 import {
     LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
+import { useTranslation } from 'react-i18next';
 
 const AdminDashboard: React.FC = () => {
+    const { t } = useTranslation();
     const [stats, setStats] = useState<any>(null);
     const [users, setUsers] = useState<any[]>([]);
     const [categories, setCategories] = useState<any[]>([]);
@@ -91,12 +94,12 @@ const AdminDashboard: React.FC = () => {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                     <div>
                         <div className="flex items-center gap-2 mb-2">
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Admin Dashboard</h1>
+                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{t('admin.title')}</h1>
                             <span className="px-2 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full border border-primary/20 flex items-center gap-1">
-                                <Shield className="w-3 h-3" /> SUPER ADMIN
+                                <Shield className="w-3 h-3" /> {t('admin.super_admin')}
                             </span>
                         </div>
-                        <p className="text-slate-500 dark:text-slate-400 font-medium">Platform-wide oversight and analytics</p>
+                        <p className="text-slate-500 dark:text-slate-400 font-medium">{t('admin.desc')}</p>
                     </div>
                     <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm text-slate-600 dark:text-slate-300">
                         <Calendar className="w-4 h-4" />
@@ -107,30 +110,30 @@ const AdminDashboard: React.FC = () => {
                 {/* Stats Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
                     <StatCard
-                        title="Total Users"
+                        title={t('admin.total_users')}
                         value={stats?.total_users}
                         icon={Users}
                         trend={stats?.new_users_month}
-                        trendLabel="new this month"
+                        trendLabel={t('admin.new_users_month')}
                     />
                     <StatCard
-                        title="Active Subs"
+                        title={t('admin.active_subs')}
                         value={stats?.active_subscriptions}
                         icon={CreditCard}
                     />
                     <StatCard
-                        title="Total Value"
+                        title={t('admin.total_value')}
                         value={`$${stats?.total_revenue?.toLocaleString()}`}
                         icon={DollarSign}
                     />
                     <StatCard
-                        title="New Users"
+                        title={t('admin.new_users_month')}
                         value={stats?.new_users_month}
                         icon={TrendingUp}
                         color="green"
                     />
                     <StatCard
-                        title="Avg Subs/User"
+                        title={t('admin.avg_subs_user')}
                         value={stats?.avg_subscriptions_per_user}
                         icon={Box}
                     />
@@ -141,7 +144,7 @@ const AdminDashboard: React.FC = () => {
                     {/* User Growth */}
                     <div className="card">
                         <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
-                            <TrendingUp className="w-5 h-5 text-primary" /> User Growth Registration
+                            <TrendingUp className="w-5 h-5 text-primary" /> {t('admin.user_growth')}
                         </h3>
                         <div className="h-[300px]">
                             <ResponsiveContainer width="100%" height="100%">
@@ -162,7 +165,7 @@ const AdminDashboard: React.FC = () => {
                     {/* Category Distribution */}
                     <div className="card">
                         <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
-                            <PieChart className="w-5 h-5 text-primary" /> Subscription Categories
+                            <PieChart className="w-5 h-5 text-primary" /> {t('admin.subs_by_category')}
                         </h3>
                         <div className="h-[300px]">
                             <ResponsiveContainer width="100%" height="100%">
@@ -191,7 +194,7 @@ const AdminDashboard: React.FC = () => {
                     {/* Popular Services */}
                     <div className="card">
                         <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
-                            <BarChart3 className="w-5 h-5 text-primary" /> Top 10 Popular Services
+                            <BarChart3 className="w-5 h-5 text-primary" /> {t('admin.popular_services')}
                         </h3>
                         <div className="h-[300px]">
                             <ResponsiveContainer width="100%" height="100%">
@@ -200,7 +203,7 @@ const AdminDashboard: React.FC = () => {
                                     <XAxis type="number" hide />
                                     <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} width={100} />
                                     <Tooltip cursor={{ fill: 'rgba(99, 102, 241, 0.1)' }} />
-                                    <Bar dataKey="user_count" name="Users" fill="#6366f1" radius={[0, 4, 4, 0]} />
+                                    <Bar dataKey="user_count" name={t('admin.total_users')} fill="#6366f1" radius={[0, 4, 4, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -209,7 +212,7 @@ const AdminDashboard: React.FC = () => {
                     {/* Revenue Contribution */}
                     <div className="card">
                         <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-white">
-                            <DollarSign className="w-5 h-5 text-primary" /> Revenue by Service
+                            <DollarSign className="w-5 h-5 text-primary" /> {t('admin.revenue_by_service')}
                         </h3>
                         <div className="h-[300px]">
                             <ResponsiveContainer width="100%" height="100%">
@@ -228,12 +231,12 @@ const AdminDashboard: React.FC = () => {
                 {/* Users Table */}
                 <div className="card overflow-hidden">
                     <div className="p-6 border-b border-slate-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">All Platform Users</h3>
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('admin.all_platform_users')}</h3>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                                 type="text"
-                                placeholder="Search users by email or name..."
+                                placeholder={t('admin.search_users')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm w-full md:w-[300px]"
@@ -244,11 +247,11 @@ const AdminDashboard: React.FC = () => {
                         <table className="w-full text-left">
                             <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                                 <tr>
-                                    <th className="px-6 py-4">User</th>
-                                    <th className="px-6 py-4">Current Monthly Spending</th>
-                                    <th className="px-6 py-4">Subscriptions</th>
-                                    <th className="px-6 py-4">Joined At</th>
-                                    <th className="px-6 py-4 text-right">Actions</th>
+                                    <th className="px-6 py-4">{t('admin.email')}</th>
+                                    <th className="px-6 py-4">{t('stats.monthly_spending')}</th>
+                                    <th className="px-6 py-4">{t('common.subscriptions')}</th>
+                                    <th className="px-6 py-4">{t('admin.joined')}</th>
+                                    <th className="px-6 py-4 text-right"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -303,13 +306,13 @@ const AdminDashboard: React.FC = () => {
                                 <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
                                     {selectedUser.user.email.charAt(0).toUpperCase()}
                                 </div>
-                                <h2 className="text-xl font-bold">{selectedUser.user.name || selectedUser.user.email}'s Subscriptions</h2>
+                                <h2 className="text-xl font-bold">{selectedUser.user.name || selectedUser.user.email} - {t('common.subscriptions')}</h2>
                             </div>
                             <button
                                 onClick={() => setSelectedUser(null)}
                                 className="text-slate-400 hover:text-slate-600 transition-colors"
                             >
-                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                                <X className="w-6 h-6" />
                             </button>
                         </div>
                         <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
@@ -321,24 +324,24 @@ const AdminDashboard: React.FC = () => {
                                             <span className="font-bold">{sub.service_name}</span>
                                         </div>
                                         <div className="flex justify-between text-sm">
-                                            <span className="text-slate-500">Cost:</span>
+                                            <span className="text-slate-500">{t('common.cost')}:</span>
                                             <span className="font-bold">${sub.cost} {sub.currency}</span>
                                         </div>
                                         <div className="flex justify-between text-sm">
-                                            <span className="text-slate-500">Cycle:</span>
+                                            <span className="text-slate-500">{t('common.frequency')}:</span>
                                             <span>{sub.billing_cycle}</span>
                                         </div>
                                         <div className="flex justify-between text-sm">
-                                            <span className="text-slate-500">Status:</span>
+                                            <span className="text-slate-500">{t('admin.status')}:</span>
                                             <span className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold ${sub.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
                                                 }`}>
-                                                {sub.status}
+                                                {t(`common.${sub.status}`)}
                                             </span>
                                         </div>
                                     </div>
                                 ))}
                                 {selectedUser.subscriptions.length === 0 && (
-                                    <div className="col-span-full py-12 text-center text-slate-500 italic">No subscriptions found for this user.</div>
+                                    <div className="col-span-full py-12 text-center text-slate-500 italic">{t('admin.no_subs_found')}</div>
                                 )}
                             </div>
                         </div>

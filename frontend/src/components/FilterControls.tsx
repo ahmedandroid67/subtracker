@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, Filter, SortAsc, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface FilterControlsProps {
     searchQuery: string;
@@ -26,21 +27,22 @@ const FilterControls: React.FC<FilterControlsProps> = ({
     onClearFilters,
     hasActiveFilters,
 }) => {
+    const { t } = useTranslation();
     const categories = [
-        'All Categories',
-        'Entertainment',
-        'Development',
-        'Productivity',
-        'Cloud Storage',
-        'Communication',
-        'Other'
+        { value: 'all', label: t('common.all_categories') },
+        { value: 'Entertainment', label: t('categories.entertainment') },
+        { value: 'Development', label: t('categories.development') },
+        { value: 'Productivity', label: t('categories.productivity') },
+        { value: 'Cloud Storage', label: t('categories.cloud storage') },
+        { value: 'Communication', label: t('categories.communication') },
+        { value: 'Other', label: t('categories.other') }
     ];
 
     const sortOptions = [
-        { value: 'name-asc', label: 'Name (A-Z)' },
-        { value: 'cost-asc', label: 'Cost (Low to High)' },
-        { value: 'cost-desc', label: 'Cost (High to Low)' },
-        { value: 'date-asc', label: 'Next Billing (Soonest)' },
+        { value: 'name-asc', label: t('filters.sort.name_asc') },
+        { value: 'cost-asc', label: t('filters.sort.cost_asc') },
+        { value: 'cost-desc', label: t('filters.sort.cost_desc') },
+        { value: 'date-asc', label: t('filters.sort.date_asc') },
     ];
 
     return (
@@ -50,12 +52,14 @@ const FilterControls: React.FC<FilterControlsProps> = ({
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                     type="text"
-                    placeholder="Search subscriptions..."
+                    placeholder={t('filters.search_placeholder')}
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
             </div>
+
+
 
             {/* Filters Row */}
             <div className="flex flex-wrap gap-3 items-center">
@@ -67,9 +71,9 @@ const FilterControls: React.FC<FilterControlsProps> = ({
                         onChange={(e) => onCategoryChange(e.target.value)}
                         className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     >
-                        {categories.map((category) => (
-                            <option key={category} value={category}>
-                                {category}
+                        {categories.map((cat) => (
+                            <option key={cat.value} value={cat.value}>
+                                {cat.label}
                             </option>
                         ))}
                     </select>
@@ -99,7 +103,7 @@ const FilterControls: React.FC<FilterControlsProps> = ({
                         onChange={onTrialsToggle}
                         className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary focus:ring-2"
                     />
-                    <span className="text-sm text-gray-900 dark:text-white">Show only trials</span>
+                    <span className="text-sm text-gray-900 dark:text-white">{t('filters.show_only_trials')}</span>
                 </label>
 
                 {/* Clear Filters */}
@@ -109,7 +113,7 @@ const FilterControls: React.FC<FilterControlsProps> = ({
                         className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 rounded-lg transition-colors text-sm font-medium"
                     >
                         <X className="w-4 h-4" />
-                        Clear Filters
+                        {t('filters.clear_filters')}
                     </button>
                 )}
             </div>
