@@ -147,14 +147,14 @@ const Dashboard: React.FC = () => {
                     upcomingCount={upcomingSubscriptions.length}
                 />
 
-                <div className="space-y-12">
+                <div className="space-y-10">
                     {/* Upcoming Payments - Full width row */}
-                    <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-8 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
+                    <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-8 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500 w-full">
                         <UpcomingPayments subscriptions={upcomingSubscriptions} />
                     </div>
 
-                    {/* Analytics Charts - 50/50 row */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Analytics Charts - 50/50 split row */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
                         <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
                             <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
                         </div>
@@ -166,8 +166,8 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* All Subscriptions List/Grid */}
-                    <div className="space-y-8">
+                    {/* Subscriptions List Section */}
+                    <div className="space-y-8 w-full">
                         <FilterControls
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
