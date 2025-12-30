@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
@@ -13,6 +14,7 @@ import { authAPI } from '../services/api';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const Settings: React.FC = () => {
+    const { t } = useTranslation();
     const { user, updateUser } = useAuth();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('profile');
@@ -34,11 +36,11 @@ const Settings: React.FC = () => {
                 home_currency: homeCurrency
             });
             updateUser(response.user);
-            setMessage({ type: 'success', text: 'Profile updated successfully!' });
+            setMessage({ type: 'success', text: t('settings.profile.update_success') });
         } catch (error: any) {
             setMessage({
                 type: 'error',
-                text: error.response?.data?.error || 'Failed to update profile'
+                text: error.response?.data?.error || t('settings.profile.update_error')
             });
         } finally {
             setSaving(false);
@@ -78,10 +80,10 @@ const Settings: React.FC = () => {
     };
 
     const tabs = [
-        { id: 'profile', label: 'Profile', icon: User },
-        { id: 'notifications', label: 'Notifications', icon: Bell },
-        { id: 'billing', label: 'Billing', icon: CreditCard },
-        { id: 'preferences', label: 'Preferences', icon: Globe },
+        { id: 'profile', label: t('settings.tabs.profile'), icon: User },
+        { id: 'notifications', label: t('settings.tabs.notifications'), icon: Bell },
+        { id: 'billing', label: t('settings.tabs.billing'), icon: CreditCard },
+        { id: 'preferences', label: t('settings.tabs.preferences'), icon: Globe },
     ];
 
     return (
@@ -91,8 +93,8 @@ const Settings: React.FC = () => {
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-foreground mb-2">Settings</h1>
-                    <p className="text-muted-foreground">Manage your account and preferences</p>
+                    <h1 className="text-3xl font-bold text-foreground mb-2">{t('settings.title')}</h1>
+                    <p className="text-muted-foreground">{t('settings.subtitle')}</p>
                 </div>
 
                 {/* Tabs */}
@@ -120,7 +122,7 @@ const Settings: React.FC = () => {
                     {activeTab === 'profile' && (
                         <form onSubmit={handleUpdateProfile} className="space-y-6">
                             <div className="card p-6">
-                                <h3 className="text-lg font-bold text-foreground mb-4">Profile Information</h3>
+                                <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.profile.title')}</h3>
 
                                 {message && (
                                     <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${message.type === 'success'
@@ -135,7 +137,7 @@ const Settings: React.FC = () => {
                                 <div className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
-                                            Email
+                                            {t('settings.profile.email')}
                                         </label>
                                         <input
                                             type="email"
@@ -143,23 +145,23 @@ const Settings: React.FC = () => {
                                             disabled
                                             className="w-full px-4 py-2 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white opacity-50 cursor-not-allowed"
                                         />
-                                        <p className="mt-1 text-xs text-muted-foreground">Email cannot be changed.</p>
+                                        <p className="mt-1 text-xs text-muted-foreground">{t('settings.profile.email_desc')}</p>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
-                                            Name
+                                            {t('settings.profile.name')}
                                         </label>
                                         <input
                                             type="text"
                                             value={name}
                                             onChange={(e) => setName(e.target.value)}
-                                            placeholder="Your name"
+                                            placeholder={t('settings.profile.name_placeholder')}
                                             className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
                                         />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
-                                            Home Currency
+                                            {t('settings.profile.home_currency')}
                                         </label>
                                         <select
                                             value={homeCurrency}
@@ -184,7 +186,7 @@ const Settings: React.FC = () => {
                                     className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
                                 >
                                     <Save className="w-4 h-4" />
-                                    {saving ? 'Saving...' : 'Save Changes'}
+                                    {saving ? t('settings.saving') : t('settings.save_changes')}
                                 </button>
                             </div>
                         </form>
@@ -199,17 +201,17 @@ const Settings: React.FC = () => {
                                         <Bell className="w-5 h-5 text-primary" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-foreground">Email Notifications</h3>
-                                        <p className="text-sm text-muted-foreground">Manage email alert preferences</p>
+                                        <h3 className="text-lg font-bold text-foreground">{t('settings.notifications.email_title')}</h3>
+                                        <p className="text-sm text-muted-foreground">{t('settings.notifications.email_desc')}</p>
                                     </div>
                                 </div>
                                 <div className="space-y-3">
                                     <label className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                                        <span className="text-foreground">Renewal reminders</span>
+                                        <span className="text-foreground">{t('settings.notifications.renewal_reminders')}</span>
                                         <input type="checkbox" defaultChecked className="w-5 h-5 text-primary" />
                                     </label>
                                     <label className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                                        <span className="text-foreground">Trial ending alerts</span>
+                                        <span className="text-foreground">{t('settings.notifications.trial_alerts')}</span>
                                         <input type="checkbox" defaultChecked className="w-5 h-5 text-primary" />
                                     </label>
                                 </div>
@@ -236,20 +238,20 @@ const Settings: React.FC = () => {
                     {activeTab === 'preferences' && (
                         <div className="space-y-6">
                             <div className="card p-6">
-                                <h3 className="text-lg font-bold text-foreground mb-4">App Preferences</h3>
+                                <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.preferences.title')}</h3>
                                 <div className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
-                                            Default View
+                                            {t('settings.preferences.default_view')}
                                         </label>
                                         <select className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
-                                            <option>Grid View</option>
-                                            <option>List View</option>
+                                            <option>{t('settings.preferences.grid_view')}</option>
+                                            <option>{t('settings.preferences.list_view')}</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
-                                            Date Format
+                                            {t('settings.preferences.date_format')}
                                         </label>
                                         <select className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                                             <option>MM/DD/YYYY</option>

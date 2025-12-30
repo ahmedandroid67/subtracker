@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import { Bell, BellOff, Send, Loader } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const PushSettings: React.FC = () => {
+    const { t } = useTranslation();
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -16,7 +18,7 @@ const PushSettings: React.FC = () => {
 
     const checkSubscription = async () => {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-            setError('Push notifications are not supported in this browser.');
+            setError(t('push.not_supported'));
             return;
         }
 
@@ -47,7 +49,7 @@ const PushSettings: React.FC = () => {
             const permission = await Notification.requestPermission();
             setPermission(permission);
             if (permission !== 'granted') {
-                throw new Error('Permission not granted for notifications');
+                throw new Error(t('push.permission_denied'));
             }
 
             const registration = await navigator.serviceWorker.ready;
@@ -71,7 +73,7 @@ const PushSettings: React.FC = () => {
             setIsSubscribed(true);
         } catch (err: any) {
             console.error('Push subscription failed:', err);
-            setError(err.message || 'Failed to subscribe to push notifications');
+            setError(err.message || t('push.test_error'));
         } finally {
             setLoading(false);
         }
@@ -84,9 +86,9 @@ const PushSettings: React.FC = () => {
             await axios.post(`${API_URL}/notifications/push/test`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            alert('Test push notification sent!');
+            alert(t('push.test_success'));
         } catch (err: any) {
-            setError('Failed to send test notification');
+            setError(t('push.test_error'));
         } finally {
             setLoading(false);
         }
@@ -99,8 +101,8 @@ const PushSettings: React.FC = () => {
                     <Bell className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-foreground">Browser Push Notifications</h3>
-                    <p className="text-sm text-muted-foreground">Receive real-time alerts on your device</p>
+                    <h3 className="text-lg font-bold text-foreground">{t('push.title')}</h3>
+                    <p className="text-sm text-muted-foreground">{t('push.description')}</p>
                 </div>
             </div>
 
@@ -118,12 +120,12 @@ const PushSettings: React.FC = () => {
                         </div>
                         <div>
                             <p className="font-medium text-foreground">
-                                {isSubscribed ? 'Notifications Enabled' : 'Notifications Disabled'}
+                                {isSubscribed ? t('push.enabled') : t('push.disabled')}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                                {permission === 'default' && 'Click to enable browser alerts'}
-                                {permission === 'denied' && 'Blocked in browser settings'}
-                                {isSubscribed && 'Supporting cross-device notifications'}
+                                {permission === 'default' && t('push.enable_desc')}
+                                {permission === 'denied' && t('push.blocked_desc')}
+                                {isSubscribed && t('push.cross_device_desc')}
                             </p>
                         </div>
                     </div>
@@ -136,7 +138,7 @@ const PushSettings: React.FC = () => {
                                 className="flex-1 sm:flex-none px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
-                                Enable
+                                {t('push.enable_button')}
                             </button>
                         ) : (
                             <button
@@ -145,14 +147,14 @@ const PushSettings: React.FC = () => {
                                 className="flex-1 sm:flex-none px-4 py-2 bg-secondary text-secondary-foreground rounded-lg font-medium hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
                             >
                                 {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                                Test
+                                {t('push.test_button')}
                             </button>
                         )}
                     </div>
                 </div>
 
                 <div className="text-xs text-muted-foreground px-1">
-                    <p>Browser push notifications work even when the app is closed. This turns SubTracker into a powerful native-like experience.</p>
+                    <p>{t('push.footer_desc')}</p>
                 </div>
             </div>
         </div>

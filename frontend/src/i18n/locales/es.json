@@ -162,5 +162,56 @@
         "close": "Cerrar",
         "user_details": "Detalles del Usuario",
         "subscriptions_for": "Suscripciones de"
+    },
+    "settings": {
+        "title": "Configuración",
+        "subtitle": "Administra tu cuenta y preferencias",
+        "tabs": {
+            "profile": "Perfil",
+            "notifications": "Notificaciones",
+            "billing": "Facturación",
+            "preferences": "Preferencias"
+        },
+        "profile": {
+            "title": "Información del perfil",
+            "email": "Correo electrónico",
+            "email_desc": "El correo electrónico no se puede cambiar.",
+            "name": "Nombre",
+            "name_placeholder": "Tu nombre",
+            "home_currency": "Moneda principal",
+            "update_success": "¡Perfil actualizado con éxito!",
+            "update_error": "Error al actualizar el perfil"
+        },
+        "notifications": {
+            "email_title": "Notificaciones por correo",
+            "email_desc": "Administra tus preferencias de alerta por correo",
+            "renewal_reminders": "Recordatorios de renovación",
+            "trial_alerts": "Alertas de fin de prueba"
+        },
+        "preferences": {
+            "title": "Preferencias de la aplicación",
+            "default_view": "Vista predeterminada",
+            "grid_view": "Cuadrícula",
+            "list_view": "Lista",
+            "date_format": "Formato de fecha"
+        },
+        "save_changes": "Guardar cambios",
+        "saving": "Guardando..."
+    },
+    "push": {
+        "title": "Notificaciones Push del navegador",
+        "description": "Recibe alertas en tiempo real en tu dispositivo",
+        "enabled": "Notificaciones activadas",
+        "disabled": "Notificaciones desactivadas",
+        "enable_desc": "Haz clic para activar las alertas del navegador",
+        "blocked_desc": "Bloqueado en la configuración del navegador",
+        "cross_device_desc": "Compatible con notificaciones en varios dispositivos",
+        "enable_button": "Activar",
+        "test_button": "Probar",
+        "test_success": "¡Notificación de prueba enviada!",
+        "test_error": "Error al enviar la notificación de prueba",
+        "footer_desc": "Las notificaciones push del navegador funcionan incluso cuando la aplicación está cerrada. Esto convierte a SubTracker en una experiencia potente de tipo nativo.",
+        "not_supported": "Las notificaciones push no son compatibles con este navegador.",
+        "permission_denied": "Permiso denegado para las notificaciones"
     }
 }

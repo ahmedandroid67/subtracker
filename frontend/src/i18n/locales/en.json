@@ -162,5 +162,56 @@
         "close": "Close",
         "user_details": "User Details",
         "subscriptions_for": "Subscriptions for"
+    },
+    "settings": {
+        "title": "Settings",
+        "subtitle": "Manage your account and preferences",
+        "tabs": {
+            "profile": "Profile",
+            "notifications": "Notifications",
+            "billing": "Billing",
+            "preferences": "Preferences"
+        },
+        "profile": {
+            "title": "Profile Information",
+            "email": "Email",
+            "email_desc": "Email cannot be changed.",
+            "name": "Name",
+            "name_placeholder": "Your name",
+            "home_currency": "Home Currency",
+            "update_success": "Profile updated successfully!",
+            "update_error": "Failed to update profile"
+        },
+        "notifications": {
+            "email_title": "Email Notifications",
+            "email_desc": "Manage email alert preferences",
+            "renewal_reminders": "Renewal reminders",
+            "trial_alerts": "Trial ending alerts"
+        },
+        "preferences": {
+            "title": "App Preferences",
+            "default_view": "Default View",
+            "grid_view": "Grid View",
+            "list_view": "List View",
+            "date_format": "Date Format"
+        },
+        "save_changes": "Save Changes",
+        "saving": "Saving..."
+    },
+    "push": {
+        "title": "Browser Push Notifications",
+        "description": "Receive real-time alerts on your device",
+        "enabled": "Notifications Enabled",
+        "disabled": "Notifications Disabled",
+        "enable_desc": "Click to enable browser alerts",
+        "blocked_desc": "Blocked in browser settings",
+        "cross_device_desc": "Supporting cross-device notifications",
+        "enable_button": "Enable",
+        "test_button": "Test",
+        "test_success": "Test push notification sent!",
+        "test_error": "Failed to send test notification",
+        "footer_desc": "Browser push notifications work even when the app is closed. This turns SubTracker into a powerful native-like experience.",
+        "not_supported": "Push notifications are not supported in this browser.",
+        "permission_denied": "Permission not granted for notifications"
     }
 }
