@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { subscriptionsAPI, analyticsAPI } from '../services/api';
-import type { Subscription, MonthlyTotal } from '../types';
+import { subscriptionsAPI, analyticsAPI, categoriesAPI } from '../services/api';
+import type { Subscription, MonthlyTotal, Category } from '../types';
 import Header from '../components/Header';
 import StatsCards from '../components/StatsCards';
 import UpcomingPayments from '../components/UpcomingPayments';
@@ -18,6 +18,7 @@ const Dashboard: React.FC = () => {
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [upcomingSubscriptions, setUpcomingSubscriptions] = useState<Subscription[]>([]);
     const [monthlyTotal, setMonthlyTotal] = useState<MonthlyTotal | null>(null);
+    const [userCategories, setUserCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(true);
     const [showAddModal, setShowAddModal] = useState(false);
 
@@ -30,14 +31,16 @@ const Dashboard: React.FC = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [subs, upcoming, total] = await Promise.all([
+            const [subs, upcoming, total, categories] = await Promise.all([
                 subscriptionsAPI.getAll(),
                 subscriptionsAPI.getUpcoming(),
                 analyticsAPI.getMonthlyTotal(),
+                categoriesAPI.getAll(),
             ]);
             setSubscriptions(subs);
             setUpcomingSubscriptions(upcoming);
             setMonthlyTotal(total);
+            setUserCategories(categories);
         } catch (error) {
             console.error('Error fetching data:', error);
         } finally {
@@ -179,6 +182,7 @@ const Dashboard: React.FC = () => {
                             onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
                             onClearFilters={handleClearFilters}
                             hasActiveFilters={hasActiveFilters}
+                            userCategories={userCategories}
                         />
 
                         <SubscriptionGrid
@@ -195,6 +199,7 @@ const Dashboard: React.FC = () => {
                 <AddSubscriptionModal
                     onClose={() => setShowAddModal(false)}
                     onSuccess={handleAddSubscription}
+                    userCategories={userCategories}
                 />
             )}
         </div>

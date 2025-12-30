@@ -1,6 +1,6 @@
-import React from 'react';
 import { Search, Filter, SortAsc, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Category } from '../types';
 
 interface FilterControlsProps {
     searchQuery: string;
@@ -13,6 +13,7 @@ interface FilterControlsProps {
     onTrialsToggle: () => void;
     onClearFilters: () => void;
     hasActiveFilters: boolean;
+    userCategories: Category[];
 }
 
 const FilterControls: React.FC<FilterControlsProps> = ({
@@ -26,16 +27,13 @@ const FilterControls: React.FC<FilterControlsProps> = ({
     onTrialsToggle,
     onClearFilters,
     hasActiveFilters,
+    userCategories,
 }) => {
     const { t } = useTranslation();
+
     const categories = [
         { value: 'all', label: t('common.all_categories') },
-        { value: 'Entertainment', label: t('categories.entertainment') },
-        { value: 'Development', label: t('categories.development') },
-        { value: 'Productivity', label: t('categories.productivity') },
-        { value: 'Cloud Storage', label: t('categories.cloud storage') },
-        { value: 'Communication', label: t('categories.communication') },
-        { value: 'Other', label: t('categories.other') }
+        ...userCategories.map(c => ({ value: c.name, label: c.name }))
     ];
 
     const sortOptions = [

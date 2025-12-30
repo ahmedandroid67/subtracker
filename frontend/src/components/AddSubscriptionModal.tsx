@@ -2,33 +2,24 @@ import React, { useState } from 'react';
 import { subscriptionsAPI } from '../services/api';
 import { X, Save, Loader, CreditCard, DollarSign, Calendar, Tag, Info } from 'lucide-react';
 import EmojiPicker from './EmojiPicker';
+import { Category } from '../types';
 
 interface AddSubscriptionModalProps {
     onClose: () => void;
     onSuccess: () => void;
+    userCategories: Category[];
 }
-
-const CATEGORIES = [
-    'Entertainment',
-    'Development',
-    'Design',
-    'Business',
-    'Productivity',
-    'Cloud Storage',
-    'Security',
-    'Other',
-];
 
 const BILLING_CYCLES = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', 'One-time'];
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
-const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, onSuccess }) => {
+const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, onSuccess, userCategories }) => {
     const [formData, setFormData] = useState({
         service_name: '',
         logo: '📦',
         color: '#6366f1',
-        category: 'Other',
+        category: userCategories.length > 0 ? userCategories[0].name : 'Other',
         cost: '',
         currency: 'USD',
         billing_cycle: 'Monthly',
@@ -173,11 +164,15 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
                                         className="input-field appearance-none"
                                         disabled={loading}
                                     >
-                                        {CATEGORIES.map((cat) => (
-                                            <option key={cat} value={cat} className="bg-card dark:bg-[#1a0f2e]">
-                                                {cat}
-                                            </option>
-                                        ))}
+                                        {userCategories.length > 0 ? (
+                                            userCategories.map((cat) => (
+                                                <option key={cat.id} value={cat.name} className="bg-card dark:bg-[#1a0f2e]">
+                                                    {cat.icon} {cat.name}
+                                                </option>
+                                            ))
+                                        ) : (
+                                            <option value="Other" className="bg-card dark:bg-[#1a0f2e]">📁 Other</option>
+                                        )}
                                     </select>
                                 </div>
 

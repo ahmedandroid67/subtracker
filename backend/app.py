@@ -28,6 +28,7 @@ def create_app():
     from routes.payment_methods import payment_methods_bp
     from routes.notifications import notifications_bp
     from routes.admin import admin_bp
+    from routes.categories import categories_bp
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(subscriptions_bp, url_prefix='/api/subscriptions')
@@ -36,6 +37,7 @@ def create_app():
     app.register_blueprint(payment_methods_bp, url_prefix='/api/payment-methods')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     app.register_blueprint(admin_bp, url_prefix='/api/admin')
+    app.register_blueprint(categories_bp, url_prefix='/api/categories')
     
     # Create database tables
     try:

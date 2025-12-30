@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 import bcrypt
 import uuid
-from models import db, User
+from models import db, User, Category
 from config import Config
 from services.notifications import send_verification_email, send_password_reset_email
 from datetime import datetime, timedelta
@@ -54,6 +54,26 @@ def register():
         )
         
         db.session.add(new_user)
+        
+        # Seed default categories
+        default_categories = [
+            {'name': 'Entertainment', 'icon': '🎮', 'color': '#6366f1'},
+            {'name': 'Development', 'icon': '💻', 'color': '#10b981'},
+            {'name': 'Productivity', 'icon': '📈', 'color': '#f59e0b'},
+            {'name': 'Cloud Storage', 'icon': '☁️', 'color': '#06b6d4'},
+            {'name': 'Communication', 'icon': '💬', 'color': '#8b5cf6'},
+            {'name': 'Other', 'icon': '📁', 'color': '#64748b'}
+        ]
+        
+        for cat_data in default_categories:
+            category = Category(
+                user_id=new_user.id,
+                name=cat_data['name'],
+                icon=cat_data['icon'],
+                color=cat_data['color']
+            )
+            db.session.add(category)
+            
         db.session.commit()
         
         # Send verification email

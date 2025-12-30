@@ -35,6 +35,7 @@ class User(db.Model):
     # Relationships
     subscriptions = db.relationship('Subscription', backref='user', lazy=True, cascade='all, delete-orphan')
     payment_methods = db.relationship('PaymentMethod', backref='user', lazy=True, cascade='all, delete-orphan')
+    categories = db.relationship('Category', backref='user', lazy=True, cascade='all, delete-orphan')
     
     def to_dict(self):
         """Convert user to dictionary for JSON serialization"""
@@ -50,6 +51,29 @@ class User(db.Model):
             'phone_verified': self.phone_verified,
             'sms_enabled': self.sms_enabled,
             'sms_reminder_days': self.sms_reminder_days,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Category(db.Model):
+    """User-defined category for subscriptions"""
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    icon = db.Column(db.String(10), default='📁')
+    color = db.Column(db.String(7), default='#6366f1')
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'name': self.name,
+            'icon': self.icon,
+            'color': self.color,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 

@@ -8,6 +8,7 @@ import type {
     SubscriptionFormData,
     MonthlyTotal,
     CategoryBreakdown,
+    Category,
 } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -137,6 +138,25 @@ export const analyticsAPI = {
     getTrends: async (): Promise<{ month: string, year: number, spending: number }[]> => {
         const response = await api.get<{ month: string, year: number, spending: number }[]>('/analytics/trends');
         return response.data;
+    },
+};
+
+// Categories
+export const categoriesAPI = {
+    getAll: async (): Promise<Category[]> => {
+        const response = await api.get<Category[]>('/categories');
+        return response.data;
+    },
+    create: async (data: { name: string, icon?: string, color?: string }): Promise<Category> => {
+        const response = await api.post<Category>('/categories', data);
+        return response.data;
+    },
+    update: async (id: string, data: Partial<Category>): Promise<Category> => {
+        const response = await api.put<Category>(`/categories/${id}`, data);
+        return response.data;
+    },
+    delete: async (id: string): Promise<void> => {
+        await api.delete(`/categories/${id}`);
     },
 };
 
