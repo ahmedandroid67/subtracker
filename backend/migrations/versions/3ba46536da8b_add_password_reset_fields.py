@@ -23,14 +23,14 @@ def upgrade():
     #     batch_op.create_foreign_key(None, 'payment_methods', ['payment_method_id'], ['id'], ondelete='SET NULL')
 
     with op.batch_alter_table('users', schema=None) as batch_op:
-        batch_op.add_column(sa.Column('is_verified', sa.Boolean(), nullable=True))
-        batch_op.add_column(sa.Column('verification_token', sa.String(length=64), nullable=True))
+        # batch_op.add_column(sa.Column('is_verified', sa.Boolean(), nullable=True))
+        # batch_op.add_column(sa.Column('verification_token', sa.String(length=64), nullable=True))
         batch_op.add_column(sa.Column('reset_token', sa.String(length=64), nullable=True))
         batch_op.add_column(sa.Column('reset_token_expiry', sa.DateTime(), nullable=True))
-        batch_op.add_column(sa.Column('phone_number', sa.String(length=20), nullable=True))
-        batch_op.add_column(sa.Column('phone_verified', sa.Boolean(), nullable=True))
-        batch_op.add_column(sa.Column('sms_enabled', sa.Boolean(), nullable=True))
-        batch_op.add_column(sa.Column('sms_reminder_days', sa.Integer(), nullable=True))
+        # batch_op.add_column(sa.Column('phone_number', sa.String(length=20), nullable=True))
+        # batch_op.add_column(sa.Column('phone_verified', sa.Boolean(), nullable=True))
+        # batch_op.add_column(sa.Column('sms_enabled', sa.Boolean(), nullable=True))
+        # batch_op.add_column(sa.Column('sms_reminder_days', sa.Integer(), nullable=True))
 
     # ### end Alembic commands ###
 
