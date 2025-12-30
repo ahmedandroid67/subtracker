@@ -46,5 +46,10 @@ class Config:
     DEFAULT_CURRENCY = 'USD'
     DEFAULT_REMINDER_DAYS = 3
     
+    # VAPID Keys for Browser Push Notifications
+    VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
+    VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
+    VAPID_CLAIMS_EMAIL = os.getenv('VAPID_CLAIMS_EMAIL', 'mailto:admin@subtracker.app')
+    
     # Frontend URL
     FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')

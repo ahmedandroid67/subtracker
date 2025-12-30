@@ -177,6 +177,42 @@ def get_current_user():
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+@auth_bp.route('/profile', methods=['PUT'])
+@jwt_required()
+def update_profile():
+    """Update user profile information"""
+    try:
+        current_user_id = get_jwt_identity()
+        user = User.query.get(current_user_id)
+        
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        data = request.get_json()
+        
+        # Update name if provided
+        if 'name' in data:
+            user.name = data.get('name', '').strip()
+            
+        # Update home currency if provided and supported
+        if 'home_currency' in data:
+            currency = data.get('home_currency', 'USD').upper()
+            if currency in Config.SUPPORTED_CURRENCIES:
+                user.home_currency = currency
+            else:
+                return jsonify({'error': f'Unsupported currency. Supported: {", ".join(Config.SUPPORTED_CURRENCIES)}'}), 400
+        
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Profile updated successfully',
+            'user': user.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
 @auth_bp.route('/request-password-reset', methods=['POST'])
 def request_password_reset():
     """Request a password reset link"""

@@ -3,22 +3,21 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import db, User, PushSubscription
 import os
 from pywebpush import webpush, WebPushException
+from config import Config
 
 notifications_bp = Blueprint('notifications', __name__)
 
-VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
-VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
 VAPID_CLAIMS = {
-    "sub": "mailto:admin@subtracker.app"
+    "sub": Config.VAPID_CLAIMS_EMAIL
 }
 
 @notifications_bp.route('/push/vapid-public-key', methods=['GET'])
 @jwt_required()
 def get_vapid_public_key():
     """Get the VAPID public key for frontend subscription"""
-    if not VAPID_PUBLIC_KEY:
-        return jsonify({'error': 'VAPID keys not configured'}), 500
-    return jsonify({'publicKey': VAPID_PUBLIC_KEY}), 200
+    if not Config.VAPID_PUBLIC_KEY:
+        return jsonify({'error': 'VAPID public key not configured in environment'}), 500
+    return jsonify({'publicKey': Config.VAPID_PUBLIC_KEY}), 200
 
 @notifications_bp.route('/push/subscribe', methods=['POST'])
 @jwt_required()
@@ -65,6 +64,9 @@ def send_test_push():
         user_id = get_jwt_identity()
         subscriptions = PushSubscription.query.filter_by(user_id=user_id).all()
         
+        if not Config.VAPID_PRIVATE_KEY:
+            return jsonify({'error': 'VAPID private key not configured in environment'}), 500
+            
         if not subscriptions:
             return jsonify({'error': 'No subscriptions found for user'}), 404
             
@@ -80,7 +82,7 @@ def send_test_push():
                         }
                     },
                     data="Test Push Notification from SubTracker! 📊",
-                    vapid_private_key=VAPID_PRIVATE_KEY,
+                    vapid_private_key=Config.VAPID_PRIVATE_KEY,
                     vapid_claims=VAPID_CLAIMS
                 )
                 results.append({'endpoint': sub.endpoint, 'status': 'sent'})

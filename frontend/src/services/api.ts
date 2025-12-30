@@ -80,6 +80,11 @@ export const authAPI = {
         const response = await api.post<{ message: string }>('/auth/reset-password', { token, password });
         return response.data;
     },
+
+    updateProfile: async (data: { name?: string; home_currency?: string }): Promise<AuthResponse> => {
+        const response = await api.put<AuthResponse>('/auth/profile', data);
+        return response.data;
+    },
 };
 
 // Subscriptions
