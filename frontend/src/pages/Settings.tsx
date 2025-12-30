@@ -102,7 +102,7 @@ const Settings: React.FC = () => {
                 </div>
 
                 {/* Tabs */}
-                <div className="flex gap-2 border-b border-border mb-8">
+                <div className="flex gap-2 border-b border-border mb-8 overflow-x-auto no-scrollbar whitespace-nowrap">
                     {tabs.map((tab) => {
                         const Icon = tab.icon;
                         return (

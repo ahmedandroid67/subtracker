@@ -43,7 +43,9 @@ def register():
         verification_token = str(uuid.uuid4())
         
         # Create new user
+        user_id = str(uuid.uuid4())
         new_user = User(
+            id=user_id,
             email=email,
             password_hash=password_hash.decode('utf-8'),
             name=name if name else None,

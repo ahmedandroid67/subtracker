@@ -35,6 +35,10 @@ class SMSService:
             }
         
         try:
+            # Ensure number starts with + for E.164 format
+            if not to_number.startswith('+'):
+                to_number = '+' + to_number
+                
             message = self.client.messages.create(
                 body=message,
                 from_=self.from_number,
