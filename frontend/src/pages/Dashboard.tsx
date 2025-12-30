@@ -147,23 +147,19 @@ const Dashboard: React.FC = () => {
                     upcomingCount={upcomingSubscriptions.length}
                 />
 
-                <div className="space-y-10">
+                <div className="space-y-16">
                     {/* Upcoming Payments - Full width row */}
-                    <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-8 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500 w-full">
+                    <div>
                         <UpcomingPayments subscriptions={upcomingSubscriptions} />
                     </div>
 
                     {/* Analytics Charts - 50/50 split row */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-                        <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
-                            <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
-                        </div>
-                        <div className="bg-card/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-border/50 shadow-xl hover:border-primary/20 transition-all duration-500">
-                            <SpendingTrends
-                                homeCurrency={user?.home_currency || 'USD'}
-                                hasData={subscriptions.length > 0}
-                            />
-                        </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
+                        <SpendingTrends
+                            homeCurrency={user?.home_currency || 'USD'}
+                            hasData={subscriptions.length > 0}
+                        />
                     </div>
 
                     {/* Subscriptions List Section */}

@@ -4,97 +4,66 @@
 
 @layer base {
   :root {
-    /* Light Mode Colors */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Light Mode - Warm & Premium Palette */
+    --background: 30 20% 98%;
+    /* Warmer off-white */
+    --foreground: 240 10% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 10% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 10% 10%;
     --primary: 262 83% 58%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
+    --secondary: 262 20% 95%;
+    --secondary-foreground: 262 80% 20%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 320 70% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
     --ring: 262 83% 58%;
-    --radius: 0.75rem;
+    --radius: 1.25rem;
+
+    /* Semantic Accents */
+    --chart-1: 262 83% 58%;
+    --chart-2: 320 70% 60%;
+    --chart-3: 199 89% 61%;
+    --chart-4: 166 76% 66%;
+    --chart-5: 25 95% 61%;
   }
 
   .dark {
-    /* Deep Purple/Violet Theme - Matching Reference Design */
-    --background: 260 45% 11%;
-    /* #1a0f2e - Very deep purple background */
+    --background: 260 45% 8%;
+    /* Darker for better contrast */
     --foreground: 0 0% 100%;
-    /* #ffffff - Pure white for text */
-
-    /* Surface/Card Colors - Purple with pink glow */
-    --card: 265 35% 22%;
-    /* #3a2456 - Medium purple for cards */
+    --card: 260 45% 12%;
     --card-foreground: 0 0% 100%;
-    /* White text on cards */
-
-    /* Popover/Modal */
-    --popover: 265 35% 22%;
+    --popover: 260 45% 12%;
     --popover-foreground: 0 0% 100%;
-
-    /* Primary Action - Vibrant Teal (kept from original) */
     --primary: 166 76% 66%;
-    /* #4ade80 - Teal/Mint Green */
-    --primary-foreground: 260 45% 11%;
-    /* Dark purple text on teal buttons */
-
-    /* Secondary - Deeper purple for secondary elements */
+    --primary-foreground: 260 45% 8%;
     --secondary: 260 35% 18%;
-    /* Darker purple for secondary */
     --secondary-foreground: 0 0% 100%;
-
-    /* Muted - Purple-tinted gray */
-    --muted: 260 25% 25%;
+    --muted: 260 25% 20%;
     --muted-foreground: 270 15% 75%;
-    /* Light lavender-gray for labels */
-
-    /* Accent - Pink/Magenta for borders and highlights */
     --accent: 320 70% 60%;
-    /* #e056c4 - Pink/magenta accent */
     --accent-foreground: 0 0% 100%;
-
-    /* Destructive/Error - Pink/Red */
     --destructive: 330 81% 70%;
-    /* #f472b6 - Pink for errors */
-    --destructive-foreground: 260 45% 11%;
-
-    /* Borders - Pink/Magenta glow */
+    --destructive-foreground: 260 45% 8%;
     --border: 320 60% 50%;
-    /* Pink border for card glow effect */
-    --input: 260 30% 30%;
+    --input: 260 30% 25%;
     --ring: 166 76% 66%;
-    /* Teal focus ring */
-
-    /* Additional Accent Colors */
-    --accent-orange: 25 95% 61%;
-    /* #fb923c - Orange/Gold */
-    --accent-blue: 199 89% 61%;
-    /* #38bdf8 - Blue */
-    --accent-pink: 320 70% 60%;
-    /* #e056c4 - Pink/Magenta */
   }
 
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: 'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    transition-property: background-color, color;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 300ms;
+    letter-spacing: -0.01em;
   }
 
   h1,
@@ -103,174 +72,144 @@
   h4,
   h5,
   h6 {
-    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-family: 'Outfit', 'DM Sans', sans-serif;
+    letter-spacing: -0.02em;
     font-weight: 700;
-    color: hsl(var(--foreground));
   }
 }
 
 @layer components {
-  .card {
-    background-color: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border-radius: var(--radius);
-    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-  }
 
-  .dark .card {
-    background-color: hsl(var(--card));
-    /* Pink/Magenta glowing border effect */
-    border: 1px solid hsl(var(--border) / 0.4);
+  /* Premium Layered Shadows */
+  .shadow-premium {
     box-shadow:
-      0 0 20px rgba(224, 86, 196, 0.15),
-      0 4px 12px 0 rgba(26, 15, 46, 0.5);
+      0 2px 4px rgba(0, 0, 0, 0.02),
+      0 10px 20px rgba(0, 0, 0, 0.04),
+      0 20px 40px rgba(0, 0, 0, 0.04);
   }
 
-  /* Smooth transitions for theme switching */
-  * {
-    transition-property: background-color, border-color, color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 300ms;
+  .dark .shadow-premium {
+    box-shadow:
+      0 0 0 1px hsla(var(--border) / 0.1),
+      0 10px 30px -10px rgba(0, 0, 0, 0.5),
+      0 20px 60px -15px rgba(224, 86, 196, 0.05);
   }
 
-  /* Button Styles */
-  .btn-primary {
-    background-color: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    border-radius: 9999px;
-    padding: 0.625rem 1.5rem;
-    font-weight: 500;
-    transition: all 0.2s;
+  .card {
+    @apply bg-card text-card-foreground rounded-[var(--radius)] border border-border/50 transition-all duration-300;
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.05),
+      0 2px 4px -2px rgb(0 0 0 / 0.05);
   }
 
-  .btn-primary:hover {
-    filter: brightness(1.1);
+  .card-hover {
+    @apply hover:translate-y-[-4px] hover:shadow-premium cursor-default;
   }
 
-  .btn-secondary {
-    background-color: hsl(var(--secondary) / 0.1);
-    color: hsl(var(--primary));
-    border-radius: 0.5rem;
-    padding: 0.5rem 1rem;
-    transition: all 0.2s;
+  .glass {
+    @apply bg-white/70 dark:bg-card/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-premium;
   }
 
-  .btn-secondary:hover {
-    background-color: hsl(var(--secondary) / 0.2);
+  /* Animated Badges */
+  .badge-pulse {
+    @apply relative overflow-hidden;
   }
 
-  /* Pill-shaped Search/Input */
-  .input-pill {
-    border-radius: 9999px;
-    background-color: hsl(var(--muted) / 0.5);
-    border-color: transparent;
+  .badge-pulse::after {
+    content: '';
+    @apply absolute inset-0 bg-current opacity-20 animate-ping rounded-full;
   }
 
-  .input-pill:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.5);
-    border-color: transparent;
+  /* Typography Enhancements */
+  .heading-premium {
+    @apply font-bold tracking-tight text-slate-900 dark:text-white;
+    letter-spacing: -0.03em;
   }
 
-  .input-field {
-    width: 100%;
-    padding: 0.875rem 1.25rem;
-    background-color: hsl(var(--muted) / 0.1);
-    border: 1px solid hsl(var(--border) / 0.5);
-    border-radius: 1rem;
-    color: hsl(var(--foreground));
-    transition: all 0.2s;
-    outline: none;
+  /* Progress Bars */
+  .progress-bg {
+    @apply h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden;
   }
 
-  .dark .input-field {
-    background-color: rgba(0, 0, 0, 0.3);
-    border-color: hsl(var(--border) / 0.3);
-  }
-
-  .input-field:focus {
-    border-color: hsl(var(--primary));
-    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
-  }
-
-  .input-field::placeholder {
-    color: hsl(var(--muted-foreground));
-    opacity: 0.6;
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-1000 ease-out;
   }
 }
 
 @layer utilities {
-
-  /* Gradient utilities for charts */
-  .gradient-teal {
-    background: linear-gradient(to bottom, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0));
+  .text-glow {
+    text-shadow: 0 0 20px hsla(var(--primary) / 0.5);
   }
 
-  .gradient-pink {
-    background: linear-gradient(to bottom, hsl(var(--accent-pink) / 0.3), hsl(var(--accent-pink) / 0));
+  .bg-glow-primary {
+    box-shadow: 0 0 40px -10px hsla(var(--primary) / 0.3);
   }
 
-  .gradient-blue {
-    background: linear-gradient(to bottom, hsl(var(--accent-blue) / 0.3), hsl(var(--accent-blue) / 0));
+  /* Specific Gradient Cards */
+  .gradient-card-orange {
+    background: linear-gradient(135deg, #FF9D6C 0%, #FF4D94 100%);
   }
 
-  /* Bento Grid Layout */
-  .bento-grid {
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  .gradient-card-blue {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
   }
 
-  .glass-card {
-    background: hsla(var(--card) / 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid hsla(var(--border) / 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+  .gradient-card-purple {
+    background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
   }
 
-  .dark .glass-card {
-    background: hsla(var(--card) / 0.4);
-    border: 1px solid hsla(var(--border) / 0.1);
+  .gradient-card-green {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
   }
 
-  .premium-gradient {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-10px);
-    }
-
-    100% {
-      transform: translateY(0px);
-    }
+  .bg-pattern {
+    background-image: radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0);
+    background-size: 24px 24px;
   }
 }
 
-/* Custom scrollbar for dark mode */
-.dark ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke, transform, box-shadow;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
 }
 
-.dark ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
+@keyframes progress-load {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: var(--progress-width);
+  }
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 4px;
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 dark:bg-slate-800 rounded-full border-4 border-transparent bg-clip-padding hover:bg-slate-300 dark:hover:bg-slate-700;
 }
