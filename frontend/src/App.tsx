@@ -7,6 +7,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
 import VerifyEmail from './pages/VerifyEmail';
+import JoinFamily from './pages/JoinFamily';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminGuard from './components/AdminGuard';
 
@@ -19,6 +20,7 @@ function App() {
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
                         <Route path="/verify-email" element={<VerifyEmail />} />
+                        <Route path="/join-family" element={<JoinFamily />} />
                         <Route
                             path="/dashboard"
                             element={

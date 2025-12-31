@@ -48,6 +48,10 @@ class User(db.Model):
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
+    # Family Plan
+    family_owner_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=True)
+    family_owner = db.relationship('User', remote_side=[id], backref='family_members')
+    
     # Relationships
     subscriptions = db.relationship('Subscription', backref='user', lazy=True, cascade='all, delete-orphan')
     payment_methods = db.relationship('PaymentMethod', backref='user', lazy=True, cascade='all, delete-orphan')
@@ -62,9 +66,24 @@ class User(db.Model):
     
     @property
     def effective_tier(self):
-        """Get the user's effective tier (considers trial status)"""
+        """Get the user's effective tier (considers trial and family status)"""
+        # 1. Admin always gets highest
+        if self.is_admin:
+            return 'FAMILY'
+            
+        # 2. Paid tiers take precedence
+        if self.tier in ['PRO', 'FAMILY']:
+            return self.tier
+            
+        # 3. Active trials
         if self.is_trial_active:
-            return 'PRO'  # Trial users get PRO features
+            return 'PRO'
+            
+        # 4. Check if user is part of a family plan
+        if self.family_owner:
+            if self.family_owner.tier == 'FAMILY':
+                return 'PRO' # Family members get PRO features
+                
         return self.tier
     
     def to_dict(self):
@@ -84,6 +103,7 @@ class User(db.Model):
             'default_view': self.default_view,
             'date_format': self.date_format,
             'tier': self.tier,
+            'family_owner_id': self.family_owner_id,
             'trial_ends_at': self.trial_ends_at.isoformat() if self.trial_ends_at else None,
             'is_trial_active': self.is_trial_active,
             'effective_tier': self.effective_tier,
@@ -111,6 +131,27 @@ class Category(db.Model):
             'icon': self.icon,
             'color': self.color,
             'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class FamilyInvitation(db.Model):
+    """Stores pending invites sent by a Family plan owner"""
+    __tablename__ = 'family_invitations'
+    
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    owner_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    email = db.Column(db.String(255), nullable=False)
+    token = db.Column(db.String(64), unique=True, nullable=False)
+    status = db.Column(db.String(20), default='pending') # pending, accepted, expired
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'owner_id': self.owner_id,
+            'email': self.email,
+            'status': self.status,
+            'created_at': self.created_at.isoformat()
         }
 
 

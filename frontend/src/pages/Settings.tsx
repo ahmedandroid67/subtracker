@@ -8,7 +8,8 @@ import PushSettings from '../components/PushSettings';
 import PaymentMethodsManager from '../components/PaymentMethodsManager';
 import CategoryManager from '../components/CategoryManager';
 import ExportReports from '../components/ExportReports';
-import { User, Bell, Globe, CreditCard, Save, CheckCircle, AlertCircle } from 'lucide-react';
+import FamilySettings from '../components/FamilySettings';
+import { User, Bell, Globe, CreditCard, Save, CheckCircle, AlertCircle, Users } from 'lucide-react';
 import axios from 'axios';
 import { authAPI } from '../services/api';
 
@@ -146,6 +147,7 @@ const Settings: React.FC = () => {
         { id: 'profile', label: t('settings.tabs.profile'), icon: User },
         { id: 'notifications', label: t('settings.tabs.notifications'), icon: Bell },
         { id: 'billing', label: t('settings.tabs.billing'), icon: CreditCard },
+        { id: 'family', label: 'Family', icon: Users },
         { id: 'preferences', label: t('settings.tabs.preferences'), icon: Globe },
     ];
 
@@ -309,6 +311,10 @@ const Settings: React.FC = () => {
                             <PaymentMethodsManager />
                             <ExportReports />
                         </>
+                    )}
+
+                    {activeTab === 'family' && (
+                        <FamilySettings />
                     )}
 
                     {activeTab === 'preferences' && (

@@ -209,6 +209,30 @@ export const adminAPI = {
     },
 };
 
+// Family Plan
+export const familyAPI = {
+    getMembers: async () => {
+        const response = await api.get('/family/members');
+        return response.data;
+    },
+    inviteMember: async (email: string) => {
+        const response = await api.post('/family/invite', { email });
+        return response.data;
+    },
+    acceptInvite: async (token: string) => {
+        const response = await api.post('/family/accept', { token });
+        return response.data;
+    },
+    removeMember: async (memberId: string) => {
+        const response = await api.delete(`/family/member/${memberId}`);
+        return response.data;
+    },
+    cancelInvite: async (inviteId: string) => {
+        const response = await api.delete(`/family/invite/${inviteId}`);
+        return response.data;
+    },
+};
+
 // SMS & Notifications
 export const smsAPI = {
     sendVerification: async (phone_number: string): Promise<{ message: string }> => {

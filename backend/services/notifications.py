@@ -279,3 +279,48 @@ def check_and_send_reminders():
     except Exception as e:
         print(f"Error checking reminders: {e}")
         return 0
+
+
+def send_family_invitation_email(owner, invite_email, token):
+    """Send family plan invitation email"""
+    invite_url = f"{Config.FRONTEND_URL}/join-family?token={token}"
+    
+    subject = f"👨‍👩‍👧‍👦 You're invited to join {owner.name or owner.email}'s Family Plan"
+    
+    html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .button {{
+            display: inline-block;
+            background: #6366f1;
+            color: white !important;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+        }}
+    </style>
+</head>
+<body style="font-family: sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #6366f1;">Family Plan Invitation</h1>
+        <p>Hello!</p>
+        <p><strong>{owner.name or owner.email}</strong> has invited you to join their Family Plan on <strong>SubTracker</strong>.</p>
+        <p>By joining, you will get access to all <strong>PRO features</strong> for free!</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{invite_url}" class="button">Accept Invitation</a>
+        </p>
+        <p>Or copy and paste this link: <br> {invite_url}</p>
+        <p style="font-size: 14px; color: #666;">Note: You will need a SubTracker account to accept this invitation. If you don't have one, you'll be asked to sign up first.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+        <p style="font-size: 12px; color: #777; text-align: center;">
+            SubTracker - Manage your subscriptions with ease.
+        </p>
+    </div>
+</body>
+</html>
+    """
+    
+    return send_email(subject, invite_email, html)

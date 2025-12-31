@@ -32,9 +32,9 @@ def create_app():
     from routes.payment_methods import payment_methods_bp
     from routes.notifications import notifications_bp
     from routes.admin import admin_bp
-    from routes.categories import categories_bp
     from routes.lemonsqueezy import lemonsqueezy_bp
     from routes.export import export_bp
+    from routes.family import family_bp
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(subscriptions_bp, url_prefix='/api/subscriptions')
@@ -46,6 +46,7 @@ def create_app():
     app.register_blueprint(categories_bp, url_prefix='/api/categories')
     app.register_blueprint(lemonsqueezy_bp, url_prefix='/api')
     app.register_blueprint(export_bp, url_prefix='/api')
+    app.register_blueprint(family_bp, url_prefix='/api')
     
     # Create database tables and handle migrations
     try:
@@ -67,11 +68,28 @@ def create_app():
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_variant_id VARCHAR(100) NULL"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_update_url TEXT NULL"))
                 
+                # Family Plan columns (Safe adds)
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS family_owner_id VARCHAR(36) NULL"))
+                
+                # Ensure the new table is created explicitly if create_all was skipped
+                db.session.execute(text("""
+                    CREATE TABLE IF NOT EXISTS family_invitations (
+                        id VARCHAR(36) PRIMARY KEY,
+                        owner_id VARCHAR(36) NOT NULL,
+                        email VARCHAR(255) NOT NULL,
+                        token VARCHAR(64) UNIQUE NOT NULL,
+                        status VARCHAR(20) DEFAULT 'pending',
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """))
+                
                 db.session.commit()
                 print("Database schema verified/updated.")
             except Exception as e:
                 db.session.rollback()
                 print(f"Migration notice (skipping): {e}")
+            finally:
+                db.session.remove() # Ensure session is clean after migration logic
             
             # Auto-set super admin
             try:
