@@ -8,11 +8,7 @@ const VARIANT_IDS = {
     FAMILY: '751625',
 };
 
-interface PricingProps {
-    onClose?: () => void;
-}
-
-const PricingPage: React.FC<PricingProps> = ({ onClose }) => {
+const PricingPage: React.FC = () => {
     const { user } = useAuth();
 
     const handleCheckout = (variantId: string) => {
@@ -103,8 +99,8 @@ const PricingPage: React.FC<PricingProps> = ({ onClose }) => {
                         <div
                             key={tier.id}
                             className={`relative rounded-2xl p-8 border-2 transition-all ${tier.highlight
-                                    ? 'border-primary bg-primary/5 scale-105 shadow-xl'
-                                    : 'border-border bg-card'
+                                ? 'border-primary bg-primary/5 scale-105 shadow-xl'
+                                : 'border-border bg-card'
                                 } ${tier.current ? 'ring-2 ring-green-500' : ''}`}
                         >
                             {tier.highlight && (
@@ -150,10 +146,10 @@ const PricingPage: React.FC<PricingProps> = ({ onClose }) => {
                                     onClick={() => handleCheckout(tier.variantId!)}
                                     disabled={tier.current}
                                     className={`w-full py-4 rounded-xl font-bold transition-all ${tier.current
-                                            ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                                            : tier.highlight
-                                                ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
-                                                : 'bg-secondary/10 hover:bg-secondary/20 text-foreground'
+                                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                                        : tier.highlight
+                                            ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
+                                            : 'bg-secondary/10 hover:bg-secondary/20 text-foreground'
                                         }`}
                                 >
                                     {tier.current ? 'Current Plan' : tier.cta}
