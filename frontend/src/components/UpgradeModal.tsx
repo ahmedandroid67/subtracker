@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Check } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface UpgradeModalProps {
     isOpen: boolean;
@@ -8,8 +9,29 @@ interface UpgradeModalProps {
     reason?: string;
 }
 
+const LEMON_STORE = 'sub-tracker'; // Replace with your actual store subdomain
+const VARIANT_IDS = {
+    PRO: '751629',
+    FAMILY: '751625',
+};
+
 const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) => {
+    const { user } = useAuth();
+
     if (!isOpen) return null;
+
+    const handleCheckout = (variantId: string) => {
+        if (!user?.id) {
+            alert('Please log in to upgrade');
+            return;
+        }
+
+        // Build Lemon Squeezy checkout URL with user_id in custom_data
+        const checkoutUrl = `https://${LEMON_STORE}.lemonsqueezy.com/checkout/buy/${variantId}?checkout[custom][user_id]=${user.id}`;
+
+        // Open in new tab
+        window.open(checkoutUrl, '_blank');
+    };
 
     const tiers = [
         {
@@ -127,6 +149,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
                             {/* CTA Button */}
                             {tier.cta && (
                                 <button
+                                    onClick={() => tier.id === 'PRO' ? handleCheckout(VARIANT_IDS.PRO) : handleCheckout(VARIANT_IDS.FAMILY)}
                                     disabled={tier.disabled}
                                     className={`w-full py-3 rounded-xl font-bold transition-all ${tier.highlight
                                         ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
@@ -142,7 +165,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
 
                 {/* Footer */}
                 <div className="bg-secondary/5 p-4 text-center text-sm text-muted-foreground border-t border-border">
-                    <p>🔒 Secure payment powered by Stripe • Cancel anytime • 30-day money-back guarantee</p>
+                    <p>🔒 Secure payment powered by Lemon Squeezy • Cancel anytime • 14-day money-back guarantee</p>
                 </div>
             </div>
         </div>

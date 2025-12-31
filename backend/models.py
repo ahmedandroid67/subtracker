@@ -39,9 +39,12 @@ class User(db.Model):
     trial_ends_at = db.Column(db.DateTime, nullable=True)  # When trial expires
     downgrade_warning_sent = db.Column(db.Boolean, default=False)  # Email sent before downgrade
     
-    # Stripe Integration
-    stripe_customer_id = db.Column(db.String(100), nullable=True)
-    stripe_subscription_id = db.Column(db.String(100), nullable=True)
+    
+    # Lemon Squeezy Integration
+    lemon_customer_id = db.Column(db.String(100), nullable=True)
+    lemon_subscription_id = db.Column(db.String(100), nullable=True)
+    lemon_variant_id = db.Column(db.String(100), nullable=True)
+    lemon_update_url = db.Column(db.Text, nullable=True)
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
