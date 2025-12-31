@@ -36,6 +36,20 @@ def create_subscription():
         current_user_id = get_jwt_identity()
         data = request.get_json()
         
+        # Check tier limits
+        from models import User
+        from services.tier_service import can_add_subscription
+        
+        user = User.query.get(current_user_id)
+        can_add, reason = can_add_subscription(user)
+        
+        if not can_add:
+            return jsonify({
+                'error': reason,
+                'upgrade_required': True,
+                'current_tier': user.effective_tier
+            }), 402  # Payment Required
+        
         # Validate required fields
         if not data or not data.get('service_name') or not data.get('cost') or not data.get('next_billing_date'):
             return jsonify({'error': 'service_name, cost, and next_billing_date are required'}), 400

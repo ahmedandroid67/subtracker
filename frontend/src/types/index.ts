@@ -11,6 +11,10 @@ export interface User {
     sms_reminder_days?: number;
     default_view?: 'Grid' | 'List';
     date_format?: string;
+    tier?: 'BASIC' | 'PRO' | 'FAMILY';
+    trial_ends_at?: string | null;
+    is_trial_active?: boolean;
+    effective_tier?: 'BASIC' | 'PRO' | 'FAMILY';
     created_at: string;
 }
 

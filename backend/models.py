@@ -34,12 +34,35 @@ class User(db.Model):
     default_view = db.Column(db.String(20), default='Grid') # 'Grid' or 'List'
     date_format = db.Column(db.String(20), default='DD/MM/YYYY')
     
+    # Subscription Tier & Trial Fields
+    tier = db.Column(db.String(20), default='PRO')  # 'BASIC', 'PRO', 'FAMILY'
+    trial_ends_at = db.Column(db.DateTime, nullable=True)  # When trial expires
+    downgrade_warning_sent = db.Column(db.Boolean, default=False)  # Email sent before downgrade
+    
+    # Stripe Integration
+    stripe_customer_id = db.Column(db.String(100), nullable=True)
+    stripe_subscription_id = db.Column(db.String(100), nullable=True)
+    
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
     subscriptions = db.relationship('Subscription', backref='user', lazy=True, cascade='all, delete-orphan')
     payment_methods = db.relationship('PaymentMethod', backref='user', lazy=True, cascade='all, delete-orphan')
     categories = db.relationship('Category', backref='user', lazy=True, cascade='all, delete-orphan')
+    
+    @property
+    def is_trial_active(self):
+        """Check if user is currently in trial period"""
+        if self.trial_ends_at is None:
+            return False
+        return datetime.utcnow() < self.trial_ends_at
+    
+    @property
+    def effective_tier(self):
+        """Get the user's effective tier (considers trial status)"""
+        if self.is_trial_active:
+            return 'PRO'  # Trial users get PRO features
+        return self.tier
     
     def to_dict(self):
         """Convert user to dictionary for JSON serialization"""
@@ -57,6 +80,10 @@ class User(db.Model):
             'sms_reminder_days': self.sms_reminder_days,
             'default_view': self.default_view,
             'date_format': self.date_format,
+            'tier': self.tier,
+            'trial_ends_at': self.trial_ends_at.isoformat() if self.trial_ends_at else None,
+            'is_trial_active': self.is_trial_active,
+            'effective_tier': self.effective_tier,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 

@@ -44,6 +44,8 @@ def register():
         
         # Create new user
         user_id = str(uuid.uuid4())
+        trial_end_date = datetime.utcnow() + timedelta(days=14)
+        
         new_user = User(
             id=user_id,
             email=email,
@@ -52,7 +54,9 @@ def register():
             home_currency=home_currency,
             is_verified=False,
             verification_token=verification_token,
-            is_admin=(email == "k.ahmed.lara@gmail.com")
+            is_admin=(email == "k.ahmed.lara@gmail.com"),
+            tier='PRO',  # Start with PRO tier
+            trial_ends_at=trial_end_date  # 14-day trial
         )
         
         db.session.add(new_user)
