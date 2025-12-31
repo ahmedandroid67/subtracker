@@ -17,6 +17,8 @@ const PricingPage: React.FC = () => {
             return;
         }
 
+
+
         // Build Lemon Squeezy checkout URL with user_id in custom_data
         const checkoutUrl = `https://${LEMON_STORE}.lemonsqueezy.com/checkout/buy/${variantId}?checkout[custom][user_id]=${user.id}`;
 
