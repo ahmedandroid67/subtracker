@@ -38,7 +38,6 @@ const Login: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('Login attempt with:', email);
         setError('');
         setShowResend(false);
         setMessage('');
@@ -46,7 +45,6 @@ const Login: React.FC = () => {
 
         try {
             await login({ email, password });
-            console.log('Login successful');
             navigate('/dashboard');
         } catch (err: any) {
             console.error('Login error:', err);
@@ -61,7 +59,6 @@ const Login: React.FC = () => {
 
     const handleRequestReset = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('Requesting reset for:', email);
         setError('');
         setMessage('');
         setLoading(true);
@@ -317,7 +314,6 @@ const Login: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        console.log("Forgot Password clicked");
                                         setSearchParams({ reset: 'true' });
                                         setIsResetRequest(true);
                                     }}

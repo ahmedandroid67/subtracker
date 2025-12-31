@@ -47,7 +47,6 @@ const Register: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Submitting register form...");
         setError('');
         setIsRegisteredButUnverified(false);
         setResendMessage('');
@@ -55,28 +54,24 @@ const Register: React.FC = () => {
 
         // Validation
         if (formData.password !== formData.confirmPassword) {
-            console.warn("Passwords mismatch");
             setError(t('auth.passwords_dont_match'));
             setLoading(false);
             return;
         }
 
         if (formData.password.length < 6) {
-            console.warn("Password too short");
             setError(t('auth.password_too_short'));
             setLoading(false);
             return;
         }
 
         try {
-            console.log("Calling register context...");
             await register({
                 name: formData.name,
                 email: formData.email,
                 password: formData.password,
                 home_currency: formData.home_currency,
             });
-            console.log("Registration success");
             setSuccess(true);
         } catch (err: any) {
             console.error("Register caught error:", err);
