@@ -45,6 +45,26 @@ const Settings: React.FC = () => {
             const response = await authAPI.updateProfile({
                 name,
                 home_currency: homeCurrency,
+            });
+            updateUser(response.user);
+            setMessage({ type: 'success', text: t('settings.profile.update_success') });
+        } catch (error: any) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.error || t('settings.profile.update_error')
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleUpdatePreferences = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSaving(true);
+        setMessage(null);
+
+        try {
+            const response = await authAPI.updateProfile({
                 default_view: defaultView,
                 date_format: dateFormat
             });
@@ -288,7 +308,7 @@ const Settings: React.FC = () => {
                     )}
 
                     {activeTab === 'preferences' && (
-                        <form onSubmit={handleUpdateProfile} className="space-y-6">
+                        <form onSubmit={handleUpdatePreferences} className="space-y-6">
                             {message && (
                                 <div className={`p-4 rounded-xl flex items-center gap-3 ${message.type === 'success'
                                     ? 'bg-green-500/10 border border-green-500/20 text-green-500'
