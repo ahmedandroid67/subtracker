@@ -57,7 +57,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
             icon: '⚡',
             highlight: true,
             features: [
-                'Unlimited subscriptions',
+                'Up to 12 subscriptions',
                 'Email & Push notifications',
                 '5 SMS reminders/month',
                 'Multi-currency support',
