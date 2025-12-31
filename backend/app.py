@@ -11,6 +11,10 @@ def create_app():
     """Create and configure the Flask application"""
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_recycle': 280,
+        'pool_pre_ping': True,
+    }
     
     # Initialize extensions
     db.init_app(app)
@@ -50,27 +54,24 @@ def create_app():
             print("Attempting to initialize database...")
             db.create_all()
             
-            # Manual migrations for existing tables
+            # Manual migrations (Safe adds only)
             try:
-                # Add columns to users table if they don't exist
-                # Using raw SQL to avoid model mismatch crashes
+                # Use ALTER TABLE ... ADD COLUMN IF NOT EXISTS (PostgreSQL syntax)
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS default_view VARCHAR(20) DEFAULT 'Grid'"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY'"))
                 
-                # Lemon Squeezy columns (migrated from Stripe)
-                db.session.execute(text("ALTER TABLE users DROP COLUMN IF EXISTS stripe_customer_id"))
-                db.session.execute(text("ALTER TABLE users DROP COLUMN IF EXISTS stripe_subscription_id"))
+                # Lemon Squeezy columns
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_customer_id VARCHAR(100) NULL"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_subscription_id VARCHAR(100) NULL"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_variant_id VARCHAR(100) NULL"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_update_url TEXT NULL"))
                 
                 db.session.commit()
-                print("Database schema updated successfully!")
+                print("Database schema verified/updated.")
             except Exception as e:
                 db.session.rollback()
-                print(f"Migration warning: {e}")
+                print(f"Migration notice (skipping): {e}")
             
             # Auto-set super admin
             try:
