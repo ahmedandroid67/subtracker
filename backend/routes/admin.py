@@ -92,6 +92,9 @@ def get_all_users():
                 'name': user.name,
                 'is_admin': user.is_admin,
                 'is_blocked': user.is_blocked,
+                'tier': user.tier,
+                'effective_tier': user.effective_tier,
+                'trial_ends_at': user.trial_ends_at.isoformat() if user.trial_ends_at else None,
                 'created_at': user.created_at.isoformat() if user.created_at else None,
                 'subscription_count': sub_count,
                 'total_spending': round(total_spending, 2)
