@@ -23,7 +23,7 @@ def send_email_async(app, message):
 def send_email(subject, recipient_email, html_content):
     """Universal helper to send email via SendGrid (Asynchronous)"""
     if not Config.SENDGRID_API_KEY:
-        print("Warning: SENDGRID_API_KEY not configured. Email NOT sent.")
+        print(f"CRITICAL: SENDGRID_API_KEY is not configured in .env. Cannot send email to {recipient_email}")
         return False
         
     try:
@@ -215,8 +215,16 @@ def send_renewal_reminder(subscription, user):
             db.session.add(log)
             db.session.commit()
             return True
-            
-        return False
+        else:
+            # Log failed delivery
+            log = NotificationLog(
+                subscription_id=subscription.id,
+                notification_type='renewal_reminder',
+                delivered=False
+            )
+            db.session.add(log)
+            db.session.commit()
+            return False
         
     except Exception as e:
         print(f"Error in send_renewal_reminder: {e}")
@@ -259,11 +267,12 @@ def check_and_send_reminders():
                     notification_type='renewal_reminder'
                 ).order_by(NotificationLog.sent_at.desc()).first()
                 
-                # Only send if we haven't sent one in the last 24 hours
+                # Only send if we haven't sent one in the last 23 hours
+                # (Using 23h to be safe with the daily scheduler timing)
                 should_send = True
                 if existing_log:
                     time_since_last = datetime.utcnow() - existing_log.sent_at
-                    if time_since_last < timedelta(hours=24):
+                    if time_since_last < timedelta(hours=23):
                         should_send = False
                 
                 if should_send:

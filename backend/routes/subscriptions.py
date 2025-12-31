@@ -91,6 +91,15 @@ def create_subscription():
         db.session.add(new_subscription)
         db.session.commit()
         
+        # Immediate notification check: if renewal is within the reminder window, send now
+        try:
+            days_until = (new_subscription.next_billing_date - datetime.utcnow().date()).days
+            if new_subscription.notification_enabled and 0 <= days_until <= new_subscription.reminder_days:
+                from services.notifications import send_renewal_reminder
+                send_renewal_reminder(new_subscription, user)
+        except Exception as e:
+            print(f"Error sending immediate reminder: {e}")
+            
         return jsonify(new_subscription.to_dict()), 201
         
     except ValueError as e:
