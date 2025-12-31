@@ -256,4 +256,14 @@ export const smsAPI = {
     },
 };
 
+// Export
+export const exportAPI = {
+    downloadSubscriptions: async (format: 'csv' | 'pdf', year: number) => {
+        const response = await api.get(`/export/subscriptions?format=${format}&year=${year}`, {
+            responseType: 'blob'
+        });
+        return response;
+    },
+};
+
 export default api;

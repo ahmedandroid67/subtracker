@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FileDown, FileText, Download, Loader, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import { exportAPI } from '../services/api';
 
 const ExportReports: React.FC = () => {
     const { user } = useAuth();
@@ -10,8 +10,6 @@ const ExportReports: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
     // Check if user has FAMILY tier
     const canExport = user?.effective_tier === 'FAMILY';
@@ -21,16 +19,7 @@ const ExportReports: React.FC = () => {
         setMessage(null);
 
         try {
-            const token = localStorage.getItem('token');
-            const response = await axios.get(
-                `${API_URL}/api/export/subscriptions?format=${format}&year=${selectedYear}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    },
-                    responseType: 'blob'
-                }
-            );
+            const response = await exportAPI.downloadSubscriptions(format, selectedYear);
 
             // Create download link
             const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -109,8 +98,8 @@ const ExportReports: React.FC = () => {
 
             {message && (
                 <div className={`p-4 rounded-xl mb-4 ${message.type === 'success'
-                        ? 'bg-green-500/10 border border-green-500/20 text-green-600'
-                        : 'bg-red-500/10 border border-red-500/20 text-red-600'
+                    ? 'bg-green-500/10 border border-green-500/20 text-green-600'
+                    : 'bg-red-500/10 border border-red-500/20 text-red-600'
                     }`}>
                     <p className="text-sm font-medium">{message.text}</p>
                 </div>
