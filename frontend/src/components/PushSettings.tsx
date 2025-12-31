@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import { Bell, BellOff, Send, Loader } from 'lucide-react';
+import { Bell, BellOff, Send, Loader, Zap } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const PushSettings: React.FC = () => {
     const { t } = useTranslation();
+    const { user } = useAuth();
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [permission, setPermission] = useState<NotificationPermission>(Notification.permission);
+
+    const isBasic = user?.effective_tier === 'BASIC';
 
     useEffect(() => {
         checkSubscription();
@@ -132,23 +137,39 @@ const PushSettings: React.FC = () => {
 
                     <div className="flex gap-2 w-full sm:w-auto">
                         {!isSubscribed ? (
-                            <button
-                                onClick={subscribe}
-                                disabled={loading || permission === 'denied'}
-                                className="flex-1 sm:flex-none px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
-                            >
-                                {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
-                                {t('push.enable_button')}
-                            </button>
+                            <div className="flex flex-col items-end gap-2 w-full sm:w-auto">
+                                <button
+                                    onClick={subscribe}
+                                    disabled={loading || permission === 'denied' || isBasic}
+                                    className="flex-1 sm:flex-none px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                                >
+                                    {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
+                                    {t('push.enable_button')}
+                                </button>
+                                {isBasic && (
+                                    <Link to="/upgrade" className="text-[10px] text-primary hover:underline flex items-center gap-1 font-bold">
+                                        <Zap className="w-2.5 h-2.5" />
+                                        PRO Feature
+                                    </Link>
+                                )}
+                            </div>
                         ) : (
-                            <button
-                                onClick={testPush}
-                                disabled={loading}
-                                className="flex-1 sm:flex-none px-4 py-2 bg-secondary text-secondary-foreground rounded-lg font-medium hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
-                            >
-                                {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                                {t('push.test_button')}
-                            </button>
+                            <div className="flex flex-col items-end gap-2 w-full sm:w-auto">
+                                <button
+                                    onClick={testPush}
+                                    disabled={loading || isBasic}
+                                    className="flex-1 sm:flex-none px-4 py-2 bg-secondary text-secondary-foreground rounded-lg font-medium hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
+                                >
+                                    {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                    {t('push.test_button')}
+                                </button>
+                                {isBasic && (
+                                    <Link to="/upgrade" className="text-[10px] text-primary hover:underline flex items-center gap-1 font-bold">
+                                        <Zap className="w-2.5 h-2.5" />
+                                        PRO Feature
+                                    </Link>
+                                )}
+                            </div>
                         )}
                     </div>
                 </div>

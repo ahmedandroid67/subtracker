@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { FileDown, FileText, Download, Loader, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { exportAPI } from '../services/api';
 
 const ExportReports: React.FC = () => {
     const { user } = useAuth();
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
@@ -76,7 +78,7 @@ const ExportReports: React.FC = () => {
                     </div>
                     <button
                         className="btn-primary w-full mt-2"
-                        onClick={() => window.location.href = '/pricing'}
+                        onClick={() => navigate('/pricing')}
                     >
                         Upgrade to FAMILY
                     </button>

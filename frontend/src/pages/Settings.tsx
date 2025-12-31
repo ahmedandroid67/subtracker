@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import SMSSettings from '../components/SMSSettings';
 import PushSettings from '../components/PushSettings';
@@ -147,7 +147,7 @@ const Settings: React.FC = () => {
         { id: 'profile', label: t('settings.tabs.profile'), icon: User },
         { id: 'notifications', label: t('settings.tabs.notifications'), icon: Bell },
         { id: 'billing', label: t('settings.tabs.billing'), icon: CreditCard },
-        { id: 'family', label: 'Family', icon: Users },
+        { id: 'family', label: t('settings.tabs.family'), icon: Users },
         { id: 'preferences', label: t('settings.tabs.preferences'), icon: Globe },
     ];
 
@@ -247,7 +247,7 @@ const Settings: React.FC = () => {
                                         </select>
                                         {user?.effective_tier === 'BASIC' && (
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                Multi-currency support requires PRO plan. <a href="/upgrade" className="text-primary hover:underline">Upgrade now</a>
+                                                Multi-currency support requires PRO plan. <Link to="/upgrade" className="text-primary hover:underline font-bold">Upgrade now</Link>
                                             </p>
                                         )}
                                     </div>

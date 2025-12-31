@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { familyAPI } from '../services/api';
 import { Users, CheckCircle, AlertCircle, Loader, ArrowRight } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Users, CheckCircle, AlertCircle, Loader, ArrowRight } from 'lucide-reac
 const JoinFamily: React.FC = () => {
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
+    const { t } = useTranslation();
     const { user, isAuthenticated } = useAuth();
     const navigate = useNavigate();
 
@@ -14,9 +16,22 @@ const JoinFamily: React.FC = () => {
     const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [error, setError] = useState('');
 
+    const [inviterName, setInviterName] = useState('');
+
     useEffect(() => {
         if (token) {
             localStorage.setItem('family_invite_token', token);
+            // Verify token and get details
+            const verifyToken = async () => {
+                try {
+                    const detail = await familyAPI.getInviteDetail(token);
+                    setInviterName(detail.owner_name);
+                } catch (err: any) {
+                    setStatus('error');
+                    setError(err.response?.data?.error || 'Invalid invitation');
+                }
+            };
+            verifyToken();
         }
     }, [token]);
 
@@ -42,10 +57,10 @@ const JoinFamily: React.FC = () => {
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
                 <div className="card p-8 max-w-md w-full text-center">
                     <AlertCircle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-                    <h1 className="text-xl font-bold mb-2">Missing Token</h1>
-                    <p className="text-muted-foreground mb-6">This link is invalid or has expired.</p>
+                    <h1 className="text-xl font-bold mb-2">{t('family.missing_token_title') || 'Missing Token'}</h1>
+                    <p className="text-muted-foreground mb-6">{t('family.missing_token_desc') || 'This link is invalid or has expired.'}</p>
                     <button onClick={() => navigate('/dashboard')} className="btn-primary w-full py-3">
-                        Go to Dashboard
+                        {t('common.dashboard')}
                     </button>
                 </div>
             </div>
@@ -57,12 +72,12 @@ const JoinFamily: React.FC = () => {
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
                 <div className="card p-8 max-w-md w-full text-center border-t-4 border-t-green-500">
                     <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold mb-2">Welcome to the Family!</h1>
+                    <h1 className="text-2xl font-bold mb-2">{t('family.welcome_family')}</h1>
                     <p className="text-muted-foreground mb-8">
-                        You have successfully joined the family plan. You now have access to all PRO features!
+                        {t('family.success_joined')}
                     </p>
                     <button onClick={() => navigate('/dashboard')} className="btn-primary w-full py-3 flex items-center justify-center gap-2">
-                        Get Started <ArrowRight className="w-4 h-4" />
+                        {t('family.get_started')} <ArrowRight className="w-4 h-4" />
                     </button>
                 </div>
             </div>
@@ -76,10 +91,19 @@ const JoinFamily: React.FC = () => {
                     <Users className="w-10 h-10 text-primary" />
                 </div>
 
-                <h1 className="text-2xl font-bold mb-2">Family Plan Invitation</h1>
-                <p className="text-muted-foreground mb-8">
-                    You've been invited to join a family plan on SubTracker.
-                    Accept to unlock PRO features on your account.
+                <h1 className="text-2xl font-bold mb-2">{t('family.join_title')}</h1>
+                <p className="text-muted-foreground mb-8 text-lg">
+                    {inviterName ? (
+                        <>
+                            <strong>{inviterName}</strong> {t('family.invited_you_desc') || "has invited you to join their family plan on SubTracker."}
+                        </>
+                    ) : (
+                        t('family.join_desc')
+                    )}
+                    <br />
+                    <span className="text-sm mt-2 block">
+                        {t('family.unlock_pro_desc') || "Accept to unlock PRO features on your account."}
+                    </span>
                 </p>
 
                 {status === 'error' && (
@@ -92,7 +116,7 @@ const JoinFamily: React.FC = () => {
                 {isAuthenticated ? (
                     <div className="space-y-4">
                         <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-white/10 mb-4">
-                            <p className="text-xs text-slate-500 uppercase font-bold tracking-widest mb-1">Logged in as</p>
+                            <p className="text-xs text-slate-500 uppercase font-bold tracking-widest mb-1">{t('auth.logged_in_as') || 'Logged in as'}</p>
                             <p className="font-bold text-foreground">{user?.email}</p>
                         </div>
                         <button
@@ -100,22 +124,31 @@ const JoinFamily: React.FC = () => {
                             disabled={loading}
                             className="btn-primary w-full py-3 flex items-center justify-center gap-2"
                         >
-                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : 'Accept Invitation'}
+                            {loading ? <Loader className="w-5 h-5 animate-spin" /> : t('family.accept_invite')}
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-3">
-                        <button
-                            onClick={() => navigate('/login?redirect=/join-family')}
-                            className="btn-primary w-full py-3"
-                        >
-                            Log in to Accept
-                        </button>
+                    <div className="grid grid-cols-1 gap-4">
+                        <div className="p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/20 rounded-xl mb-2">
+                            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+                                {t('family.new_user_hint') || "New to SubTracker? Create an account first to accept this invitation."}
+                            </p>
+                        </div>
                         <button
                             onClick={() => navigate('/register?redirect=/join-family')}
+                            className="btn-primary w-full py-4 text-lg"
+                        >
+                            {t('family.create_account')}
+                        </button>
+                        <div className="relative">
+                            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200 dark:border-white/10"></span></div>
+                            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">{t('common.or') || "Or"}</span></div>
+                        </div>
+                        <button
+                            onClick={() => navigate('/login?redirect=/join-family')}
                             className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-foreground w-full py-3 rounded-xl font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                         >
-                            Create Account
+                            {t('family.login_to_accept')}
                         </button>
                     </div>
                 )}

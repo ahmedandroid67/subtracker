@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { familyAPI } from '../services/api';
 import { useTranslation } from 'react-i18next';
 import { authAPI } from '../services/api';
 import { UserPlus, Mail, Lock, User, DollarSign, Loader, RefreshCw, KeyRound } from 'lucide-react';
@@ -9,6 +10,7 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
 
 const Register: React.FC = () => {
     const { t } = useTranslation();
+    const [searchParams] = useSearchParams();
     const { register } = useAuth();
     const [formData, setFormData] = useState({
         name: '',
@@ -23,6 +25,21 @@ const Register: React.FC = () => {
     const [isRegisteredButUnverified, setIsRegisteredButUnverified] = useState(false);
     const [resendLoading, setResendLoading] = useState(false);
     const [resendMessage, setResendMessage] = useState('');
+
+    React.useEffect(() => {
+        const checkInvite = async () => {
+            const token = localStorage.getItem('family_invite_token');
+            if (token) {
+                try {
+                    const invite = await familyAPI.getInviteDetail(token);
+                    setFormData(prev => ({ ...prev, email: invite.email }));
+                } catch (error) {
+                    console.error('Error fetching invite detail:', error);
+                }
+            }
+        };
+        checkInvite();
+    }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         setFormData({
@@ -123,12 +140,15 @@ const Register: React.FC = () => {
                                     Please click the link to activate your account.
                                 </p>
                             </div>
-                            <Link
-                                to="/login"
+                            <button
+                                onClick={() => {
+                                    const redirect = searchParams.get('redirect');
+                                    window.location.href = redirect || '/dashboard';
+                                }}
                                 className="btn-primary w-full inline-block py-4 text-center mt-6"
                             >
                                 {t('auth.back_to_login')}
-                            </Link>
+                            </button>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-4" noValidate>

@@ -93,6 +93,32 @@ def invite_member():
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@family_bp.route('/family/invitation/<token>', methods=['GET'])
+def get_invitation_detail(token):
+    """Get details about an invitation (public)"""
+    try:
+        invitation = FamilyInvitation.query.filter_by(token=token, status='pending').first()
+        
+        if not invitation:
+            return jsonify({'error': 'Invalid or expired invitation'}), 404
+            
+        # Check expiration (7 days)
+        if (datetime.utcnow() - invitation.created_at) > timedelta(days=7):
+            invitation.status = 'expired'
+            db.session.commit()
+            return jsonify({'error': 'Invitation has expired'}), 400
+            
+        owner = User.query.get(invitation.owner_id)
+        
+        return jsonify({
+            'email': invitation.email,
+            'owner_name': owner.name or owner.email,
+            'status': invitation.status
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @family_bp.route('/family/accept', methods=['POST'])
 @jwt_required()
 def accept_invite():

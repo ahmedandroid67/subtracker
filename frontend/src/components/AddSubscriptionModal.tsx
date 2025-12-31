@@ -33,6 +33,7 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [isUpgradeRequired, setIsUpgradeRequired] = useState(false);
     const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
 
     React.useEffect(() => {
@@ -73,7 +74,13 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
             });
             onSuccess();
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Failed to add subscription');
+            console.error('Create subscription error:', err);
+            if (err.response?.status === 402 && err.response?.data?.upgrade_required) {
+                setError(err.response.data.error + ' Upgrade to PRO for unlimited tracking.');
+                setIsUpgradeRequired(true);
+            } else {
+                setError(err.response?.data?.error || 'Failed to add subscription');
+            }
         } finally {
             setLoading(false);
         }
@@ -354,9 +361,20 @@ const AddSubscriptionModal: React.FC<AddSubscriptionModalProps> = ({ onClose, on
                 {/* Footer Actions */}
                 <div className="px-8 py-6 border-t border-border/50 dark:border-pink-500/20 bg-secondary/10 dark:bg-black/20 backdrop-blur-md">
                     {error && (
-                        <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-500 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 animate-in slide-in-from-top-2 duration-300">
-                            <Info className="w-4 h-4" />
-                            {error}
+                        <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-500 px-4 py-3 rounded-xl text-sm flex flex-col gap-3 animate-in slide-in-from-top-2 duration-300">
+                            <div className="flex items-center gap-2">
+                                <Info className="w-4 h-4" />
+                                <span className="font-medium">{error}</span>
+                            </div>
+                            {isUpgradeRequired && (
+                                <button
+                                    type="button"
+                                    onClick={() => window.location.href = '/upgrade'}
+                                    className="bg-primary text-white px-4 py-2 rounded-lg font-bold text-xs w-fit hover:brightness-110 transition-all"
+                                >
+                                    Upgrade Plan
+                                </button>
+                            )}
                         </div>
                     )}
                     <div className="flex justify-end gap-3">

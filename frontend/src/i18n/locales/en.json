@@ -97,7 +97,8 @@
         "new_password": "New Password",
         "confirm_new_password": "Confirm New Password",
         "send_reset_link": "Send Reset Link",
-        "resend_activation": "Resend activation email"
+        "resend_activation": "Resend activation email",
+        "logged_in_as": "Logged in as"
     },
     "sms": {
         "title": "SMS Notifications",
@@ -180,6 +181,7 @@
             "profile": "Profile",
             "notifications": "Notifications",
             "billing": "Billing",
+            "family": "Family",
             "preferences": "Preferences"
         },
         "profile": {
@@ -212,7 +214,8 @@
             "change_password_success": "Password changed successfully!"
         },
         "save_changes": "Save Changes",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "export_reports": "Export Reports"
     },
     "push": {
         "title": "Browser Push Notifications",
@@ -248,5 +251,46 @@
         "bulk_link": "Bulk Link Subscriptions:",
         "select_to_link": "Select subscription to link...",
         "no_methods": "No payment methods added yet."
+    },
+    "family": {
+        "title": "Family Management",
+        "description": "Manage your 4 family slots",
+        "slots_used": "{{used}} / {{total}}",
+        "slots_label": "slots used",
+        "invite_member": "INVITE MEMBER",
+        "email_placeholder": "family-member@email.com",
+        "send_invite": "Send Invite",
+        "active_members": "Active Members",
+        "pending_invites": "Pending Invites",
+        "no_active": "No active family members yet.",
+        "no_pending": "No pending invitations.",
+        "owner": "Owner",
+        "member": "Member",
+        "remove_confirm": "Are you sure you want to remove this family member?",
+        "remove_success": "Member removed successfully",
+        "invite_success": "Invitation sent successfully to {{email}}",
+        "invite_error": "Failed to send invitation",
+        "cancel_invite": "Cancel Invitation",
+        "joined": "Joined",
+        "sent": "Sent",
+        "join_title": "Family Plan Invitation",
+        "join_desc": "You've been invited to join a family plan on SubTracker. Accept to unlock PRO features on your account.",
+        "accept_invite": "Accept Invitation",
+        "login_to_accept": "Log in to Accept",
+        "create_account": "Create Account",
+        "welcome_family": "Welcome to the Family!",
+        "success_joined": "You have successfully joined the family plan. You now have access to all PRO features!",
+        "get_started": "Get Started",
+        "unlock_title": "Unlock Family Sharing",
+        "unlock_desc": "The Family Plan allows you to share your PRO features with up to 4 family members. Everyone gets their own private account but you only pay once!",
+        "upgrade_button": "Upgrade to FAMILY Plan",
+        "slots_full_error": "All slots are full. Remove a member or invite to add someone new.",
+        "remove_error": "Failed to remove member",
+        "cancel_error": "Failed to cancel invitation",
+        "missing_token_title": "Missing Token",
+        "missing_token_desc": "This link is invalid or has expired.",
+        "invited_you_desc": "has invited you to join their family plan on SubTracker.",
+        "unlock_pro_desc": "Accept to unlock PRO features on your account.",
+        "new_user_hint": "New to SubTracker? Create an account first to accept this invitation."
     }
 }

@@ -219,6 +219,10 @@ export const familyAPI = {
         const response = await api.post('/family/invite', { email });
         return response.data;
     },
+    getInviteDetail: async (token: string) => {
+        const response = await api.get(`/family/invitation/${token}`);
+        return response.data;
+    },
     acceptInvite: async (token: string) => {
         const response = await api.post('/family/accept', { token });
         return response.data;

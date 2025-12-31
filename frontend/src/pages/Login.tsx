@@ -45,7 +45,11 @@ const Login: React.FC = () => {
 
         try {
             await login({ email, password });
-            navigate('/dashboard');
+            let redirect = searchParams.get('redirect');
+            if (!redirect && localStorage.getItem('family_invite_token')) {
+                redirect = '/join-family';
+            }
+            navigate(redirect || '/dashboard');
         } catch (err: any) {
             console.error('Login error:', err);
             if (err.response?.status === 403 && err.response?.data?.not_verified) {
@@ -241,6 +245,17 @@ const Login: React.FC = () => {
                             <button type="submit" disabled={loading} className="btn-primary w-full py-4 text-lg">
                                 {loading ? <Loader className="w-5 h-5 animate-spin mx-auto" /> : t('auth.send_reset_link')}
                             </button>
+
+                            {localStorage.getItem('family_invite_token') && (
+                                <div className="p-4 bg-primary/5 border border-primary/20 rounded-2xl text-xs text-center space-y-2">
+                                    <p className="text-muted-foreground font-medium">
+                                        {t('family.new_user_hint') || "New to SubTracker? Create an account first to accept the invitation."}
+                                    </p>
+                                    <Link to="/register?redirect=/join-family" className="text-primary font-bold hover:underline block">
+                                        {t('auth.create_account')}
+                                    </Link>
+                                </div>
+                            )}
 
                             <button type="button" onClick={() => setSearchParams({})} className="text-muted-foreground text-sm hover:text-primary transition-colors flex items-center gap-2 mx-auto">
                                 <ArrowLeft className="w-4 h-4" /> {t('auth.back_to_login')}

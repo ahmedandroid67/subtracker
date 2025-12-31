@@ -97,7 +97,8 @@
         "new_password": "Nouveau mot de passe",
         "confirm_new_password": "Confirmer le nouveau mot de passe",
         "send_reset_link": "Envoyer le lien de réinitialisation",
-        "resend_activation": "Renvoyer l'email d'activation"
+        "resend_activation": "Renvoyer l'email d'activation",
+        "logged_in_as": "Connecté en tant que"
     },
     "sms": {
         "title": "Notifications SMS",
@@ -180,6 +181,7 @@
             "profile": "Profil",
             "notifications": "Notifications",
             "billing": "Facturation",
+            "family": "Famille",
             "preferences": "Préférences"
         },
         "profile": {
@@ -212,7 +214,8 @@
             "change_password_success": "Mot de passe changé avec succès !"
         },
         "save_changes": "Enregistrer les modifications",
-        "saving": "Enregistrement..."
+        "saving": "Enregistrement...",
+        "export_reports": "Exporter les rapports"
     },
     "push": {
         "title": "Notifications Push du navigateur",
@@ -248,5 +251,46 @@
         "bulk_link": "Lier des abonnements en masse :",
         "select_to_link": "Sélectionnez un abonnement à lier...",
         "no_methods": "Aucun mode de paiement ajouté pour le moment."
+    },
+    "family": {
+        "title": "Gestion de la famille",
+        "description": "Gérez vos 4 emplacements familiaux",
+        "slots_used": "{{used}} / {{total}}",
+        "slots_label": "emplacements utilisés",
+        "invite_member": "INVITER UN MEMBRE",
+        "email_placeholder": "membre-famille@email.com",
+        "send_invite": "Envoyer l'invitation",
+        "active_members": "Membres Actifs",
+        "pending_invites": "Invitations en attente",
+        "no_active": "Aucun membre de la famille actif pour le moment.",
+        "no_pending": "Aucune invitation en attente.",
+        "owner": "Propriétaire",
+        "member": "Membre",
+        "remove_confirm": "Êtes-vous sûr de vouloir supprimer ce membre de la famille ?",
+        "remove_success": "Membre supprimé avec succès",
+        "invite_success": "Invitation envoyée avec succès à {{email}}",
+        "invite_error": "Échec de l'envoi de l'invitation",
+        "cancel_invite": "Annuler l'invitation",
+        "joined": "A rejoint",
+        "sent": "Envoyé",
+        "join_title": "Invitation au Plan Familial",
+        "join_desc": "Vous avez été invité à rejoindre un plan familial sur SubTracker. Acceptez pour débloquer les fonctionnalités PRO sur votre compte.",
+        "accept_invite": "Accepter l'invitation",
+        "login_to_accept": "Connectez-vous pour accepter",
+        "create_account": "Créer un compte",
+        "welcome_family": "Bienvenue dans la famille !",
+        "success_joined": "Vous avez rejoint le plan familial avec succès. Vous avez maintenant accès à toutes les fonctionnalités PRO !",
+        "get_started": "Commencer",
+        "unlock_title": "Débloquer le partage familial",
+        "unlock_desc": "Le Plan Familial vous permet de partager vos fonctionnalités PRO avec jusqu'à 4 membres de votre famille. Tout le monde a son propre compte privé mais vous ne payez qu'une seule fois !",
+        "upgrade_button": "Passer au Plan FAMILLE",
+        "slots_full_error": "Tous les emplacements sont pleins. Supprimez un membre ou une invitation pour en ajouter un nouveau.",
+        "remove_error": "Échec de la suppression du membre",
+        "cancel_error": "Échec de l'annulation de l'invitation",
+        "missing_token_title": "Jeton manquant",
+        "missing_token_desc": "Ce lien est invalide ou a expiré.",
+        "invited_you_desc": "vous a invité à rejoindre son plan familial sur SubTracker.",
+        "unlock_pro_desc": "Acceptez pour débloquer les fonctionnalités PRO sur votre compte.",
+        "new_user_hint": "Nouveau sur SubTracker ? Créez d'abord un compte pour accepter cette invitation."
     }
 }
