@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Check, Zap, Users } from 'lucide-react';
 
-const LEMON_STORE = 'sub-tracker'; // Replace with your actual store subdomain
+const LEMON_STORE = 'subtracker'; // Your actual Lemon Squeezy store
 const VARIANT_IDS = {
     PRO: '751629',
     FAMILY: '751625',

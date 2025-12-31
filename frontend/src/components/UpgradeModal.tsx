@@ -9,7 +9,7 @@ interface UpgradeModalProps {
     reason?: string;
 }
 
-const LEMON_STORE = 'sub-tracker'; // Replace with your actual store subdomain
+const LEMON_STORE = 'subtracker'; // Your actual Lemon Squeezy store
 const VARIANT_IDS = {
     PRO: '751629',
     FAMILY: '751625',
