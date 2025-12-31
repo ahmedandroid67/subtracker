@@ -55,6 +55,15 @@ def create_app():
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS default_view VARCHAR(20) DEFAULT 'Grid'"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY'"))
+                
+                # Lemon Squeezy columns (migrated from Stripe)
+                db.session.execute(text("ALTER TABLE users DROP COLUMN IF EXISTS stripe_customer_id"))
+                db.session.execute(text("ALTER TABLE users DROP COLUMN IF EXISTS stripe_subscription_id"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_customer_id VARCHAR(100) NULL"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_subscription_id VARCHAR(100) NULL"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_variant_id VARCHAR(100) NULL"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_update_url TEXT NULL"))
+                
                 db.session.commit()
                 print("Database schema updated successfully!")
             except Exception as e:
