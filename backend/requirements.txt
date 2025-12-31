@@ -14,3 +14,4 @@ Flask-Migrate==4.0.5
 pywebpush==2.1.2
 twilio==9.0.4
 sendgrid==6.11.0
+reportlab==4.0.7

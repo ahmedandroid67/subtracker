@@ -7,6 +7,7 @@ import SMSSettings from '../components/SMSSettings';
 import PushSettings from '../components/PushSettings';
 import PaymentMethodsManager from '../components/PaymentMethodsManager';
 import CategoryManager from '../components/CategoryManager';
+import ExportReports from '../components/ExportReports';
 import { User, Bell, Globe, CreditCard, Save, CheckCircle, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 import { authAPI } from '../services/api';
@@ -304,7 +305,10 @@ const Settings: React.FC = () => {
                     )}
 
                     {activeTab === 'billing' && (
-                        <PaymentMethodsManager />
+                        <>
+                            <PaymentMethodsManager />
+                            <ExportReports />
+                        </>
                     )}
 
                     {activeTab === 'preferences' && (
