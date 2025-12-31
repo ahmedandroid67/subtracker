@@ -234,6 +234,14 @@ def update_profile():
         # Update home currency if provided and supported
         if 'home_currency' in data:
             currency = data.get('home_currency', 'USD').upper()
+            
+            # BASIC tier users can only use USD
+            if user.effective_tier == 'BASIC' and currency != 'USD':
+                return jsonify({
+                    'error': 'Multi-currency support requires PRO or FAMILY plan. Please upgrade to change your currency.',
+                    'upgrade_required': True
+                }), 403
+            
             if currency in Config.SUPPORTED_CURRENCIES:
                 user.home_currency = currency
             else:

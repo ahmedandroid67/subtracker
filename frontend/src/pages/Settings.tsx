@@ -204,11 +204,16 @@ const Settings: React.FC = () => {
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
                                             {t('settings.profile.home_currency')}
+                                            {user?.effective_tier === 'BASIC' && (
+                                                <span className="ml-2 text-xs text-amber-500">⚡ PRO Feature</span>
+                                            )}
                                         </label>
                                         <select
                                             value={homeCurrency}
                                             onChange={(e) => setHomeCurrency(e.target.value)}
-                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            disabled={user?.effective_tier === 'BASIC'}
+                                            className={`w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary ${user?.effective_tier === 'BASIC' ? 'opacity-50 cursor-not-allowed' : ''
+                                                }`}
                                         >
                                             <option value="USD">USD - US Dollar</option>
                                             <option value="EUR">EUR - Euro</option>
@@ -217,6 +222,11 @@ const Settings: React.FC = () => {
                                             <option value="CAD">CAD - Canadian Dollar</option>
                                             <option value="AUD">AUD - Australian Dollar</option>
                                         </select>
+                                        {user?.effective_tier === 'BASIC' && (
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Multi-currency support requires PRO plan. <a href="/upgrade" className="text-primary hover:underline">Upgrade now</a>
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </div>

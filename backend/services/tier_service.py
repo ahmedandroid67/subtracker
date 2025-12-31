@@ -11,7 +11,7 @@ TIER_LIMITS = {
         'max_sms_per_month': 0,
         'multi_currency': False,
         'analytics_history': False,
-        'features': ['email_notifications', 'push_notifications']
+        'features': ['email_notifications']  # Only email, no push
     },
     'PRO': {
         'max_subscriptions': float('inf'),  # Unlimited

@@ -20,8 +20,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
             icon: '📦',
             features: [
                 'Up to 4 subscriptions',
-                'Email notifications',
-                'Push notifications',
+                'Email notifications only',
                 'Single currency'
             ],
             disabled: true,
@@ -85,8 +84,8 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
                         <div
                             key={tier.id}
                             className={`relative rounded-xl p-6 border-2 transition-all ${tier.highlight
-                                    ? 'border-primary bg-primary/5 scale-105'
-                                    : 'border-border bg-card'
+                                ? 'border-primary bg-primary/5 scale-105'
+                                : 'border-border bg-card'
                                 } ${tier.disabled ? 'opacity-60' : 'hover:shadow-lg'}`}
                         >
                             {tier.highlight && (
@@ -130,8 +129,8 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) 
                                 <button
                                     disabled={tier.disabled}
                                     className={`w-full py-3 rounded-xl font-bold transition-all ${tier.highlight
-                                            ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
-                                            : 'bg-secondary/10 hover:bg-secondary/20 text-foreground'
+                                        ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
+                                        : 'bg-secondary/10 hover:bg-secondary/20 text-foreground'
                                         } disabled:opacity-50 disabled:cursor-not-allowed`}
                                 >
                                     {tier.cta}
