@@ -12,14 +12,24 @@ def get_subscriptions():
     """Get all user subscriptions"""
     try:
         current_user_id = get_jwt_identity()
+        from models import User
+        user = User.query.get(current_user_id)
         
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
         # Get filter parameters
         status = request.args.get('status', 'active')
         
-        # Query subscriptions
-        subscriptions = Subscription.query.filter_by(
-            user_id=current_user_id,
-            status=status
+        # Query subscriptions: own subscriptions + owner's subscriptions if in a family
+        from sqlalchemy import or_
+        user_ids = [current_user_id]
+        if user.family_owner_id:
+            user_ids.append(user.family_owner_id)
+            
+        subscriptions = Subscription.query.filter(
+            Subscription.user_id.in_(user_ids),
+            Subscription.status == status
         ).all()
         
         return jsonify([sub.to_dict() for sub in subscriptions]), 200

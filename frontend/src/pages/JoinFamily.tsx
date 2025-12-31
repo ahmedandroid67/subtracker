@@ -2,15 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { familyAPI } from '../services/api';
+import { familyAPI, authAPI } from '../services/api';
 import { Users, CheckCircle, AlertCircle, Loader, ArrowRight } from 'lucide-react';
 
 const JoinFamily: React.FC = () => {
     const [searchParams] = useSearchParams();
-    const token = searchParams.get('token');
+    const urlToken = searchParams.get('token');
+    const [token, setToken] = useState<string | null>(urlToken || localStorage.getItem('family_invite_token'));
     const { t } = useTranslation();
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, updateUser } = useAuth();
     const navigate = useNavigate();
+
+    // If token in URL, update state and storage
+    useEffect(() => {
+        if (urlToken) {
+            setToken(urlToken);
+            localStorage.setItem('family_invite_token', urlToken);
+        }
+    }, [urlToken]);
 
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -20,12 +29,16 @@ const JoinFamily: React.FC = () => {
 
     useEffect(() => {
         if (token) {
-            localStorage.setItem('family_invite_token', token);
             // Verify token and get details
             const verifyToken = async () => {
                 try {
                     const detail = await familyAPI.getInviteDetail(token);
                     setInviterName(detail.owner_name);
+
+                    // AUTO-ACCEPT if already logged in
+                    if (isAuthenticated && !loading && status === 'idle') {
+                        handleAccept();
+                    }
                 } catch (err: any) {
                     setStatus('error');
                     setError(err.response?.data?.error || 'Invalid invitation');
@@ -33,7 +46,7 @@ const JoinFamily: React.FC = () => {
             };
             verifyToken();
         }
-    }, [token]);
+    }, [token, isAuthenticated]);
 
     const handleAccept = async () => {
         if (!token) return;
@@ -42,6 +55,11 @@ const JoinFamily: React.FC = () => {
         setError('');
         try {
             await familyAPI.acceptInvite(token);
+
+            // Refresh user data to update tier/family status
+            const updatedUser = await authAPI.getCurrentUser();
+            updateUser(updatedUser);
+
             setStatus('success');
             localStorage.removeItem('family_invite_token');
         } catch (error: any) {

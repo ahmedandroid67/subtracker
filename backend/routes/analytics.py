@@ -23,10 +23,14 @@ def get_monthly_total():
         month = int(request.args.get('month', datetime.utcnow().month))
         year = int(request.args.get('year', datetime.utcnow().year))
         
-        # Get all active subscriptions
-        subscriptions = Subscription.query.filter_by(
-            user_id=current_user_id,
-            status='active'
+        # Get all relevant subscriptions (own + owner's if in family)
+        user_ids = [current_user_id]
+        if user.family_owner_id:
+            user_ids.append(user.family_owner_id)
+            
+        subscriptions = Subscription.query.filter(
+            Subscription.user_id.in_(user_ids),
+            Subscription.status == 'active'
         ).all()
         
         # Initialize converter
@@ -88,10 +92,14 @@ def get_by_category():
         if not user:
             return jsonify({'error': 'User not found'}), 404
         
-        # Get all active subscriptions
-        subscriptions = Subscription.query.filter_by(
-            user_id=current_user_id,
-            status='active'
+        # Get all relevant subscriptions (own + owner's if in family)
+        user_ids = [current_user_id]
+        if user.family_owner_id:
+            user_ids.append(user.family_owner_id)
+            
+        subscriptions = Subscription.query.filter(
+            Subscription.user_id.in_(user_ids),
+            Subscription.status == 'active'
         ).all()
         
         # Initialize converter
@@ -164,8 +172,14 @@ def get_spending_trends():
         current_user_id = get_jwt_identity()
         user = User.query.get(current_user_id)
         
-        # Get all subscriptions (even inactive ones might have history, but let's stick to active for now)
-        subscriptions = Subscription.query.filter_by(user_id=current_user_id).all()
+        # Get all relevant subscriptions (own + owner's if in family)
+        user_ids = [current_user_id]
+        if user.family_owner_id:
+            user_ids.append(user.family_owner_id)
+            
+        subscriptions = Subscription.query.filter(
+            Subscription.user_id.in_(user_ids)
+        ).all()
         
         converter = CurrencyConverter()
         now = datetime.utcnow()
