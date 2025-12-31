@@ -32,6 +32,7 @@ def create_app():
     from routes.payment_methods import payment_methods_bp
     from routes.notifications import notifications_bp
     from routes.admin import admin_bp
+    from routes.categories import categories_bp
     from routes.lemonsqueezy import lemonsqueezy_bp
     from routes.export import export_bp
     from routes.family import family_bp
