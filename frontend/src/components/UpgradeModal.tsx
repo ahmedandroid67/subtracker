@@ -1,6 +1,5 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { X, Check, Zap, Users } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 
 interface UpgradeModalProps {
     isOpen: boolean;
@@ -9,9 +8,7 @@ interface UpgradeModalProps {
     reason?: string;
 }
 
-const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, currentTier, reason }) => {
-    const { t } = useTranslation();
-
+const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, reason }) => {
     if (!isOpen) return null;
 
     const tiers = [
@@ -87,11 +84,10 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, currentTie
                     {tiers.map((tier) => (
                         <div
                             key={tier.id}
-                            className={`relative rounded-xl p-6 border-2 transition-all ${
-                                tier.highlight
+                            className={`relative rounded-xl p-6 border-2 transition-all ${tier.highlight
                                     ? 'border-primary bg-primary/5 scale-105'
                                     : 'border-border bg-card'
-                            } ${tier.disabled ? 'opacity-60' : 'hover:shadow-lg'}`}
+                                } ${tier.disabled ? 'opacity-60' : 'hover:shadow-lg'}`}
                         >
                             {tier.highlight && (
                                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-xs font-bold">
@@ -133,11 +129,10 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, currentTie
                             {tier.cta && (
                                 <button
                                     disabled={tier.disabled}
-                                    className={`w-full py-3 rounded-xl font-bold transition-all ${
-                                        tier.highlight
+                                    className={`w-full py-3 rounded-xl font-bold transition-all ${tier.highlight
                                             ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
                                             : 'bg-secondary/10 hover:bg-secondary/20 text-foreground'
-                                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                                        } disabled:opacity-50 disabled:cursor-not-allowed`}
                                 >
                                     {tier.cta}
                                 </button>

@@ -23,7 +23,6 @@ const Dashboard: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [showAddModal, setShowAddModal] = useState(false);
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-    const [upgradeReason, setUpgradeReason] = useState('');
 
     // Filter states
     const [searchQuery, setSearchQuery] = useState('');
@@ -258,7 +257,6 @@ const Dashboard: React.FC = () => {
                     isOpen={showUpgradeModal}
                     onClose={() => setShowUpgradeModal(false)}
                     currentTier={user?.effective_tier || 'BASIC'}
-                    reason={upgradeReason}
                 />
             )}
         </div>
