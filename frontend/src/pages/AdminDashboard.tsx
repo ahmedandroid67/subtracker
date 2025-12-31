@@ -108,7 +108,9 @@ const AdminDashboard: React.FC = () => {
         try {
             await adminAPI.updateUserTier(userId, newTier);
             await fetchAdminData(); // Refresh list
+            alert(`User tier updated to ${newTier} successfully!`);
         } catch (error) {
+            console.error('Error updating tier:', error);
             alert('Failed to update user tier');
         }
     };
