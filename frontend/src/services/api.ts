@@ -203,6 +203,10 @@ export const adminAPI = {
         const response = await api.delete(`/admin/users/${userId}`);
         return response.data;
     },
+    updateUserTier: async (userId: string, tier: string) => {
+        const response = await api.put(`/admin/users/${userId}/tier`, { tier });
+        return response.data;
+    },
 };
 
 // SMS & Notifications

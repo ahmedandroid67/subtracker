@@ -104,6 +104,15 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
+    const handleChangeTier = async (userId: string, newTier: string) => {
+        try {
+            await adminAPI.updateUserTier(userId, newTier);
+            await fetchAdminData(); // Refresh list
+        } catch (error) {
+            alert('Failed to update user tier');
+        }
+    };
+
     const filteredUsers = users.filter(u =>
         u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (u.name && u.name.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -283,6 +292,7 @@ const AdminDashboard: React.FC = () => {
                                 <tr>
                                     <th className="px-6 py-4">{t('admin.email')}</th>
                                     <th className="px-6 py-4">{t('admin.status')}</th>
+                                    <th className="px-6 py-4">Tier</th>
                                     <th className="px-6 py-4">{t('stats.monthly_spending')}</th>
                                     <th className="px-6 py-4">{t('common.subscriptions')}</th>
                                     <th className="px-6 py-4">{t('admin.joined')}</th>
@@ -314,6 +324,17 @@ const AdminDashboard: React.FC = () => {
                                                     <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-[10px] uppercase font-black tracking-tighter">Active</span>
                                                 )}
                                             </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <select
+                                                value={u.tier || 'BASIC'}
+                                                onChange={(e) => handleChangeTier(u.id, e.target.value)}
+                                                className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
+                                            >
+                                                <option value="BASIC">📦 BASIC</option>
+                                                <option value="PRO">⚡ PRO</option>
+                                                <option value="FAMILY">👨‍👩‍👧‍👦 FAMILY</option>
+                                            </select>
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="text-sm font-bold text-slate-900 dark:text-white">
