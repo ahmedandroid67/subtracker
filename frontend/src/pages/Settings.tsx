@@ -15,6 +15,39 @@ import { authAPI } from '../services/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+const CURRENCIES = [
+    { code: 'USD', label: 'USD - US Dollar' },
+    { code: 'EUR', label: 'EUR - Euro' },
+    { code: 'GBP', label: 'GBP - British Pound' },
+    { code: 'MAD', label: 'MAD - Moroccan Dirham' },
+    { code: 'CAD', label: 'CAD - Canadian Dollar' },
+    { code: 'AUD', label: 'AUD - Australian Dollar' },
+    { code: 'JPY', label: 'JPY - Japanese Yen' },
+    { code: 'CHF', label: 'CHF - Swiss Franc' },
+    { code: 'CNY', label: 'CNY - Chinese Yuan' },
+    { code: 'INR', label: 'INR - Indian Rupee' },
+    { code: 'BRL', label: 'BRL - Brazilian Real' },
+    { code: 'MXN', label: 'MXN - Mexican Peso' },
+    { code: 'SGD', label: 'SGD - Singapore Dollar' },
+    { code: 'HKD', label: 'HKD - Hong Kong Dollar' },
+    { code: 'NOK', label: 'NOK - Norwegian Krone' },
+    { code: 'SEK', label: 'SEK - Swedish Krona' },
+    { code: 'DKK', label: 'DKK - Danish Krone' },
+    { code: 'PLN', label: 'PLN - Polish Zloty' },
+    { code: 'TRY', label: 'TRY - Turkish Lira' },
+    { code: 'ZAR', label: 'ZAR - South African Rand' },
+    { code: 'KRW', label: 'KRW - South Korean Won' },
+    { code: 'AED', label: 'AED - UAE Dirham' },
+    { code: 'SAR', label: 'SAR - Saudi Riyal' },
+    { code: 'NZD', label: 'NZD - New Zealand Dollar' },
+    { code: 'ARS', label: 'ARS - Argentine Peso' },
+    { code: 'COP', label: 'COP - Colombian Peso' },
+    { code: 'IDR', label: 'IDR - Indonesian Rupiah' },
+    { code: 'MYR', label: 'MYR - Malaysian Ringgit' },
+    { code: 'PHP', label: 'PHP - Philippine Peso' },
+    { code: 'THB', label: 'THB - Thai Baht' },
+];
+
 const Settings: React.FC = () => {
     const { t } = useTranslation();
     const { user, updateUser } = useAuth();
@@ -29,32 +62,34 @@ const Settings: React.FC = () => {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
+    // Email notification state — backed by user object
+    const [emailRenewalEnabled, setEmailRenewalEnabled] = useState(
+        user?.email_renewal_enabled !== undefined ? user.email_renewal_enabled : true
+    );
+    const [emailTrialEnabled, setEmailTrialEnabled] = useState(
+        user?.email_trial_enabled !== undefined ? user.email_trial_enabled : true
+    );
+    const [savingNotifications, setSavingNotifications] = useState(false);
+
     // Password change state
-    const [passwords, setPasswords] = useState({
-        current: '',
-        new: '',
-        confirm: ''
-    });
+    const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
     const [passwordError, setPasswordError] = useState('');
     const [changingPassword, setChangingPassword] = useState(false);
+
+    const showMessage = (type: 'success' | 'error', text: string) => {
+        setMessage({ type, text });
+        setTimeout(() => setMessage(null), 4000);
+    };
 
     const handleUpdateProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
-        setMessage(null);
-
         try {
-            const response = await authAPI.updateProfile({
-                name,
-                home_currency: homeCurrency,
-            });
+            const response = await authAPI.updateProfile({ name, home_currency: homeCurrency });
             updateUser(response.user);
-            setMessage({ type: 'success', text: t('settings.profile.update_success') });
+            showMessage('success', t('settings.profile.update_success'));
         } catch (error: any) {
-            setMessage({
-                type: 'error',
-                text: error.response?.data?.error || t('settings.profile.update_error')
-            });
+            showMessage('error', error.response?.data?.error || t('settings.profile.update_error'));
         } finally {
             setSaving(false);
         }
@@ -63,22 +98,30 @@ const Settings: React.FC = () => {
     const handleUpdatePreferences = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
-        setMessage(null);
-
         try {
-            const response = await authAPI.updateProfile({
-                default_view: defaultView,
-                date_format: dateFormat
-            });
+            const response = await authAPI.updateProfile({ default_view: defaultView, date_format: dateFormat });
             updateUser(response.user);
-            setMessage({ type: 'success', text: t('settings.profile.update_success') });
+            showMessage('success', t('settings.profile.update_success'));
         } catch (error: any) {
-            setMessage({
-                type: 'error',
-                text: error.response?.data?.error || t('settings.profile.update_error')
-            });
+            showMessage('error', error.response?.data?.error || t('settings.profile.update_error'));
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleSaveEmailNotifications = async () => {
+        setSavingNotifications(true);
+        try {
+            const response = await authAPI.updateProfile({
+                email_renewal_enabled: emailRenewalEnabled,
+                email_trial_enabled: emailTrialEnabled,
+            } as any);
+            updateUser(response.user);
+            showMessage('success', 'Notification preferences saved.');
+        } catch (error: any) {
+            showMessage('error', error.response?.data?.error || 'Failed to save notification preferences.');
+        } finally {
+            setSavingNotifications(false);
         }
     };
 
@@ -90,7 +133,6 @@ const Settings: React.FC = () => {
             setPasswordError(t('auth.passwords_dont_match'));
             return;
         }
-
         if (passwords.new.length < 6) {
             setPasswordError(t('auth.password_too_short'));
             return;
@@ -98,12 +140,9 @@ const Settings: React.FC = () => {
 
         setChangingPassword(true);
         try {
-            await authAPI.changePassword({
-                current_password: passwords.current,
-                new_password: passwords.new
-            });
+            await authAPI.changePassword({ current_password: passwords.current, new_password: passwords.new });
             setPasswords({ current: '', new: '', confirm: '' });
-            setMessage({ type: 'success', text: t('settings.preferences.change_password_success') || 'Password changed successfully!' });
+            showMessage('success', t('settings.preferences.change_password_success') || 'Password changed successfully!');
         } catch (error: any) {
             setPasswordError(error.response?.data?.error || 'Failed to change password');
         } finally {
@@ -114,31 +153,13 @@ const Settings: React.FC = () => {
     const handleUpdateSMSSettings = async (settings: any) => {
         try {
             const token = localStorage.getItem('token');
-
             if (settings.phone_number && settings.code) {
-                // Verify phone
-                await axios.post(
-                    `${API_URL}/sms/verify-code`,
-                    {
-                        phone_number: settings.phone_number,
-                        code: settings.code
-                    },
-                    {
-                        headers: { Authorization: `Bearer ${token}` }
-                    }
-                );
+                await axios.post(`${API_URL}/sms/verify-code`, { phone_number: settings.phone_number, code: settings.code }, { headers: { Authorization: `Bearer ${token}` } });
             } else {
-                // Update SMS settings
-                await axios.put(
-                    `${API_URL}/sms/settings`,
-                    settings,
-                    {
-                        headers: { Authorization: `Bearer ${token}` }
-                    }
-                );
+                await axios.put(`${API_URL}/sms/settings`, settings, { headers: { Authorization: `Bearer ${token}` } });
             }
         } catch (error) {
-            console.error(' to update SMS settings:', error);
+            console.error('Failed to update SMS settings:', error);
             throw error;
         }
     };
@@ -151,12 +172,14 @@ const Settings: React.FC = () => {
         { id: 'preferences', label: t('settings.tabs.preferences'), icon: Globe },
     ];
 
+    const inputClass = "w-full px-4 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors";
+    const disabledInputClass = `${inputClass} opacity-50 cursor-not-allowed`;
+
     return (
         <div className="min-h-screen">
             <Header onAddClick={() => navigate('/dashboard')} />
 
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* Header */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-foreground mb-2">{t('settings.title')}</h1>
                     <p className="text-muted-foreground">{t('settings.subtitle')}</p>
@@ -170,10 +193,11 @@ const Settings: React.FC = () => {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${activeTab === tab.id
-                                    ? 'border-primary text-primary'
-                                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                                    }`}
+                                className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${
+                                    activeTab === tab.id
+                                        ? 'border-primary text-primary'
+                                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                                }`}
                             >
                                 <Icon className="w-4 h-4" />
                                 {tab.label}
@@ -182,23 +206,26 @@ const Settings: React.FC = () => {
                     })}
                 </div>
 
+                {/* Global message */}
+                {message && (
+                    <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${
+                        message.type === 'success'
+                            ? 'bg-green-500/10 border border-green-500/20 text-green-500'
+                            : 'bg-red-500/10 border border-red-500/20 text-red-500'
+                    }`}>
+                        {message.type === 'success' ? <CheckCircle className="w-5 h-5 flex-shrink-0" /> : <AlertCircle className="w-5 h-5 flex-shrink-0" />}
+                        <p className="text-sm font-medium">{message.text}</p>
+                    </div>
+                )}
+
                 {/* Tab Content */}
                 <div className="space-y-6">
+
+                    {/* Profile Tab */}
                     {activeTab === 'profile' && (
                         <form onSubmit={handleUpdateProfile} className="space-y-6">
                             <div className="card p-6">
                                 <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.profile.title')}</h3>
-
-                                {message && (
-                                    <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${message.type === 'success'
-                                        ? 'bg-green-500/10 border border-green-500/20 text-green-500'
-                                        : 'bg-red-500/10 border border-red-500/20 text-red-500'
-                                        }`}>
-                                        {message.type === 'success' ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-                                        <p className="text-sm font-medium">{message.text}</p>
-                                    </div>
-                                )}
-
                                 <div className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-foreground mb-2">
@@ -208,7 +235,7 @@ const Settings: React.FC = () => {
                                             type="email"
                                             value={user?.email || ''}
                                             disabled
-                                            className="w-full px-4 py-2 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white opacity-50 cursor-not-allowed"
+                                            className={disabledInputClass}
                                         />
                                         <p className="mt-1 text-xs text-muted-foreground">{t('settings.profile.email_desc')}</p>
                                     </div>
@@ -221,7 +248,7 @@ const Settings: React.FC = () => {
                                             value={name}
                                             onChange={(e) => setName(e.target.value)}
                                             placeholder={t('settings.profile.name_placeholder')}
-                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            className={inputClass}
                                         />
                                     </div>
                                     <div>
@@ -235,19 +262,16 @@ const Settings: React.FC = () => {
                                             value={homeCurrency}
                                             onChange={(e) => setHomeCurrency(e.target.value)}
                                             disabled={user?.effective_tier === 'BASIC'}
-                                            className={`w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary ${user?.effective_tier === 'BASIC' ? 'opacity-50 cursor-not-allowed' : ''
-                                                }`}
+                                            className={user?.effective_tier === 'BASIC' ? disabledInputClass : inputClass}
                                         >
-                                            <option value="USD">USD - US Dollar</option>
-                                            <option value="EUR">EUR - Euro</option>
-                                            <option value="GBP">GBP - British Pound</option>
-                                            <option value="MAD">MAD - Moroccan Dirham</option>
-                                            <option value="CAD">CAD - Canadian Dollar</option>
-                                            <option value="AUD">AUD - Australian Dollar</option>
+                                            {CURRENCIES.map(c => (
+                                                <option key={c.code} value={c.code}>{c.label}</option>
+                                            ))}
                                         </select>
                                         {user?.effective_tier === 'BASIC' && (
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                Multi-currency support requires PRO plan. <Link to="/upgrade" className="text-primary hover:underline font-bold">Upgrade now</Link>
+                                                Multi-currency support requires PRO plan.{' '}
+                                                <Link to="/upgrade" className="text-primary hover:underline font-bold">Upgrade now</Link>
                                             </p>
                                         )}
                                     </div>
@@ -258,7 +282,7 @@ const Settings: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
+                                    className="flex items-center gap-2 bg-primary hover:brightness-110 text-primary-foreground px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
                                 >
                                     <Save className="w-4 h-4" />
                                     {saving ? t('settings.saving') : t('settings.save_changes')}
@@ -267,6 +291,7 @@ const Settings: React.FC = () => {
                         </form>
                     )}
 
+                    {/* Notifications Tab */}
                     {activeTab === 'notifications' && (
                         <>
                             {/* Email Notifications */}
@@ -280,15 +305,51 @@ const Settings: React.FC = () => {
                                         <p className="text-sm text-muted-foreground">{t('settings.notifications.email_desc')}</p>
                                     </div>
                                 </div>
-                                <div className="space-y-3">
-                                    <label className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                                        <span className="text-foreground">{t('settings.notifications.renewal_reminders')}</span>
-                                        <input type="checkbox" defaultChecked className="w-5 h-5 text-primary" />
+                                <div className="space-y-3 mb-5">
+                                    <label className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl cursor-pointer hover:bg-secondary/50 transition-colors border border-border/40">
+                                        <div>
+                                            <p className="text-sm font-medium text-foreground">{t('settings.notifications.renewal_reminders')}</p>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Get notified before each subscription renews</p>
+                                        </div>
+                                        <div className="relative flex-shrink-0 ml-4">
+                                            <input
+                                                type="checkbox"
+                                                checked={emailRenewalEnabled}
+                                                onChange={(e) => setEmailRenewalEnabled(e.target.checked)}
+                                                className="sr-only peer"
+                                            />
+                                            <div
+                                                onClick={() => setEmailRenewalEnabled(v => !v)}
+                                                className={`w-11 h-6 rounded-full cursor-pointer transition-colors ${emailRenewalEnabled ? 'bg-primary' : 'bg-secondary'}`}
+                                            >
+                                                <div className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200 mt-0.5 ${emailRenewalEnabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'}`} />
+                                            </div>
+                                        </div>
                                     </label>
-                                    <label className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                                        <span className="text-foreground">{t('settings.notifications.trial_alerts')}</span>
-                                        <input type="checkbox" defaultChecked className="w-5 h-5 text-primary" />
+                                    <label className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl cursor-pointer hover:bg-secondary/50 transition-colors border border-border/40">
+                                        <div>
+                                            <p className="text-sm font-medium text-foreground">{t('settings.notifications.trial_alerts')}</p>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Get reminded when a free trial is ending</p>
+                                        </div>
+                                        <div className="relative flex-shrink-0 ml-4">
+                                            <div
+                                                onClick={() => setEmailTrialEnabled(v => !v)}
+                                                className={`w-11 h-6 rounded-full cursor-pointer transition-colors ${emailTrialEnabled ? 'bg-primary' : 'bg-secondary'}`}
+                                            >
+                                                <div className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200 mt-0.5 ${emailTrialEnabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'}`} />
+                                            </div>
+                                        </div>
                                     </label>
+                                </div>
+                                <div className="flex justify-end">
+                                    <button
+                                        onClick={handleSaveEmailNotifications}
+                                        disabled={savingNotifications}
+                                        className="flex items-center gap-2 bg-primary hover:brightness-110 text-primary-foreground px-5 py-2 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 shadow-md shadow-primary/20"
+                                    >
+                                        <Save className="w-4 h-4" />
+                                        {savingNotifications ? 'Saving…' : 'Save Preferences'}
+                                    </button>
                                 </div>
                             </div>
 
@@ -306,6 +367,7 @@ const Settings: React.FC = () => {
                         </>
                     )}
 
+                    {/* Billing Tab */}
                     {activeTab === 'billing' && (
                         <>
                             <PaymentMethodsManager />
@@ -313,22 +375,12 @@ const Settings: React.FC = () => {
                         </>
                     )}
 
-                    {activeTab === 'family' && (
-                        <FamilySettings />
-                    )}
+                    {/* Family Tab */}
+                    {activeTab === 'family' && <FamilySettings />}
 
+                    {/* Preferences Tab */}
                     {activeTab === 'preferences' && (
                         <form onSubmit={handleUpdatePreferences} className="space-y-6">
-                            {message && (
-                                <div className={`p-4 rounded-xl flex items-center gap-3 ${message.type === 'success'
-                                    ? 'bg-green-500/10 border border-green-500/20 text-green-500'
-                                    : 'bg-red-500/10 border border-red-500/20 text-red-500'
-                                    }`}>
-                                    {message.type === 'success' ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-                                    <p className="text-sm font-medium">{message.text}</p>
-                                </div>
-                            )}
-
                             <div className="card p-6">
                                 <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.preferences.title')}</h3>
                                 <div className="space-y-4">
@@ -339,7 +391,7 @@ const Settings: React.FC = () => {
                                         <select
                                             value={defaultView}
                                             onChange={(e) => setDefaultView(e.target.value as 'Grid' | 'List')}
-                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            className={inputClass}
                                         >
                                             <option value="Grid">{t('settings.preferences.grid_view')}</option>
                                             <option value="List">{t('settings.preferences.list_view')}</option>
@@ -352,7 +404,7 @@ const Settings: React.FC = () => {
                                         <select
                                             value={dateFormat}
                                             onChange={(e) => setDateFormat(e.target.value)}
-                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            className={inputClass}
                                         >
                                             <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                                             <option value="DD/MM/YYYY">DD/MM/YYYY</option>
@@ -362,7 +414,7 @@ const Settings: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* Change Password Section */}
+                            {/* Change Password */}
                             <div className="card p-6">
                                 <h3 className="text-lg font-bold text-foreground mb-4">{t('settings.preferences.change_password')}</h3>
                                 <form onSubmit={handlePasswordChange} className="space-y-4">
@@ -379,7 +431,7 @@ const Settings: React.FC = () => {
                                             type="password"
                                             value={passwords.current}
                                             onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-                                            className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                            className={inputClass}
                                             required
                                         />
                                     </div>
@@ -392,7 +444,7 @@ const Settings: React.FC = () => {
                                                 type="password"
                                                 value={passwords.new}
                                                 onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-                                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                                className={inputClass}
                                                 required
                                             />
                                         </div>
@@ -404,7 +456,7 @@ const Settings: React.FC = () => {
                                                 type="password"
                                                 value={passwords.confirm}
                                                 onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-                                                className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                                                className={inputClass}
                                                 required
                                             />
                                         </div>
@@ -413,7 +465,7 @@ const Settings: React.FC = () => {
                                         <button
                                             type="submit"
                                             disabled={changingPassword}
-                                            className="bg-secondary/10 hover:bg-secondary/20 text-foreground px-6 py-2 rounded-xl font-bold transition-all disabled:opacity-50"
+                                            className="bg-secondary/40 hover:bg-secondary/60 text-foreground border border-border px-6 py-2 rounded-xl font-bold transition-all disabled:opacity-50"
                                         >
                                             {changingPassword ? t('settings.saving') : t('settings.preferences.change_password')}
                                         </button>
@@ -421,20 +473,15 @@ const Settings: React.FC = () => {
                                 </form>
                             </div>
 
-
                             <div className="flex justify-end">
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
+                                    className="flex items-center gap-2 bg-primary hover:brightness-110 text-primary-foreground px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
                                 >
                                     <Save className="w-4 h-4" />
                                     {saving ? t('settings.saving') : t('settings.save_changes')}
                                 </button>
-                            </div>
-
-                            <div className="card p-6">
-                                <CategoryManager />
                             </div>
                         </form>
                     )}

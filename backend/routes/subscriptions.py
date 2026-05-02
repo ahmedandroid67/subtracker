@@ -1,8 +1,9 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import db, Subscription
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from decimal import Decimal
+from services.billing import advance_billing_date
 
 subscriptions_bp = Blueprint('subscriptions', __name__)
 
@@ -18,10 +19,8 @@ def get_subscriptions():
         if not user:
             return jsonify({'error': 'User not found'}), 404
             
-        # Get filter parameters
         status = request.args.get('status', 'active')
         
-        # Query subscriptions: own subscriptions + owner's subscriptions if in a family
         from sqlalchemy import or_
         user_ids = [current_user_id]
         if user.family_owner_id:
@@ -46,7 +45,6 @@ def create_subscription():
         current_user_id = get_jwt_identity()
         data = request.get_json()
         
-        # Check tier limits
         from models import User
         from services.tier_service import can_add_subscription
         
@@ -58,13 +56,11 @@ def create_subscription():
                 'error': reason,
                 'upgrade_required': True,
                 'current_tier': user.effective_tier
-            }), 402  # Payment Required
+            }), 402
         
-        # Validate required fields
         if not data or not data.get('service_name') or not data.get('cost') or not data.get('next_billing_date'):
             return jsonify({'error': 'service_name, cost, and next_billing_date are required'}), 400
         
-        # Create new subscription
         new_subscription = Subscription(
             user_id=current_user_id,
             service_name=data.get('service_name'),
@@ -91,7 +87,6 @@ def create_subscription():
         db.session.add(new_subscription)
         db.session.commit()
         
-        # Immediate notification check: if renewal is within the reminder window, send now
         try:
             days_until = (new_subscription.next_billing_date - datetime.utcnow().date()).days
             if new_subscription.notification_enabled and 0 <= days_until <= new_subscription.reminder_days:
@@ -147,7 +142,6 @@ def update_subscription(subscription_id):
         if not subscription:
             return jsonify({'error': 'Subscription not found'}), 404
         
-        # Update fields
         if 'service_name' in data:
             subscription.service_name = data['service_name']
         if 'logo' in data:
@@ -186,7 +180,6 @@ def update_subscription(subscription_id):
             subscription.status = data['status']
         
         subscription.updated_at = datetime.utcnow()
-        
         db.session.commit()
         
         return jsonify(subscription.to_dict()), 200
@@ -214,10 +207,8 @@ def delete_subscription(subscription_id):
         if not subscription:
             return jsonify({'error': 'Subscription not found'}), 404
         
-        # Soft delete - change status to cancelled
         subscription.status = 'cancelled'
         subscription.updated_at = datetime.utcnow()
-        
         db.session.commit()
         
         return jsonify({'message': 'Subscription cancelled successfully'}), 200
@@ -234,11 +225,9 @@ def get_upcoming_subscriptions():
     try:
         current_user_id = get_jwt_identity()
         
-        # Calculate date range
         today = datetime.utcnow().date()
         thirty_days_later = today + timedelta(days=30)
         
-        # Query subscriptions
         subscriptions = Subscription.query.filter(
             Subscription.user_id == current_user_id,
             Subscription.status == 'active',
@@ -249,4 +238,121 @@ def get_upcoming_subscriptions():
         return jsonify([sub.to_dict() for sub in subscriptions]), 200
         
     except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@subscriptions_bp.route('/<subscription_id>/mark-paid', methods=['POST'])
+@jwt_required()
+def mark_as_paid(subscription_id):
+    """Mark a subscription as paid and advance the next billing date by one cycle."""
+    try:
+        current_user_id = get_jwt_identity()
+        
+        subscription = Subscription.query.filter_by(
+            id=subscription_id,
+            user_id=current_user_id
+        ).first()
+        
+        if not subscription:
+            return jsonify({'error': 'Subscription not found'}), 404
+        
+        today = datetime.utcnow().date()
+        subscription.last_payment_date = today
+        subscription.next_billing_date = advance_billing_date(
+            subscription.next_billing_date,
+            subscription.billing_cycle,
+            subscription.billing_cycle_value or 1
+        )
+        subscription.updated_at = datetime.utcnow()
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Marked as paid',
+            'subscription': subscription.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+
+@subscriptions_bp.route('/<subscription_id>/snooze', methods=['POST'])
+@jwt_required()
+def snooze_subscription(subscription_id):
+    """Postpone a subscription's next billing date by N days."""
+    try:
+        current_user_id = get_jwt_identity()
+        data = request.get_json() or {}
+        days = int(data.get('days', 7))
+        
+        if days < 1 or days > 365:
+            return jsonify({'error': 'days must be between 1 and 365'}), 400
+        
+        subscription = Subscription.query.filter_by(
+            id=subscription_id,
+            user_id=current_user_id
+        ).first()
+        
+        if not subscription:
+            return jsonify({'error': 'Subscription not found'}), 404
+        
+        subscription.next_billing_date = subscription.next_billing_date + timedelta(days=days)
+        subscription.updated_at = datetime.utcnow()
+        db.session.commit()
+        
+        return jsonify({
+            'message': f'Snoozed by {days} days',
+            'subscription': subscription.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+
+@subscriptions_bp.route('/cancelled', methods=['GET'])
+@jwt_required()
+def get_cancelled_subscriptions():
+    """Get all cancelled subscriptions for subscription history."""
+    try:
+        current_user_id = get_jwt_identity()
+        
+        subscriptions = Subscription.query.filter_by(
+            user_id=current_user_id,
+            status='cancelled'
+        ).order_by(Subscription.updated_at.desc()).all()
+        
+        return jsonify([sub.to_dict() for sub in subscriptions]), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@subscriptions_bp.route('/<subscription_id>/restore', methods=['POST'])
+@jwt_required()
+def restore_subscription(subscription_id):
+    """Restore a cancelled subscription back to active."""
+    try:
+        current_user_id = get_jwt_identity()
+        
+        subscription = Subscription.query.filter_by(
+            id=subscription_id,
+            user_id=current_user_id,
+            status='cancelled'
+        ).first()
+        
+        if not subscription:
+            return jsonify({'error': 'Cancelled subscription not found'}), 404
+        
+        subscription.status = 'active'
+        subscription.updated_at = datetime.utcnow()
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Subscription restored',
+            'subscription': subscription.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
         return jsonify({'error': str(e)}), 500

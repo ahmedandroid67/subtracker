@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatDate } from '../utils/dateUtils';
 import type { Subscription, Category } from '../types';
-import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X, Calendar } from 'lucide-react';
+import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X, Calendar, Loader } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
+import { subscriptionsAPI } from '../services/api';
 
 interface SubscriptionGridProps {
     subscriptions: Subscription[];
@@ -20,6 +21,13 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
     const [snoozeModal, setSnoozeModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
     const [shareModal, setShareModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
+    const [actionLoading, setActionLoading] = useState<{ [id: string]: 'snooze' | 'paid' | null }>({});
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+    const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    };
 
     const handleEditSuccess = () => {
         setEditingSubscription(null);
@@ -27,32 +35,31 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     };
 
     const handleSnooze = async (subscriptionId: string, days: number) => {
+        setActionLoading(prev => ({ ...prev, [subscriptionId]: 'snooze' }));
         try {
-            const subscription = subscriptions.find(sub => sub.id === subscriptionId);
-            if (!subscription) return;
-            const currentDate = new Date(subscription.next_billing_date);
-            const newDate = new Date(currentDate);
-            newDate.setDate(currentDate.getDate() + days);
-            console.log(`Snoozing subscription ${subscriptionId} by ${days} days. New date: ${newDate.toISOString()}`);
-            alert(`✅ ${t('common.snooze')}! ${t('common.next_payment')} ${formatDate(newDate.toISOString(), user)}`);
+            const updated = await subscriptionsAPI.snooze(subscriptionId, days);
             setSnoozeModal({ show: false, subscription: null });
+            showToast(`Snoozed — next payment on ${formatDate(updated.next_billing_date, user)}`);
             onRefresh();
         } catch (error) {
-            console.error('Error snoozing subscription:', error);
-            alert('Failed to snooze subscription');
+            showToast('Failed to snooze subscription', 'error');
+        } finally {
+            setActionLoading(prev => ({ ...prev, [subscriptionId]: null }));
         }
     };
 
     const handleMarkAsPaid = async (subscriptionId: string) => {
+        const sub = subscriptions.find(s => s.id === subscriptionId);
+        if (!sub) return;
+        setActionLoading(prev => ({ ...prev, [subscriptionId]: 'paid' }));
         try {
-            const subscription = subscriptions.find(sub => sub.id === subscriptionId);
-            if (!subscription) return;
-            console.log(`Marking subscription ${subscriptionId} as paid`);
-            alert(`✅ ${t('common.paid')} - ${subscription.service_name}!`);
+            const updated = await subscriptionsAPI.markAsPaid(subscriptionId);
+            showToast(`${sub.service_name} marked as paid — next billing on ${formatDate(updated.next_billing_date, user)}`);
             onRefresh();
         } catch (error) {
-            console.error('Error marking as paid:', error);
-            alert('Failed to mark as paid');
+            showToast('Failed to mark as paid', 'error');
+        } finally {
+            setActionLoading(prev => ({ ...prev, [subscriptionId]: null }));
         }
     };
 
@@ -87,6 +94,18 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
 
     return (
         <div>
+            {/* Toast notification */}
+            {toast && (
+                <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 animate-in slide-in-from-bottom-3 duration-300 ${
+                    toast.type === 'success'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-red-500 text-white'
+                }`}>
+                    {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                    {toast.message}
+                </div>
+            )}
+
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
@@ -132,10 +151,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                             className="group bg-card rounded-2xl border border-border/50 overflow-hidden hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex flex-col"
                         >
                             {/* Color bar + logo */}
-                            <div
-                                className="h-2 w-full"
-                                style={{ backgroundColor: sub.color }}
-                            />
+                            <div className="h-2 w-full" style={{ backgroundColor: sub.color }} />
                             <div className="p-5 flex-1 flex flex-col">
                                 {/* Top row */}
                                 <div className="flex items-start gap-3 mb-4">
@@ -162,9 +178,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     </div>
                                     {/* Price */}
                                     <div className="text-right flex-shrink-0">
-                                        <div className="text-xl font-black text-foreground leading-tight">
-                                            {sub.cost}
-                                        </div>
+                                        <div className="text-xl font-black text-foreground leading-tight">{sub.cost}</div>
                                         <div className="text-[10px] font-medium text-muted-foreground">{sub.currency}</div>
                                     </div>
                                 </div>
@@ -181,7 +195,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     </div>
                                 </div>
 
-                                {/* Actions — always visible */}
+                                {/* Actions */}
                                 <div className="mt-auto flex gap-2">
                                     <button
                                         onClick={() => setEditingSubscription(sub)}
@@ -193,16 +207,24 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     <button
                                         onClick={() => setSnoozeModal({ show: true, subscription: sub })}
                                         title="Snooze"
-                                        className="p-2 rounded-lg bg-secondary/40 hover:bg-blue-500/10 hover:text-blue-500 text-muted-foreground transition-all"
+                                        disabled={actionLoading[sub.id] === 'snooze'}
+                                        className="p-2 rounded-lg bg-secondary/40 hover:bg-blue-500/10 hover:text-blue-500 text-muted-foreground transition-all disabled:opacity-50"
                                     >
-                                        <Clock className="w-3.5 h-3.5" />
+                                        {actionLoading[sub.id] === 'snooze'
+                                            ? <Loader className="w-3.5 h-3.5 animate-spin" />
+                                            : <Clock className="w-3.5 h-3.5" />
+                                        }
                                     </button>
                                     <button
                                         onClick={() => handleMarkAsPaid(sub.id)}
                                         title="Mark as paid"
-                                        className="p-2 rounded-lg bg-secondary/40 hover:bg-green-500/10 hover:text-green-500 text-muted-foreground transition-all"
+                                        disabled={!!actionLoading[sub.id]}
+                                        className="p-2 rounded-lg bg-secondary/40 hover:bg-green-500/10 hover:text-green-500 text-muted-foreground transition-all disabled:opacity-50"
                                     >
-                                        <CheckCircle className="w-3.5 h-3.5" />
+                                        {actionLoading[sub.id] === 'paid'
+                                            ? <Loader className="w-3.5 h-3.5 animate-spin" />
+                                            : <CheckCircle className="w-3.5 h-3.5" />
+                                        }
                                     </button>
                                     <button
                                         onClick={() => handleShare(sub)}
@@ -234,12 +256,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                             className="group bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200 overflow-hidden"
                         >
                             <div className="flex items-center gap-4 p-4">
-                                {/* Color accent */}
-                                <div
-                                    className="w-1 self-stretch rounded-full flex-shrink-0"
-                                    style={{ backgroundColor: sub.color }}
-                                />
-                                {/* Logo */}
+                                <div className="w-1 self-stretch rounded-full flex-shrink-0" style={{ backgroundColor: sub.color }} />
                                 <div
                                     className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm flex-shrink-0"
                                     style={{ backgroundColor: sub.color }}
@@ -247,7 +264,6 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     {sub.logo}
                                 </div>
 
-                                {/* Name + meta */}
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <h3 className="font-bold text-foreground truncate">{sub.service_name}</h3>
@@ -274,7 +290,6 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     </div>
                                 </div>
 
-                                {/* Price */}
                                 <div className="text-right flex-shrink-0">
                                     <div className="text-lg font-black text-foreground">
                                         {sub.cost}
@@ -283,17 +298,40 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                     <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{t('common.per_month_short')}</div>
                                 </div>
 
-                                {/* Actions */}
                                 <div className="flex items-center gap-1.5 flex-shrink-0 pl-4 border-l border-border/30">
+                                    <button
+                                        onClick={() => setSnoozeModal({ show: true, subscription: sub })}
+                                        disabled={actionLoading[sub.id] === 'snooze'}
+                                        className="p-2 rounded-lg text-muted-foreground hover:text-blue-500 hover:bg-blue-500/8 transition-all disabled:opacity-50"
+                                        title="Snooze"
+                                    >
+                                        {actionLoading[sub.id] === 'snooze'
+                                            ? <Loader className="w-4 h-4 animate-spin" />
+                                            : <Clock className="w-4 h-4" />
+                                        }
+                                    </button>
+                                    <button
+                                        onClick={() => handleMarkAsPaid(sub.id)}
+                                        disabled={!!actionLoading[sub.id]}
+                                        className="p-2 rounded-lg text-muted-foreground hover:text-green-500 hover:bg-green-500/8 transition-all disabled:opacity-50"
+                                        title="Mark as paid"
+                                    >
+                                        {actionLoading[sub.id] === 'paid'
+                                            ? <Loader className="w-4 h-4 animate-spin" />
+                                            : <CheckCircle className="w-4 h-4" />
+                                        }
+                                    </button>
                                     <button
                                         onClick={() => setEditingSubscription(sub)}
                                         className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/8 transition-all"
+                                        title="Edit"
                                     >
                                         <Edit className="w-4 h-4" />
                                     </button>
                                     <button
                                         onClick={() => onDelete(sub.id)}
                                         className="p-2 rounded-lg text-red-400 hover:text-red-500 hover:bg-red-500/10 transition-all"
+                                        title="Cancel"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -328,16 +366,20 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                             </button>
                         </div>
                         <p className="text-sm text-muted-foreground mb-5">
-                            Postpone billing for <strong className="text-foreground">{snoozeModal.subscription.service_name}</strong>
+                            Postpone the next billing for <strong className="text-foreground">{snoozeModal.subscription.service_name}</strong>
                         </p>
                         <div className="space-y-2 mb-4">
                             {[7, 14, 30].map((days) => (
                                 <button
                                     key={days}
                                     onClick={() => handleSnooze(snoozeModal.subscription!.id, days)}
-                                    className="w-full py-2.5 px-4 bg-secondary/40 hover:bg-primary/10 hover:text-primary border border-border/40 hover:border-primary/30 text-foreground rounded-xl transition-all text-sm font-medium text-left"
+                                    disabled={!!actionLoading[snoozeModal.subscription!.id]}
+                                    className="w-full py-2.5 px-4 bg-secondary/40 hover:bg-primary/10 hover:text-primary border border-border/40 hover:border-primary/30 text-foreground rounded-xl transition-all text-sm font-medium text-left flex items-center justify-between disabled:opacity-50"
                                 >
-                                    Snooze for {days} days
+                                    <span>Snooze for {days} days</span>
+                                    {actionLoading[snoozeModal.subscription!.id] === 'snooze' && (
+                                        <Loader className="w-3.5 h-3.5 animate-spin" />
+                                    )}
                                 </button>
                             ))}
                         </div>
@@ -376,7 +418,8 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                         <button
                             onClick={() => {
                                 navigator.clipboard.writeText(generateShareLink(shareModal.subscription!));
-                                alert('Link copied to clipboard!');
+                                showToast('Link copied to clipboard!');
+                                setShareModal({ show: false, subscription: null });
                             }}
                             className="w-full py-2.5 px-4 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl transition-all font-semibold text-sm mb-2"
                         >

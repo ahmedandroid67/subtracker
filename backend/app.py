@@ -2,10 +2,18 @@ import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from config import Config
 from models import db
 from flask_migrate import Migrate
 from services.scheduler import start_scheduler
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[],
+    storage_uri="memory://",
+)
 
 def create_app():
     """Create and configure the Flask application"""
@@ -21,6 +29,7 @@ def create_app():
     Migrate(app, db)
     CORS(app, origins="*", supports_credentials=False)
     JWTManager(app)
+    limiter.init_app(app)
     
     from models import User
     
@@ -58,7 +67,6 @@ def create_app():
             
             # Manual migrations (Safe adds only)
             try:
-                # Use ALTER TABLE ... ADD COLUMN IF NOT EXISTS (PostgreSQL syntax)
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS default_view VARCHAR(20) DEFAULT 'Grid'"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS date_format VARCHAR(20) DEFAULT 'DD/MM/YYYY'"))
@@ -69,10 +77,14 @@ def create_app():
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_variant_id VARCHAR(100) NULL"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS lemon_update_url TEXT NULL"))
                 
-                # Family Plan columns (Safe adds)
+                # Family Plan columns
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS family_owner_id VARCHAR(36) NULL"))
                 
-                # Ensure the new table is created explicitly if create_all was skipped
+                # Email notification preferences
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_renewal_enabled BOOLEAN DEFAULT TRUE"))
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_trial_enabled BOOLEAN DEFAULT TRUE"))
+                
+                # Ensure family_invitations table exists
                 db.session.execute(text("""
                     CREATE TABLE IF NOT EXISTS family_invitations (
                         id VARCHAR(36) PRIMARY KEY,
@@ -90,7 +102,7 @@ def create_app():
                 db.session.rollback()
                 print(f"Migration notice (skipping): {e}")
             finally:
-                db.session.remove() # Ensure session is clean after migration logic
+                db.session.remove()
             
             # Auto-set super admin
             try:
@@ -105,8 +117,6 @@ def create_app():
 
     except Exception as e:
         print(f"CRITICAL ERROR during database initialization: {e}")
-        # In production, we might want to continue and let requests fail, 
-        # but here we'll log it clearly.
     
     # Start background scheduler
     if not app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
@@ -136,6 +146,11 @@ def create_app():
             }
         }), 200
     
+    # Rate limit exceeded handler
+    @app.errorhandler(429)
+    def ratelimit_handler(e):
+        return jsonify({'error': 'Too many requests. Please slow down and try again.'}), 429
+
     # Error handlers
     @app.errorhandler(404)
     def not_found(error):

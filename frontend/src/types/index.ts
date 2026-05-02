@@ -9,6 +9,8 @@ export interface User {
     phone_verified?: boolean;
     sms_enabled?: boolean;
     sms_reminder_days?: number;
+    email_renewal_enabled?: boolean;
+    email_trial_enabled?: boolean;
     default_view?: 'Grid' | 'List';
     date_format?: string;
     tier?: 'BASIC' | 'PRO' | 'FAMILY';

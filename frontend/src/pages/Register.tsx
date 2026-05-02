@@ -6,7 +6,38 @@ import { useTranslation } from 'react-i18next';
 import { authAPI } from '../services/api';
 import { UserPlus, Mail, Lock, User, DollarSign, Loader, RefreshCw, KeyRound } from 'lucide-react';
 
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD'];
+const CURRENCIES = [
+    { code: 'USD', label: 'USD - US Dollar' },
+    { code: 'EUR', label: 'EUR - Euro' },
+    { code: 'GBP', label: 'GBP - British Pound' },
+    { code: 'MAD', label: 'MAD - Moroccan Dirham' },
+    { code: 'CAD', label: 'CAD - Canadian Dollar' },
+    { code: 'AUD', label: 'AUD - Australian Dollar' },
+    { code: 'JPY', label: 'JPY - Japanese Yen' },
+    { code: 'CHF', label: 'CHF - Swiss Franc' },
+    { code: 'CNY', label: 'CNY - Chinese Yuan' },
+    { code: 'INR', label: 'INR - Indian Rupee' },
+    { code: 'BRL', label: 'BRL - Brazilian Real' },
+    { code: 'MXN', label: 'MXN - Mexican Peso' },
+    { code: 'SGD', label: 'SGD - Singapore Dollar' },
+    { code: 'HKD', label: 'HKD - Hong Kong Dollar' },
+    { code: 'NOK', label: 'NOK - Norwegian Krone' },
+    { code: 'SEK', label: 'SEK - Swedish Krona' },
+    { code: 'DKK', label: 'DKK - Danish Krone' },
+    { code: 'PLN', label: 'PLN - Polish Zloty' },
+    { code: 'TRY', label: 'TRY - Turkish Lira' },
+    { code: 'ZAR', label: 'ZAR - South African Rand' },
+    { code: 'KRW', label: 'KRW - South Korean Won' },
+    { code: 'AED', label: 'AED - UAE Dirham' },
+    { code: 'SAR', label: 'SAR - Saudi Riyal' },
+    { code: 'NZD', label: 'NZD - New Zealand Dollar' },
+    { code: 'ARS', label: 'ARS - Argentine Peso' },
+    { code: 'COP', label: 'COP - Colombian Peso' },
+    { code: 'IDR', label: 'IDR - Indonesian Rupiah' },
+    { code: 'MYR', label: 'MYR - Malaysian Ringgit' },
+    { code: 'PHP', label: 'PHP - Philippine Peso' },
+    { code: 'THB', label: 'THB - Thai Baht' },
+];
 
 const Register: React.FC = () => {
     const { t } = useTranslation();
@@ -239,8 +270,8 @@ const Register: React.FC = () => {
                                     disabled={loading}
                                 >
                                     {CURRENCIES.map((currency) => (
-                                        <option key={currency} value={currency} className="dark:bg-gray-800">
-                                            {currency}
+                                        <option key={currency.code} value={currency.code}>
+                                            {currency.label}
                                         </option>
                                     ))}
                                 </select>

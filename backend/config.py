@@ -42,7 +42,13 @@ class Config:
     EXCHANGE_RATE_API_URL = 'https://api.exchangerate-api.com/v4/latest/'
     
     # Application Settings
-    SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD']
+    SUPPORTED_CURRENCIES = [
+        'USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD',
+        'JPY', 'CHF', 'CNY', 'INR', 'BRL', 'MXN',
+        'SGD', 'HKD', 'NOK', 'SEK', 'DKK', 'PLN',
+        'TRY', 'ZAR', 'KRW', 'AED', 'SAR', 'THB',
+        'NZD', 'ARS', 'COP', 'IDR', 'MYR', 'PHP',
+    ]
     DEFAULT_CURRENCY = 'USD'
     DEFAULT_REMINDER_DAYS = 3
     

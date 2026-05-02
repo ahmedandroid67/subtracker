@@ -35,16 +35,21 @@ A full-stack subscription tracking and management application.
 
 ## Key Features
 
-- User authentication (JWT)
+- User authentication (JWT) with rate limiting on login/register
 - Subscription tracking with billing cycles
-- Analytics and spending insights
+- **Mark as Paid** — advances next billing date by one cycle via real API call
+- **Snooze** — postpones next billing date by 7/14/30 days via real API call
+- **Subscription History** — collapsible history of cancelled subs with one-click restore
+- Analytics and spending insights (shared billing cycle helper `services/billing.py`)
+- Email notification preferences (renewal + trial alerts) — saved to DB
 - Push notifications and SMS reminders
 - Family plan support
 - CSV/PDF export
-- Multi-currency support
+- Multi-currency support (30 currencies available)
 - Payment method tracking
 - Custom categories
 - Admin panel
+- React Error Boundary for crash recovery
 
 ## Environment Variables
 

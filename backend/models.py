@@ -25,20 +25,23 @@ class User(db.Model):
     reset_token_expiry = db.Column(db.DateTime, nullable=True)
     
     # SMS Notification Fields
-    phone_number = db.Column(db.String(20))  # E.164 format: +1234567890
+    phone_number = db.Column(db.String(20))
     phone_verified = db.Column(db.Boolean, default=False)
     sms_enabled = db.Column(db.Boolean, default=False)
-    sms_reminder_days = db.Column(db.Integer, default=1)  # Default: text 1 day before
+    sms_reminder_days = db.Column(db.Integer, default=1)
+    
+    # Email Notification Preferences
+    email_renewal_enabled = db.Column(db.Boolean, default=True)
+    email_trial_enabled = db.Column(db.Boolean, default=True)
     
     # App Preferences
-    default_view = db.Column(db.String(20), default='Grid') # 'Grid' or 'List'
+    default_view = db.Column(db.String(20), default='Grid')
     date_format = db.Column(db.String(20), default='DD/MM/YYYY')
     
     # Subscription Tier & Trial Fields
-    tier = db.Column(db.String(20), default='PRO')  # 'BASIC', 'PRO', 'FAMILY'
-    trial_ends_at = db.Column(db.DateTime, nullable=True)  # When trial expires
-    downgrade_warning_sent = db.Column(db.Boolean, default=False)  # Email sent before downgrade
-    
+    tier = db.Column(db.String(20), default='PRO')
+    trial_ends_at = db.Column(db.DateTime, nullable=True)
+    downgrade_warning_sent = db.Column(db.Boolean, default=False)
     
     # Lemon Squeezy Integration
     lemon_customer_id = db.Column(db.String(100), nullable=True)
@@ -59,35 +62,24 @@ class User(db.Model):
     
     @property
     def is_trial_active(self):
-        """Check if user is currently in trial period"""
         if self.trial_ends_at is None:
             return False
         return datetime.utcnow() < self.trial_ends_at
     
     @property
     def effective_tier(self):
-        """Get the user's effective tier (considers trial and family status)"""
-        # 1. Admin always gets highest
         if self.is_admin:
             return 'FAMILY'
-            
-        # 2. Paid tiers take precedence
         if self.tier in ['PRO', 'FAMILY']:
             return self.tier
-            
-        # 3. Active trials
         if self.is_trial_active:
             return 'PRO'
-            
-        # 4. Check if user is part of a family plan
         if self.family_owner:
             if self.family_owner.tier == 'FAMILY':
-                return 'PRO' # Family members get PRO features
-                
+                return 'PRO'
         return self.tier
     
     def to_dict(self):
-        """Convert user to dictionary for JSON serialization"""
         return {
             'id': self.id,
             'email': self.email,
@@ -100,6 +92,8 @@ class User(db.Model):
             'phone_verified': self.phone_verified,
             'sms_enabled': self.sms_enabled,
             'sms_reminder_days': self.sms_reminder_days,
+            'email_renewal_enabled': self.email_renewal_enabled if self.email_renewal_enabled is not None else True,
+            'email_trial_enabled': self.email_trial_enabled if self.email_trial_enabled is not None else True,
             'default_view': self.default_view,
             'date_format': self.date_format,
             'tier': self.tier,
@@ -142,7 +136,7 @@ class FamilyInvitation(db.Model):
     owner_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     email = db.Column(db.String(255), nullable=False)
     token = db.Column(db.String(64), unique=True, nullable=False)
-    status = db.Column(db.String(20), default='pending') # pending, accepted, expired
+    status = db.Column(db.String(20), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     def to_dict(self):
@@ -162,26 +156,22 @@ class PaymentMethod(db.Model):
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
-    name = db.Column(db.String(255), nullable=False) # e.g. "Main Visa", "Business Amex"
+    name = db.Column(db.String(255), nullable=False)
     last4 = db.Column(db.String(4), nullable=False)
-    brand = db.Column(db.String(50)) # e.g. "visa", "mastercard"
+    brand = db.Column(db.String(50))
     expiry_month = db.Column(db.Integer, nullable=False)
     expiry_year = db.Column(db.Integer, nullable=False)
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Relationships
     subscriptions = db.relationship('Subscription', backref='payment_method', lazy=True)
     
     def is_expiring_soon(self):
-        """Check if card expires in the next 30 days"""
         today = datetime.utcnow().date()
-        # Card expires at the end of the expiry month
         if self.expiry_month == 12:
             expiry_date = datetime(self.expiry_year + 1, 1, 1).date()
         else:
             expiry_date = datetime(self.expiry_year, self.expiry_month + 1, 1).date()
-        
         diff = (expiry_date - today).days
         return 0 <= diff <= 30
 
@@ -206,27 +196,22 @@ class Subscription(db.Model):
     user_id = db.Column(db.String(36), db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     payment_method_id = db.Column(db.String(36), db.ForeignKey('payment_methods.id', ondelete='SET NULL'), nullable=True)
     
-    # Basic Info
     service_name = db.Column(db.String(255), nullable=False)
     logo = db.Column(db.String(10), default='📦')
     color = db.Column(db.String(7), default='#6366f1')
     category = db.Column(db.String(100))
     
-    # Pricing
     cost = db.Column(db.Numeric(10, 2), nullable=False)
     currency = db.Column(db.String(3), default='USD')
     
-    # Billing
     billing_cycle = db.Column(db.String(20), default='Monthly')
     billing_cycle_value = db.Column(db.Integer, default=1)
     
-    # Dates
     start_date = db.Column(db.Date, default=datetime.utcnow().date)
     next_billing_date = db.Column(db.Date, nullable=False)
     trial_end_date = db.Column(db.Date)
     last_payment_date = db.Column(db.Date)
     
-    # Settings
     reminder_days = db.Column(db.Integer, default=3)
     notification_enabled = db.Column(db.Boolean, default=True)
     is_trial = db.Column(db.Boolean, default=False)
@@ -234,24 +219,20 @@ class Subscription(db.Model):
     shared_with_count = db.Column(db.Integer)
     my_share_percentage = db.Column(db.Numeric(5, 2), default=100.00)
     
-    # Status
     status = db.Column(db.String(20), default='active')
     notes = db.Column(db.Text)
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Relationships
     notification_logs = db.relationship('NotificationLog', backref='subscription', lazy=True, cascade='all, delete-orphan')
     
-    # Indexes
     __table_args__ = (
         db.Index('idx_user_subscriptions', 'user_id', 'status'),
         db.Index('idx_next_billing', 'next_billing_date'),
     )
     
     def to_dict(self):
-        """Convert subscription to dictionary for JSON serialization"""
         return {
             'id': self.id,
             'user_id': self.user_id,
@@ -292,7 +273,6 @@ class NotificationLog(db.Model):
     delivered = db.Column(db.Boolean, default=False)
     
     def to_dict(self):
-        """Convert notification log to dictionary for JSON serialization"""
         return {
             'id': self.id,
             'subscription_id': self.subscription_id,
@@ -315,7 +295,6 @@ class PushSubscription(db.Model):
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Relationships
     user_ref = db.relationship('User', backref=db.backref('push_subscriptions', lazy=True, cascade='all, delete-orphan'))
 
     def to_dict(self):

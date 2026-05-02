@@ -12,7 +12,8 @@ import SpendingTrends from '../components/SpendingTrends';
 import FilterControls from '../components/FilterControls';
 import PaymentExpiryAlert from '../components/PaymentExpiryAlert';
 import UpgradeModal from '../components/UpgradeModal';
-import { Loader, AlertCircle, Zap, LayoutGrid } from 'lucide-react';
+import { Loader, AlertCircle, Zap, LayoutGrid, History, RotateCcw, ChevronDown, ChevronUp, Calendar, Clock } from 'lucide-react';
+import { formatDate } from '../utils/dateUtils';
 
 const Dashboard: React.FC = () => {
     const { user } = useAuth();
@@ -23,6 +24,12 @@ const Dashboard: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [showAddModal, setShowAddModal] = useState(false);
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+    // History section
+    const [showHistory, setShowHistory] = useState(false);
+    const [cancelledSubs, setCancelledSubs] = useState<Subscription[]>([]);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+    const [restoringId, setRestoringId] = useState<string | null>(null);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -49,7 +56,39 @@ const Dashboard: React.FC = () => {
         }
     };
 
+    const fetchHistory = async () => {
+        setLoadingHistory(true);
+        try {
+            const cancelled = await subscriptionsAPI.getCancelled();
+            setCancelledSubs(cancelled);
+        } catch (error) {
+            console.error('Error fetching history:', error);
+        } finally {
+            setLoadingHistory(false);
+        }
+    };
+
     useEffect(() => { fetchData(); }, []);
+
+    const handleToggleHistory = () => {
+        const next = !showHistory;
+        setShowHistory(next);
+        if (next && cancelledSubs.length === 0) {
+            fetchHistory();
+        }
+    };
+
+    const handleRestoreSubscription = async (id: string) => {
+        setRestoringId(id);
+        try {
+            await subscriptionsAPI.restore(id);
+            await Promise.all([fetchData(), fetchHistory()]);
+        } catch (error) {
+            console.error('Error restoring subscription:', error);
+        } finally {
+            setRestoringId(null);
+        }
+    };
 
     const handleAddSubscription = () => { setShowAddModal(false); fetchData(); };
 
@@ -58,6 +97,7 @@ const Dashboard: React.FC = () => {
             try {
                 await subscriptionsAPI.delete(id);
                 fetchData();
+                if (showHistory) fetchHistory();
             } catch (error) {
                 console.error('Error deleting subscription:', error);
             }
@@ -189,26 +229,20 @@ const Dashboard: React.FC = () => {
 
                 {/* Analytics Row */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    {/* Upcoming Payments */}
                     <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
                         <UpcomingPayments subscriptions={upcomingSubscriptions} />
                     </div>
-
-                    {/* Spending By Category */}
                     <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
                         <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
                     </div>
                 </div>
 
-                {/* Spending Trends — full width */}
+                {/* Spending Trends */}
                 <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
-                    <SpendingTrends
-                        homeCurrency={user?.home_currency || 'USD'}
-                        hasData={subscriptions.length > 0}
-                    />
+                    <SpendingTrends homeCurrency={user?.home_currency || 'USD'} hasData={subscriptions.length > 0} />
                 </div>
 
-                {/* Subscriptions Section */}
+                {/* Active Subscriptions */}
                 <div>
                     <div className="flex items-center gap-2 mb-4">
                         <div className="p-1.5 bg-primary/10 rounded-lg">
@@ -217,7 +251,6 @@ const Dashboard: React.FC = () => {
                         <h2 className="text-base font-bold text-foreground">All Subscriptions</h2>
                         <div className="h-px flex-1 bg-border/40 ml-2" />
                     </div>
-
                     <div className="space-y-4">
                         <FilterControls
                             searchQuery={searchQuery}
@@ -239,6 +272,98 @@ const Dashboard: React.FC = () => {
                             userCategories={userCategories}
                         />
                     </div>
+                </div>
+
+                {/* Subscription History */}
+                <div>
+                    <button
+                        onClick={handleToggleHistory}
+                        className="flex items-center gap-2 w-full group"
+                    >
+                        <div className="p-1.5 bg-secondary/60 group-hover:bg-secondary rounded-lg transition-colors">
+                            <History className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                        <h2 className="text-base font-bold text-muted-foreground group-hover:text-foreground transition-colors">
+                            Subscription History
+                        </h2>
+                        <div className="h-px flex-1 bg-border/40 ml-2" />
+                        {showHistory
+                            ? <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                            : <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                        }
+                    </button>
+
+                    {showHistory && (
+                        <div className="mt-4">
+                            {loadingHistory ? (
+                                <div className="flex items-center justify-center py-10">
+                                    <Loader className="w-6 h-6 text-primary animate-spin" />
+                                </div>
+                            ) : cancelledSubs.length === 0 ? (
+                                <div className="text-center py-10 bg-card rounded-2xl border border-dashed border-border/50">
+                                    <History className="w-8 h-8 text-muted-foreground/40 mx-auto mb-3" />
+                                    <p className="text-sm text-muted-foreground">No cancelled subscriptions yet.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {cancelledSubs.map((sub) => (
+                                        <div
+                                            key={sub.id}
+                                            className="bg-card rounded-xl border border-border/40 overflow-hidden opacity-70 hover:opacity-100 transition-opacity"
+                                        >
+                                            <div className="flex items-center gap-4 p-4">
+                                                <div className="w-1 self-stretch rounded-full flex-shrink-0 bg-border/60" />
+                                                <div
+                                                    className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0 grayscale"
+                                                    style={{ backgroundColor: sub.color }}
+                                                >
+                                                    {sub.logo}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <h3 className="font-bold text-foreground truncate">{sub.service_name}</h3>
+                                                        <span className="text-[10px] font-semibold uppercase tracking-wider bg-red-500/10 text-red-400 px-2 py-0.5 rounded-full flex-shrink-0">
+                                                            Cancelled
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
+                                                        <span className="flex items-center gap-1">
+                                                            <Clock className="w-3 h-3" />
+                                                            {sub.billing_cycle}
+                                                        </span>
+                                                        {sub.updated_at && (
+                                                            <span className="flex items-center gap-1">
+                                                                <Calendar className="w-3 h-3" />
+                                                                Cancelled {formatDate(sub.updated_at, user)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="text-right flex-shrink-0 mr-2">
+                                                    <div className="text-base font-black text-foreground/60">
+                                                        {sub.cost}
+                                                        <span className="text-xs font-medium text-muted-foreground ml-1">{sub.currency}</span>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => handleRestoreSubscription(sub.id)}
+                                                    disabled={restoringId === sub.id}
+                                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg text-xs font-semibold transition-all flex-shrink-0 disabled:opacity-50"
+                                                    title="Restore subscription"
+                                                >
+                                                    {restoringId === sub.id
+                                                        ? <Loader className="w-3.5 h-3.5 animate-spin" />
+                                                        : <RotateCcw className="w-3.5 h-3.5" />
+                                                    }
+                                                    Restore
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </main>
 

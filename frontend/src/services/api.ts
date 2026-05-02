@@ -123,6 +123,26 @@ export const subscriptionsAPI = {
         const response = await api.get<Subscription[]>('/subscriptions/upcoming');
         return response.data;
     },
+
+    getCancelled: async (): Promise<Subscription[]> => {
+        const response = await api.get<Subscription[]>('/subscriptions/cancelled');
+        return response.data;
+    },
+
+    markAsPaid: async (id: string): Promise<Subscription> => {
+        const response = await api.post<{ subscription: Subscription }>(`/subscriptions/${id}/mark-paid`);
+        return response.data.subscription;
+    },
+
+    snooze: async (id: string, days: number): Promise<Subscription> => {
+        const response = await api.post<{ subscription: Subscription }>(`/subscriptions/${id}/snooze`, { days });
+        return response.data.subscription;
+    },
+
+    restore: async (id: string): Promise<Subscription> => {
+        const response = await api.post<{ subscription: Subscription }>(`/subscriptions/${id}/restore`);
+        return response.data.subscription;
+    },
 };
 
 // Analytics
