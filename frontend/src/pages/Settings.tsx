@@ -115,7 +115,7 @@ const Settings: React.FC = () => {
             const response = await authAPI.updateProfile({
                 email_renewal_enabled: emailRenewalEnabled,
                 email_trial_enabled: emailTrialEnabled,
-            } as any);
+            });
             updateUser(response.user);
             showMessage('success', 'Notification preferences saved.');
         } catch (error: any) {
