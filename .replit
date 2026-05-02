@@ -59,3 +59,7 @@ exposeLocalhost = true
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd backend && gunicorn --bind=0.0.0.0:5000 --reuse-port --workers=2 'app:create_app()'"]
 build = ["bash", "-c", "cd frontend && npm install && npm run build && cp -r dist ../backend/static_dist"]
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 120000
