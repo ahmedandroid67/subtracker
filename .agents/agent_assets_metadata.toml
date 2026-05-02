@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "GPGv-3b6xpF55IlXuGsyl"
+uri = "file://subtracker-qr.png"
+type = "image"
+title = "SubTracker — Scan to open on Android"
