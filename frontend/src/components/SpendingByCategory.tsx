@@ -78,10 +78,10 @@ const SpendingByCategory: React.FC<SpendingByCategoryProps> = ({ homeCurrency })
                                 outerRadius={82}
                                 paddingAngle={3}
                                 dataKey="total"
-                                onMouseEnter={(_, index) => setActiveIndex(index)}
+                                onMouseEnter={(_: unknown, index: number) => setActiveIndex(index)}
                                 onMouseLeave={() => setActiveIndex(null)}
                             >
-                                {data.map((_, index) => (
+                                {data.map((_: unknown, index: number) => (
                                     <Cell
                                         key={`cell-${index}`}
                                         fill={COLORS[index % COLORS.length]}

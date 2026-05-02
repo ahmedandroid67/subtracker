@@ -6,7 +6,7 @@ import Header from '../components/Header';
 import SMSSettings from '../components/SMSSettings';
 import PushSettings from '../components/PushSettings';
 import PaymentMethodsManager from '../components/PaymentMethodsManager';
-import CategoryManager from '../components/CategoryManager';
+
 import ExportReports from '../components/ExportReports';
 import FamilySettings from '../components/FamilySettings';
 import { User, Bell, Globe, CreditCard, Save, CheckCircle, AlertCircle, Users } from 'lucide-react';

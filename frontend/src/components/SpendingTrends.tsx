@@ -111,7 +111,7 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                         axisLine={false}
                         tickLine={false}
-                        tickFormatter={(v) => `${v}`}
+                        tickFormatter={(v: number) => `${v}`}
                     />
                     <Tooltip
                         formatter={(value: number | undefined) => [`${(value || 0).toFixed(2)} ${homeCurrency}`, t('dashboard.spending')]}
