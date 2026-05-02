@@ -1,4 +1,4 @@
-import { Search, Filter, SortAsc, X } from 'lucide-react';
+import { Search, Filter, SortAsc, X, FlaskConical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Category } from '../types';
 
@@ -44,73 +44,79 @@ const FilterControls: React.FC<FilterControlsProps> = ({
     ];
 
     return (
-        <div className="w-full mb-6 space-y-4">
-            {/* Search Bar */}
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                    type="text"
-                    placeholder={t('filters.search_placeholder')}
-                    value={searchQuery}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                />
-            </div>
+        <div className="w-full space-y-3">
+            <div className="flex flex-col sm:flex-row gap-3">
+                {/* Search Bar */}
+                <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <input
+                        type="text"
+                        placeholder={t('filters.search_placeholder')}
+                        value={searchQuery}
+                        onChange={(e) => onSearchChange(e.target.value)}
+                        className="w-full pl-11 pr-4 py-2.5 bg-card border border-border/60 rounded-xl text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all text-sm"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => onSearchChange('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    )}
+                </div>
 
-
-
-            {/* Filters Row */}
-            <div className="flex flex-wrap gap-3 items-center">
-                {/* Category Filter */}
-                <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                {/* Category */}
+                <div className="relative">
+                    <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                     <select
                         value={selectedCategory}
                         onChange={(e) => onCategoryChange(e.target.value)}
-                        className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="pl-9 pr-8 py-2.5 bg-card border border-border/60 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 appearance-none cursor-pointer transition-all min-w-[140px]"
                     >
                         {categories.map((cat) => (
-                            <option key={cat.value} value={cat.value}>
-                                {cat.label}
-                            </option>
+                            <option key={cat.value} value={cat.value}>{cat.label}</option>
                         ))}
                     </select>
                 </div>
 
                 {/* Sort */}
-                <div className="flex items-center gap-2">
-                    <SortAsc className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                <div className="relative">
+                    <SortAsc className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                     <select
                         value={sortBy}
                         onChange={(e) => onSortChange(e.target.value)}
-                        className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="pl-9 pr-8 py-2.5 bg-card border border-border/60 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 appearance-none cursor-pointer transition-all min-w-[140px]"
                     >
                         {sortOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
+                            <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
                     </select>
                 </div>
+            </div>
 
-                {/* Trials Toggle */}
-                <label className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                    <input
-                        type="checkbox"
-                        checked={showTrialsOnly}
-                        onChange={onTrialsToggle}
-                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary focus:ring-2"
-                    />
-                    <span className="text-sm text-gray-900 dark:text-white">{t('filters.show_only_trials')}</span>
-                </label>
+            {/* Pills row */}
+            <div className="flex flex-wrap gap-2 items-center">
+                {/* Trials toggle pill */}
+                <button
+                    onClick={onTrialsToggle}
+                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                        showTrialsOnly
+                            ? 'bg-orange-500/15 border-orange-500/40 text-orange-500'
+                            : 'bg-card border-border/60 text-muted-foreground hover:border-orange-500/30 hover:text-orange-500'
+                    }`}
+                >
+                    <FlaskConical className="w-3.5 h-3.5" />
+                    {t('filters.show_only_trials')}
+                </button>
 
-                {/* Clear Filters */}
+                {/* Clear filters */}
                 {hasActiveFilters && (
                     <button
                         onClick={onClearFilters}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 rounded-lg transition-colors text-sm font-medium"
+                        className="flex items-center gap-1.5 px-4 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 rounded-full transition-all text-xs font-semibold"
                     >
-                        <X className="w-4 h-4" />
+                        <X className="w-3.5 h-3.5" />
                         {t('filters.clear_filters')}
                     </button>
                 )}

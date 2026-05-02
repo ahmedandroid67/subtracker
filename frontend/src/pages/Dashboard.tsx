@@ -12,7 +12,7 @@ import SpendingTrends from '../components/SpendingTrends';
 import FilterControls from '../components/FilterControls';
 import PaymentExpiryAlert from '../components/PaymentExpiryAlert';
 import UpgradeModal from '../components/UpgradeModal';
-import { Loader, AlertCircle, Zap } from 'lucide-react';
+import { Loader, AlertCircle, Zap, LayoutGrid } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
     const { user } = useAuth();
@@ -90,12 +90,19 @@ const Dashboard: React.FC = () => {
         setShowTrialsOnly(false);
     };
 
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good morning';
+        if (hour < 18) return 'Good afternoon';
+        return 'Good evening';
+    };
+
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <Loader className="w-10 h-10 text-primary animate-spin" />
-                    <p className="text-muted-foreground text-sm font-medium">Loading your dashboard…</p>
+                <div className="flex flex-col items-center gap-3">
+                    <Loader className="w-8 h-8 text-primary animate-spin" />
+                    <p className="text-sm text-muted-foreground font-medium">Loading your dashboard…</p>
                 </div>
             </div>
         );
@@ -103,56 +110,70 @@ const Dashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-background">
-            {/* Subtle ambient background — only noticeable in light mode */}
+            {/* Ambient background blobs */}
             <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/4 rounded-full blur-[140px]" />
-                <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/3 rounded-full blur-[120px]" />
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px]" />
+                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/4 rounded-full blur-[100px]" />
             </div>
 
             <Header onAddClick={() => setShowAddModal(true)} />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
 
-                {/* Expiry Alerts */}
+                {/* Greeting */}
+                <div>
+                    <h1 className="text-2xl font-bold text-foreground">
+                        {getGreeting()}{user?.name ? `, ${user.name.split(' ')[0]}` : ''} 👋
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                        Here's your subscription overview for today.
+                    </p>
+                </div>
+
+                {/* Alerts */}
                 <PaymentExpiryAlert />
 
                 {/* Trial / Tier Banners */}
                 {user?.is_trial_active && (
-                    <div className="rounded-2xl p-5 flex items-center justify-between border"
-                        style={{ background: 'linear-gradient(135deg, hsl(262 80% 55% / 0.08), hsl(314 70% 58% / 0.06))', borderColor: 'hsl(262 80% 55% / 0.2)' }}>
-                        <div className="flex items-center gap-4">
-                            <div className="p-2.5 bg-primary/15 rounded-xl">
-                                <Zap className="w-5 h-5 text-primary" />
+                    <div className="rounded-2xl p-4 flex items-center justify-between border gap-4"
+                        style={{ background: 'linear-gradient(135deg, hsl(262 80% 55% / 0.07), hsl(314 70% 58% / 0.05))', borderColor: 'hsl(262 80% 55% / 0.2)' }}>
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-primary/15 rounded-xl flex-shrink-0">
+                                <Zap className="w-4 h-4 text-primary" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-foreground">PRO Trial Active</h3>
-                                <p className="text-sm text-muted-foreground">
+                                <h3 className="text-sm font-bold text-foreground">PRO Trial Active</h3>
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     Your trial ends on {new Date(user.trial_ends_at!).toLocaleDateString()}. Keep PRO features for just $2.99/month.
                                 </p>
                             </div>
                         </div>
-                        <button onClick={() => setShowUpgradeModal(true)}
-                            className="bg-primary hover:brightness-110 text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md shadow-primary/25 shrink-0">
+                        <button
+                            onClick={() => setShowUpgradeModal(true)}
+                            className="bg-primary hover:brightness-110 text-primary-foreground px-4 py-2 rounded-xl font-semibold text-xs transition-all shadow-md shadow-primary/25 flex-shrink-0"
+                        >
                             Upgrade Now
                         </button>
                     </div>
                 )}
 
                 {user?.effective_tier === 'BASIC' && !user?.is_trial_active && subscriptions.length >= 3 && (
-                    <div className="rounded-2xl p-5 flex items-center justify-between border border-border/60 bg-card">
-                        <div className="flex items-center gap-4">
-                            <div className="p-2.5 bg-orange-500/10 rounded-xl">
-                                <AlertCircle className="w-5 h-5 text-orange-500" />
+                    <div className="rounded-2xl p-4 flex items-center justify-between border border-border/60 bg-card gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-orange-500/10 rounded-xl flex-shrink-0">
+                                <AlertCircle className="w-4 h-4 text-orange-500" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-foreground">Approaching Limit</h3>
-                                <p className="text-sm text-muted-foreground">
+                                <h3 className="text-sm font-bold text-foreground">Approaching Limit</h3>
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     You're using {subscriptions.length}/4 subscriptions. Upgrade to PRO for unlimited tracking.
                                 </p>
                             </div>
                         </div>
-                        <button onClick={() => setShowUpgradeModal(true)}
-                            className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shrink-0">
+                        <button
+                            onClick={() => setShowUpgradeModal(true)}
+                            className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-semibold text-xs transition-all flex-shrink-0"
+                        >
                             View Plans
                         </button>
                     </div>
@@ -166,48 +187,58 @@ const Dashboard: React.FC = () => {
                     upcomingCount={upcomingSubscriptions.length}
                 />
 
-                {/* Upcoming Payments */}
-                <div className="bg-card rounded-2xl p-6 border border-border/60"
-                    style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.05)' }}>
-                    <UpcomingPayments subscriptions={upcomingSubscriptions} />
-                </div>
+                {/* Analytics Row */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    {/* Upcoming Payments */}
+                    <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
+                        <UpcomingPayments subscriptions={upcomingSubscriptions} />
+                    </div>
 
-                {/* Analytics Charts */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div className="bg-card rounded-2xl p-5 border border-border/60"
-                        style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.05)' }}>
+                    {/* Spending By Category */}
+                    <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
                         <SpendingByCategory homeCurrency={user?.home_currency || 'USD'} />
                     </div>
-                    <div className="bg-card rounded-2xl p-5 border border-border/60"
-                        style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.05)' }}>
-                        <SpendingTrends
-                            homeCurrency={user?.home_currency || 'USD'}
-                            hasData={subscriptions.length > 0}
-                        />
-                    </div>
                 </div>
 
-                {/* Subscriptions List */}
-                <div className="space-y-5">
-                    <FilterControls
-                        searchQuery={searchQuery}
-                        onSearchChange={setSearchQuery}
-                        selectedCategory={selectedCategory}
-                        onCategoryChange={setSelectedCategory}
-                        sortBy={sortBy}
-                        onSortChange={setSortBy}
-                        showTrialsOnly={showTrialsOnly}
-                        onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
-                        onClearFilters={handleClearFilters}
-                        hasActiveFilters={hasActiveFilters}
-                        userCategories={userCategories}
+                {/* Spending Trends — full width */}
+                <div className="bg-card rounded-2xl p-5 border border-border/50" style={{ boxShadow: '0 1px 8px rgba(0,0,0,0.04)' }}>
+                    <SpendingTrends
+                        homeCurrency={user?.home_currency || 'USD'}
+                        hasData={subscriptions.length > 0}
                     />
-                    <SubscriptionGrid
-                        subscriptions={filteredSubscriptions}
-                        onDelete={handleDeleteSubscription}
-                        onRefresh={fetchData}
-                        userCategories={userCategories}
-                    />
+                </div>
+
+                {/* Subscriptions Section */}
+                <div>
+                    <div className="flex items-center gap-2 mb-4">
+                        <div className="p-1.5 bg-primary/10 rounded-lg">
+                            <LayoutGrid className="w-4 h-4 text-primary" />
+                        </div>
+                        <h2 className="text-base font-bold text-foreground">All Subscriptions</h2>
+                        <div className="h-px flex-1 bg-border/40 ml-2" />
+                    </div>
+
+                    <div className="space-y-4">
+                        <FilterControls
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            selectedCategory={selectedCategory}
+                            onCategoryChange={setSelectedCategory}
+                            sortBy={sortBy}
+                            onSortChange={setSortBy}
+                            showTrialsOnly={showTrialsOnly}
+                            onTrialsToggle={() => setShowTrialsOnly(!showTrialsOnly)}
+                            onClearFilters={handleClearFilters}
+                            hasActiveFilters={hasActiveFilters}
+                            userCategories={userCategories}
+                        />
+                        <SubscriptionGrid
+                            subscriptions={filteredSubscriptions}
+                            onDelete={handleDeleteSubscription}
+                            onRefresh={fetchData}
+                            userCategories={userCategories}
+                        />
+                    </div>
                 </div>
             </main>
 
