@@ -12,4 +12,8 @@ echo "Installing frontend dependencies..."
 cd frontend && npm install --silent
 cd ..
 
+# Configure git to use tracked hooks directory (enables automatic GitHub sync)
+echo "Configuring git hooks path..."
+git config core.hooksPath scripts/hooks
+
 echo "Post-merge setup complete."

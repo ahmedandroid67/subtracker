@@ -1,0 +1,19 @@
+#!/bin/bash
+
+if [ -z "$GITHUB_PAT" ]; then
+  echo "[sync] GITHUB_PAT not set — skipping automatic GitHub push."
+  exit 0
+fi
+
+GITHUB_REPO="ahmedandroid67/subtracker"
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+echo "[sync] Pushing branch '$BRANCH' to GitHub..."
+
+REMOTE_URL="https://x-access-token:${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
+
+if git push "$REMOTE_URL" "$BRANCH:$BRANCH" --quiet; then
+  echo "[sync] Push to GitHub succeeded."
+else
+  echo "[sync] Push to GitHub failed — check GITHUB_PAT and network access." >&2
+fi
