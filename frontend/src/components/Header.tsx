@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-import { Plus, LogOut, User, Moon, Sun, Settings, Shield } from 'lucide-react';
+import { Plus, LogOut, Moon, Sun, Settings, Shield } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 
@@ -21,83 +21,81 @@ const Header: React.FC<HeaderProps> = ({ onAddClick }) => {
         navigate('/login');
     };
 
+    const initials = user?.name
+        ? user.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
+        : user?.email?.[0]?.toUpperCase() ?? '?';
+
     return (
-        <header
-            className="shadow-sm sticky top-0 z-50 backdrop-blur-sm transition-colors border-b border-border/10"
+        <header className="sticky top-0 z-50 border-b transition-colors duration-300"
             style={{
-                backgroundColor: isDarkMode ? 'hsl(260deg 45% 11% / 80%)' : 'white'
-            }}
-        >
-            <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-3 sm:py-4">
-                <div className="flex justify-between items-center">
-                    {/* Logo */}
-                    <div
-                        className="flex items-center cursor-pointer group shrink-0"
-                        onClick={() => navigate('/')}
-                    >
-                        <img src="/logo.png" alt="SubTracker Logo" className="h-8 sm:h-12 w-auto group-hover:scale-105 transition-transform" />
-                    </div>
+                backgroundColor: isDarkMode ? 'hsl(260 45% 11% / 0.85)' : 'rgba(255,255,255,0.9)',
+                borderColor: isDarkMode ? 'hsl(260 30% 28% / 0.5)' : 'hsl(250 25% 88% / 0.8)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+            }}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-                    <div className="flex items-center space-x-1.5 sm:space-x-4">
-                        {/* Add Button */}
-                        <div className="flex items-center space-x-1 sm:space-x-4">
-                            <LanguageSwitcher />
+                {/* Logo */}
+                <button onClick={() => navigate('/')}
+                    className="flex items-center gap-2.5 shrink-0 group">
+                    <img src="/logo.png" alt="SubTracker" className="h-8 w-auto group-hover:scale-105 transition-transform duration-200" />
+                    <span className="hidden sm:block text-lg font-extrabold text-foreground tracking-tight">SubTracker</span>
+                </button>
 
-                            <button
-                                onClick={toggleTheme}
-                                className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-secondary/10 hover:bg-secondary/20 transition-all border border-border/50 shrink-0"
-                                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                            >
-                                {isDarkMode ? (
-                                    <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-                                ) : (
-                                    <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
-                                )}
-                            </button>
+                {/* Right side controls */}
+                <div className="flex items-center gap-2">
+                    <LanguageSwitcher />
 
-                            <button
-                                onClick={() => navigate('/settings')}
-                                className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-secondary/10 hover:bg-secondary/20 transition-all border border-border/50 shrink-0"
-                                title="Settings"
-                            >
-                                <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 dark:text-gray-300" />
-                            </button>
+                    {/* Theme toggle */}
+                    <button onClick={toggleTheme}
+                        className="p-2 rounded-xl hover:bg-secondary/60 transition-colors border border-border/50"
+                        title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+                        {isDarkMode
+                            ? <Sun className="w-4.5 h-4.5 text-yellow-400" style={{ width: '1.1rem', height: '1.1rem' }} />
+                            : <Moon className="w-4.5 h-4.5 text-muted-foreground" style={{ width: '1.1rem', height: '1.1rem' }} />
+                        }
+                    </button>
 
-                            {user?.is_admin && (
-                                <button
-                                    onClick={() => navigate('/admin/dashboard')}
-                                    className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-primary/10 hover:bg-primary/20 transition-all border border-primary/20 shrink-0"
-                                    title="Admin Dashboard"
-                                >
-                                    <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                                </button>
-                            )}
+                    {/* Settings */}
+                    <button onClick={() => navigate('/settings')}
+                        className="p-2 rounded-xl hover:bg-secondary/60 transition-colors border border-border/50"
+                        title="Settings">
+                        <Settings className="text-muted-foreground" style={{ width: '1.1rem', height: '1.1rem' }} />
+                    </button>
 
-                            <button
-                                onClick={onAddClick}
-                                className="flex items-center px-2.5 sm:px-4 py-2 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20 font-bold shrink-0"
-                            >
-                                <Plus className="w-5 h-5 sm:mr-2" />
-                                <span className="hidden sm:inline">{t('common.add_new')}</span>
-                            </button>
+                    {/* Admin */}
+                    {user?.is_admin && (
+                        <button onClick={() => navigate('/admin/dashboard')}
+                            className="p-2 rounded-xl hover:bg-primary/10 transition-colors border border-primary/20"
+                            title="Admin Dashboard">
+                            <Shield className="text-primary" style={{ width: '1.1rem', height: '1.1rem' }} />
+                        </button>
+                    )}
+
+                    {/* Add button */}
+                    <button onClick={onAddClick}
+                        className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl font-semibold text-sm hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/25">
+                        <Plus style={{ width: '1rem', height: '1rem' }} />
+                        <span className="hidden sm:inline">{t('common.add_new')}</span>
+                    </button>
+
+                    {/* Divider */}
+                    <div className="w-px h-7 bg-border/60 mx-1 hidden sm:block" />
+
+                    {/* User avatar */}
+                    <div className="flex items-center gap-2.5">
+                        <div className="hidden lg:block text-right">
+                            <p className="text-sm font-semibold text-foreground leading-tight">{user?.name}</p>
+                            <p className="text-xs text-muted-foreground leading-tight">{user?.email}</p>
                         </div>
-
-                        <div className="flex items-center space-x-2 sm:space-x-3 border-l border-border/20 pl-2 sm:pl-4">
-                            <div className="text-right hidden lg:block">
-                                <p className="text-sm font-bold text-foreground">{user?.name}</p>
-                                <p className="text-xs text-muted-foreground">{user?.email}</p>
-                            </div>
-                            <div className="bg-primary/10 p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shrink-0">
-                                <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                            </div>
-                            <button
-                                onClick={handleLogout}
-                                className="p-1.5 sm:p-2 hover:bg-red-500/10 text-muted-foreground hover:text-red-500 rounded-xl transition-all shrink-0"
-                                title={t('auth.logout')}
-                            >
-                                <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </button>
+                        <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/20 flex items-center justify-center">
+                            <span className="text-xs font-bold text-primary">{initials}</span>
                         </div>
+                        <button onClick={handleLogout}
+                            className="p-1.5 rounded-lg hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
+                            title={t('auth.logout')}>
+                            <LogOut style={{ width: '1rem', height: '1rem' }} />
+                        </button>
                     </div>
                 </div>
             </div>

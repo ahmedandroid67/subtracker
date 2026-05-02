@@ -1,89 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Light Mode Colors */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Light Mode — warm lavender tint */
+    --background: 250 60% 97%;
+    --foreground: 250 40% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 250 40% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 262 83% 58%;
+    --popover-foreground: 250 40% 10%;
+    --primary: 262 80% 55%;
+    --primary-hover: 262 80% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 250 40% 92%;
+    --secondary-foreground: 250 40% 20%;
+    --muted: 250 30% 94%;
+    --muted-foreground: 250 20% 50%;
+    --accent: 314 70% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 250 25% 88%;
+    --input: 250 30% 93%;
+    --ring: 262 80% 55%;
     --radius: 0.75rem;
   }
 
   .dark {
-    /* Deep Purple/Violet Theme - Matching Reference Design */
+    /* Deep Purple/Violet Theme */
     --background: 260 45% 11%;
-    /* #1a0f2e - Very deep purple background */
     --foreground: 0 0% 100%;
-    /* #ffffff - Pure white for text */
-
-    /* Surface/Card Colors - Purple with pink glow */
-    --card: 265 35% 22%;
-    /* #3a2456 - Medium purple for cards */
+    --card: 265 35% 18%;
     --card-foreground: 0 0% 100%;
-    /* White text on cards */
-
-    /* Popover/Modal */
-    --popover: 265 35% 22%;
+    --popover: 265 35% 18%;
     --popover-foreground: 0 0% 100%;
-
-    /* Primary Action - Vibrant Teal (kept from original) */
     --primary: 166 76% 66%;
-    /* #4ade80 - Teal/Mint Green */
+    --primary-hover: 166 76% 58%;
     --primary-foreground: 260 45% 11%;
-    /* Dark purple text on teal buttons */
-
-    /* Secondary - Deeper purple for secondary elements */
     --secondary: 260 35% 18%;
-    /* Darker purple for secondary */
     --secondary-foreground: 0 0% 100%;
-
-    /* Muted - Purple-tinted gray */
     --muted: 260 25% 25%;
-    --muted-foreground: 270 15% 75%;
-    /* Light lavender-gray for labels */
-
-    /* Accent - Pink/Magenta for borders and highlights */
+    --muted-foreground: 270 15% 68%;
     --accent: 320 70% 60%;
-    /* #e056c4 - Pink/magenta accent */
     --accent-foreground: 0 0% 100%;
-
-    /* Destructive/Error - Pink/Red */
     --destructive: 330 81% 70%;
-    /* #f472b6 - Pink for errors */
     --destructive-foreground: 260 45% 11%;
-
-    /* Borders - Pink/Magenta glow */
-    --border: 320 60% 50%;
-    /* Pink border for card glow effect */
-    --input: 260 30% 30%;
+    --border: 260 30% 28%;
+    --input: 260 30% 22%;
     --ring: 166 76% 66%;
-    /* Teal focus ring */
 
-    /* Additional Accent Colors */
     --accent-orange: 25 95% 61%;
-    /* #fb923c - Orange/Gold */
     --accent-blue: 199 89% 61%;
-    /* #38bdf8 - Blue */
     --accent-pink: 320 70% 60%;
-    /* #e056c4 - Pink/Magenta */
   }
 
   body {
@@ -97,12 +69,7 @@
     transition-duration: 300ms;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: 'DM Sans', 'Inter', sans-serif;
     font-weight: 700;
     color: hsl(var(--foreground));
@@ -114,37 +81,45 @@
     background-color: hsl(var(--card));
     color: hsl(var(--card-foreground));
     border-radius: var(--radius);
-    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow:
+      0 1px 3px hsl(250 40% 10% / 0.06),
+      0 4px 16px hsl(250 40% 10% / 0.04);
   }
 
   .dark .card {
     background-color: hsl(var(--card));
-    /* Pink/Magenta glowing border effect */
     border: 1px solid hsl(var(--border) / 0.4);
     box-shadow:
-      0 0 20px rgba(224, 86, 196, 0.15),
-      0 4px 12px 0 rgba(26, 15, 46, 0.5);
+      0 0 0 1px hsl(var(--border) / 0.1),
+      0 4px 24px rgba(0, 0, 0, 0.4),
+      0 0 40px rgba(124, 58, 237, 0.04);
   }
 
-  /* Smooth transitions for theme switching */
   * {
     transition-property: background-color, border-color, color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 300ms;
   }
 
-  /* Button Styles */
   .btn-primary {
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
     border-radius: 9999px;
     padding: 0.625rem 1.5rem;
-    font-weight: 500;
+    font-weight: 600;
     transition: all 0.2s;
+    box-shadow: 0 4px 14px hsl(var(--primary) / 0.4);
   }
 
   .btn-primary:hover {
     filter: brightness(1.1);
+    box-shadow: 0 6px 20px hsl(var(--primary) / 0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
   }
 
   .btn-secondary {
@@ -159,7 +134,6 @@
     background-color: hsl(var(--secondary) / 0.2);
   }
 
-  /* Pill-shaped Search/Input */
   .input-pill {
     border-radius: 9999px;
     background-color: hsl(var(--muted) / 0.5);
@@ -175,46 +149,51 @@
   .input-field {
     width: 100%;
     padding: 0.875rem 1.25rem;
-    background-color: hsl(var(--muted) / 0.1);
-    border: 1px solid hsl(var(--border) / 0.5);
-    border-radius: 1rem;
+    background-color: hsl(var(--muted) / 0.5);
+    border: 1.5px solid hsl(var(--border));
+    border-radius: 0.875rem;
     color: hsl(var(--foreground));
     transition: all 0.2s;
     outline: none;
+    font-size: 0.9375rem;
   }
 
   .dark .input-field {
-    background-color: rgba(0, 0, 0, 0.3);
-    border-color: hsl(var(--border) / 0.3);
+    background-color: rgba(0, 0, 0, 0.25);
+    border-color: hsl(var(--border) / 0.5);
   }
 
   .input-field:focus {
     border-color: hsl(var(--primary));
-    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+    background-color: hsl(var(--card));
   }
 
   .input-field::placeholder {
     color: hsl(var(--muted-foreground));
-    opacity: 0.6;
+    opacity: 0.7;
   }
+
+  /* Stat card gradient top bars */
+  .stat-bar-blue    { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+  .stat-bar-purple  { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
+  .stat-bar-green   { background: linear-gradient(90deg, #10b981, #34d399); }
+  .stat-bar-orange  { background: linear-gradient(90deg, #f59e0b, #f97316); }
 }
 
 @layer utilities {
-
-  /* Gradient utilities for charts */
   .gradient-teal {
     background: linear-gradient(to bottom, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0));
   }
 
   .gradient-pink {
-    background: linear-gradient(to bottom, hsl(var(--accent-pink) / 0.3), hsl(var(--accent-pink) / 0));
+    background: linear-gradient(to bottom, hsl(320 70% 60% / 0.3), hsl(320 70% 60% / 0));
   }
 
   .gradient-blue {
-    background: linear-gradient(to bottom, hsl(var(--accent-blue) / 0.3), hsl(var(--accent-blue) / 0));
+    background: linear-gradient(to bottom, hsl(199 89% 61% / 0.3), hsl(199 89% 61% / 0));
   }
 
-  /* Bento Grid Layout */
   .bento-grid {
     display: grid;
     gap: 1.25rem;
@@ -225,7 +204,7 @@
     background: hsla(var(--card) / 0.6);
     backdrop-filter: blur(12px);
     border: 1px solid hsla(var(--border) / 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
   }
 
   .dark .glass-card {
@@ -242,43 +221,25 @@
   }
 
   @keyframes float {
-    0% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-10px);
-    }
-
-    100% {
-      transform: translateY(0px);
-    }
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
   }
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 }
 
-/* Custom scrollbar for dark mode */
-.dark ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 99px;
 }
-
-.dark ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 4px;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.5);
 }
