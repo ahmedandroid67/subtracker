@@ -11,12 +11,14 @@ import JoinFamily from './pages/JoinFamily';
 import PricingPage from './pages/Pricing';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminGuard from './components/AdminGuard';
+import InstallPrompt from './components/InstallPrompt';
 
 function App() {
     return (
         <ThemeProvider>
             <AuthProvider>
                 <Router>
+                    <InstallPrompt />
                     <Routes>
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "SubTracker",
+    "slug": "subtracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "subtracker",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a0f2e"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a0f2e"
+      },
+      "package": "com.subtracker.app",
+      "permissions": []
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.subtracker.app"
+    },
+    "extra": {
+      "apiUrl": "https://YOUR-REPLIT-BACKEND-URL/api"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}
