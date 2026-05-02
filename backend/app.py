@@ -19,7 +19,7 @@ def create_app():
     # Initialize extensions
     db.init_app(app)
     Migrate(app, db)
-    CORS(app, origins=Config.CORS_ORIGINS)
+    CORS(app, origins="*", supports_credentials=False)
     JWTManager(app)
     
     from models import User
@@ -152,7 +152,7 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     app.run(
-        host='0.0.0.0',
-        port=5000,
+        host='localhost',
+        port=8000,
         debug=Config.DEBUG
     )
