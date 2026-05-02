@@ -12,7 +12,7 @@ import SpendingTrends from '../components/SpendingTrends';
 import FilterControls from '../components/FilterControls';
 import PaymentExpiryAlert from '../components/PaymentExpiryAlert';
 import UpgradeModal from '../components/UpgradeModal';
-import { Loader, AlertCircle, Zap, LayoutGrid, History, RotateCcw, ChevronDown, ChevronUp, Calendar, Clock } from 'lucide-react';
+import { Loader, AlertCircle, Zap, LayoutGrid, History, RotateCcw, ChevronDown, ChevronUp, Calendar, Clock, TrendingUp, DollarSign } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 
 const Dashboard: React.FC = () => {
@@ -226,6 +226,79 @@ const Dashboard: React.FC = () => {
                     activeCount={subscriptions.filter(s => s.status === 'active').length}
                     upcomingCount={upcomingSubscriptions.length}
                 />
+
+                {/* Monthly Budget Progress Bar */}
+                {user?.monthly_budget && monthlyTotal && (() => {
+                    const spent = monthlyTotal.total || 0;
+                    const budget = user.monthly_budget!;
+                    const pct = Math.min((spent / budget) * 100, 100);
+                    const over = spent > budget;
+                    const warning = pct >= 80 && !over;
+                    const barColor = over ? 'bg-red-500' : warning ? 'bg-orange-400' : 'bg-primary';
+                    return (
+                        <div className={`rounded-2xl p-4 border ${over ? 'border-red-500/30 bg-red-500/5' : warning ? 'border-orange-400/30 bg-orange-400/5' : 'border-border/50 bg-card'}`}>
+                            <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-2">
+                                    <DollarSign className={`w-4 h-4 ${over ? 'text-red-500' : warning ? 'text-orange-400' : 'text-primary'}`} />
+                                    <span className="text-sm font-semibold text-foreground">
+                                        {over ? '⚠️ Over Budget!' : warning ? '⚡ Approaching Budget' : 'Monthly Budget'}
+                                    </span>
+                                </div>
+                                <span className="text-sm font-bold text-foreground">
+                                    {user.home_currency} {spent.toFixed(2)} / {budget.toFixed(2)}
+                                </span>
+                            </div>
+                            <div className="w-full bg-secondary/40 rounded-full h-2.5 overflow-hidden">
+                                <div
+                                    className={`${barColor} h-2.5 rounded-full transition-all duration-700`}
+                                    style={{ width: `${pct}%` }}
+                                />
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                {over
+                                    ? `You've exceeded your budget by ${user.home_currency} ${(spent - budget).toFixed(2)}.`
+                                    : `${user.home_currency} ${(budget - spent).toFixed(2)} remaining — ${pct.toFixed(0)}% used.`}
+                            </p>
+                        </div>
+                    );
+                })()}
+
+                {/* Free Trial Countdown */}
+                {(() => {
+                    const trials = subscriptions.filter(s => s.is_trial && s.trial_end_date);
+                    if (!trials.length) return null;
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const sorted = [...trials].sort((a, b) => new Date(a.trial_end_date!).getTime() - new Date(b.trial_end_date!).getTime());
+                    return (
+                        <div className="rounded-2xl border border-orange-500/25 bg-orange-500/5 p-4">
+                            <div className="flex items-center gap-2 mb-3">
+                                <Clock className="w-4 h-4 text-orange-500" />
+                                <h3 className="text-sm font-bold text-foreground">Free Trials Ending Soon</h3>
+                                <span className="text-xs bg-orange-500/15 text-orange-500 px-2 py-0.5 rounded-full font-semibold">{trials.length}</span>
+                            </div>
+                            <div className="flex flex-wrap gap-3">
+                                {sorted.map(sub => {
+                                    const end = new Date(sub.trial_end_date!);
+                                    end.setHours(0, 0, 0, 0);
+                                    const days = Math.round((end.getTime() - today.getTime()) / 86400000);
+                                    const urgent = days <= 2;
+                                    return (
+                                        <div key={sub.id} className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm ${urgent ? 'border-red-500/30 bg-red-500/8' : 'border-orange-500/20 bg-card'}`}>
+                                            <span className="text-base">{sub.logo}</span>
+                                            <div>
+                                                <div className="font-semibold text-foreground text-xs leading-tight">{sub.service_name}</div>
+                                                <div className={`text-[10px] font-bold ${urgent ? 'text-red-500' : 'text-orange-500'}`}>
+                                                    {days < 0 ? 'Expired' : days === 0 ? 'Ends today!' : `${days}d left`}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* Analytics Row */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

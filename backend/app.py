@@ -84,6 +84,28 @@ def create_app():
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_renewal_enabled BOOLEAN DEFAULT TRUE"))
                 db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_trial_enabled BOOLEAN DEFAULT TRUE"))
                 
+                # Theme preference
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS theme VARCHAR(10) DEFAULT 'dark'"))
+                
+                # Monthly budget cap
+                db.session.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS monthly_budget NUMERIC(10,2) NULL"))
+                
+                # Worth-it rating on subscriptions
+                db.session.execute(text("ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS worth_it_rating INTEGER NULL"))
+                
+                # Price history table
+                db.session.execute(text("""
+                    CREATE TABLE IF NOT EXISTS subscription_price_history (
+                        id VARCHAR(36) PRIMARY KEY,
+                        subscription_id VARCHAR(36) NOT NULL REFERENCES subscriptions(id) ON DELETE CASCADE,
+                        old_cost NUMERIC(10,2) NOT NULL,
+                        new_cost NUMERIC(10,2) NOT NULL,
+                        currency VARCHAR(3) DEFAULT 'USD',
+                        changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """))
+                db.session.execute(text("CREATE INDEX IF NOT EXISTS idx_price_history_sub ON subscription_price_history(subscription_id)"))
+                
                 # Ensure family_invitations table exists
                 db.session.execute(text("""
                     CREATE TABLE IF NOT EXISTS family_invitations (

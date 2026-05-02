@@ -151,7 +151,19 @@ def update_subscription(subscription_id):
         if 'category' in data:
             subscription.category = data['category']
         if 'cost' in data:
-            subscription.cost = Decimal(str(data['cost']))
+            new_cost = Decimal(str(data['cost']))
+            if new_cost != subscription.cost:
+                from models import SubscriptionPriceHistory
+                import uuid as _uuid
+                history = SubscriptionPriceHistory(
+                    id=str(_uuid.uuid4()),
+                    subscription_id=subscription.id,
+                    old_cost=subscription.cost,
+                    new_cost=new_cost,
+                    currency=subscription.currency
+                )
+                db.session.add(history)
+            subscription.cost = new_cost
         if 'currency' in data:
             subscription.currency = data['currency'].upper()
         if 'billing_cycle' in data:
@@ -178,6 +190,9 @@ def update_subscription(subscription_id):
             subscription.notes = data['notes']
         if 'status' in data:
             subscription.status = data['status']
+        if 'worth_it_rating' in data:
+            rating = data['worth_it_rating']
+            subscription.worth_it_rating = int(rating) if rating is not None else None
         
         subscription.updated_at = datetime.utcnow()
         db.session.commit()

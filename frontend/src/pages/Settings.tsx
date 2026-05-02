@@ -57,6 +57,7 @@ const Settings: React.FC = () => {
     // Profile state
     const [name, setName] = useState(user?.name || '');
     const [homeCurrency, setHomeCurrency] = useState(user?.home_currency || 'USD');
+    const [monthlyBudget, setMonthlyBudget] = useState(user?.monthly_budget ? String(user.monthly_budget) : '');
     const [defaultView, setDefaultView] = useState(user?.default_view || 'Grid');
     const [dateFormat, setDateFormat] = useState(user?.date_format || 'DD/MM/YYYY');
     const [saving, setSaving] = useState(false);
@@ -85,7 +86,11 @@ const Settings: React.FC = () => {
         e.preventDefault();
         setSaving(true);
         try {
-            const response = await authAPI.updateProfile({ name, home_currency: homeCurrency });
+            const response = await authAPI.updateProfile({
+                name,
+                home_currency: homeCurrency,
+                monthly_budget: monthlyBudget ? parseFloat(monthlyBudget) : null,
+            });
             updateUser(response.user);
             showMessage('success', t('settings.profile.update_success'));
         } catch (error: any) {
@@ -274,6 +279,28 @@ const Settings: React.FC = () => {
                                                 <Link to="/upgrade" className="text-primary hover:underline font-bold">Upgrade now</Link>
                                             </p>
                                         )}
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-foreground mb-2">
+                                            Monthly Budget Cap
+                                        </label>
+                                        <div className="relative">
+                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium">
+                                                {homeCurrency}
+                                            </span>
+                                            <input
+                                                type="number"
+                                                value={monthlyBudget}
+                                                onChange={(e) => setMonthlyBudget(e.target.value)}
+                                                placeholder="e.g. 100"
+                                                min="0"
+                                                step="0.01"
+                                                className={`${inputClass} pl-14`}
+                                            />
+                                        </div>
+                                        <p className="mt-1 text-xs text-muted-foreground">
+                                            Get a progress bar and warning on your dashboard when you approach this limit. Leave blank to disable.
+                                        </p>
                                     </div>
                                 </div>
                             </div>

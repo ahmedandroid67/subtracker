@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { analyticsAPI } from '../services/api';
-import { Loader, TrendingUp } from 'lucide-react';
+import { Loader, TrendingUp, TrendingDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface SpendingTrendsProps {
@@ -13,6 +13,7 @@ interface TrendData {
     month: string;
     year: number;
     spending: number;
+    forecast?: number;
 }
 
 const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }) => {
@@ -63,9 +64,24 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
 
     const avgSpending = data.reduce((acc, item) => acc + item.spending, 0) / data.length;
     const latestSpending = data[data.length - 1]?.spending || 0;
-    const trend = data.length >= 2
-        ? latestSpending - data[data.length - 2].spending
-        : 0;
+    const trend = data.length >= 2 ? latestSpending - data[data.length - 2].spending : 0;
+
+    // Build a simple forecast: use 3-month rolling average projected to next month label
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const lastItem = data[data.length - 1];
+    const lastMonthIdx = MONTHS.indexOf(lastItem?.month);
+    const forecastMonthLabel = lastMonthIdx >= 0 ? MONTHS[(lastMonthIdx + 1) % 12] : 'Next';
+    const window3 = data.slice(-3);
+    const forecastValue = window3.length > 0
+        ? Math.round(window3.reduce((s, d) => s + d.spending, 0) / window3.length)
+        : latestSpending;
+
+    const chartData: TrendData[] = [
+        ...data,
+        { month: forecastMonthLabel, year: lastItem?.year || 0, spending: 0, forecast: forecastValue },
+    ];
+
+    const trendUp = trend > 0;
 
     return (
         <div>
@@ -79,23 +95,31 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         <p className="text-xs text-muted-foreground">{t('dashboard.monthly_spending_desc')}</p>
                     </div>
                 </div>
-                {trend !== 0 && (
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                        trend > 0
-                            ? 'bg-red-500/10 text-red-500'
-                            : 'bg-green-500/10 text-green-500'
-                    }`}>
-                        {trend > 0 ? '+' : ''}{trend.toFixed(0)} {homeCurrency}
+                <div className="flex items-center gap-2">
+                    {trend !== 0 && (
+                        <span className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
+                            trendUp ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'
+                        }`}>
+                            {trendUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                            {trend > 0 ? '+' : ''}{trend.toFixed(0)} {homeCurrency}
+                        </span>
+                    )}
+                    <span className="text-[10px] text-muted-foreground/60 bg-secondary/30 px-2 py-0.5 rounded-full font-medium">
+                        Forecast →
                     </span>
-                )}
+                </div>
             </div>
 
             <ResponsiveContainer width="100%" height={220}>
-                <AreaChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                     <defs>
                         <linearGradient id="spendingGradient" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25} />
                             <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.15} />
+                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                         </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
@@ -114,7 +138,10 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         tickFormatter={(v: number) => `${v}`}
                     />
                     <Tooltip
-                        formatter={(value: number | undefined) => [`${(value || 0).toFixed(2)} ${homeCurrency}`, t('dashboard.spending')]}
+                        formatter={(value: number | undefined, name: string) => {
+                            if (!value) return null;
+                            return [`${(value).toFixed(2)} ${homeCurrency}`, name === 'forecast' ? '📈 Forecast' : t('dashboard.spending')];
+                        }}
                         contentStyle={{
                             backgroundColor: 'hsl(var(--card))',
                             border: '1px solid hsl(var(--border))',
@@ -127,6 +154,13 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 4 }}
                         cursor={{ stroke: 'hsl(var(--border))', strokeWidth: 1 }}
                     />
+                    <ReferenceLine
+                        y={avgSpending}
+                        stroke="hsl(var(--muted-foreground))"
+                        strokeDasharray="5 3"
+                        strokeOpacity={0.4}
+                        label={{ value: 'avg', position: 'right', fontSize: 9, fill: 'hsl(var(--muted-foreground))' }}
+                    />
                     <Area
                         type="monotone"
                         dataKey="spending"
@@ -135,11 +169,23 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                         fill="url(#spendingGradient)"
                         dot={{ fill: '#8b5cf6', strokeWidth: 0, r: 3 }}
                         activeDot={{ r: 5, fill: '#8b5cf6', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
+                        connectNulls={false}
+                    />
+                    <Area
+                        type="monotone"
+                        dataKey="forecast"
+                        stroke="#6366f1"
+                        strokeWidth={2}
+                        strokeDasharray="5 4"
+                        fill="url(#forecastGradient)"
+                        dot={{ fill: '#6366f1', strokeWidth: 2, r: 4, stroke: 'hsl(var(--card))' }}
+                        activeDot={{ r: 5, fill: '#6366f1', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
+                        connectNulls={false}
                     />
                 </AreaChart>
             </ResponsiveContainer>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-3 gap-3">
                 <div className="bg-secondary/20 border border-border/40 rounded-xl p-3">
                     <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wider">{t('dashboard.monthly_average')}</p>
                     <p className="text-lg font-bold text-foreground">
@@ -150,6 +196,12 @@ const SpendingTrends: React.FC<SpendingTrendsProps> = ({ homeCurrency, hasData }
                     <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wider">{t('dashboard.this_month')}</p>
                     <p className="text-lg font-bold text-foreground">
                         {latestSpending.toFixed(0)}<span className="text-sm font-medium text-muted-foreground ml-1">{homeCurrency}</span>
+                    </p>
+                </div>
+                <div className="bg-secondary/20 border border-border/40 rounded-xl p-3">
+                    <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wider">Forecast</p>
+                    <p className={`text-lg font-bold ${forecastValue > latestSpending ? 'text-red-500' : 'text-green-500'}`}>
+                        {forecastValue}<span className="text-sm font-medium text-muted-foreground ml-1">{homeCurrency}</span>
                     </p>
                 </div>
             </div>

@@ -115,10 +115,16 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
+    const PAGE_SIZE = 10;
+    const [currentPage, setCurrentPage] = useState(1);
+
     const filteredUsers = users.filter(u =>
         u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (u.name && u.name.toLowerCase().includes(searchTerm.toLowerCase()))
     );
+
+    const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+    const pagedUsers = filteredUsers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
     const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
 
@@ -302,7 +308,7 @@ const AdminDashboard: React.FC = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-white/10">
-                                {filteredUsers.map((u) => (
+                                {pagedUsers.map((u) => (
                                     <tr key={u.id} className={`hover:bg-slate-50 dark:hover:bg-white/5 transition-colors ${u.is_blocked ? 'bg-red-50/30 dark:bg-red-900/10' : ''}`}>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
@@ -389,6 +395,39 @@ const AdminDashboard: React.FC = () => {
                             </tbody>
                         </table>
                     </div>
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="px-6 py-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredUsers.length)} of {filteredUsers.length} users
+                            </p>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                    disabled={currentPage === 1}
+                                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    ← Prev
+                                </button>
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                                    <button
+                                        key={p}
+                                        onClick={() => setCurrentPage(p)}
+                                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${p === currentPage ? 'bg-primary text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary'}`}
+                                    >
+                                        {p}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                    disabled={currentPage === totalPages}
+                                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    Next →
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </main>
 

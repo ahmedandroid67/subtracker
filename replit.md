@@ -21,7 +21,7 @@ A full-stack subscription tracking and management application.
 │   │   └── types/     # TypeScript type definitions
 │   └── vite.config.ts # Vite config (port 5000, proxies /api to port 8000)
 └── backend/           # Flask Python API
-    ├── app.py         # App factory
+    ├── app.py         # App factory + DB migrations
     ├── models.py      # SQLAlchemy models
     ├── config.py      # Configuration
     ├── routes/        # API route blueprints
@@ -36,20 +36,34 @@ A full-stack subscription tracking and management application.
 ## Key Features
 
 - User authentication (JWT) with rate limiting on login/register
+- **Password strength validation** — min 8 chars, uppercase + digit required on register
 - Subscription tracking with billing cycles
 - **Mark as Paid** — advances next billing date by one cycle via real API call
 - **Snooze** — postpones next billing date by 7/14/30 days via real API call
 - **Subscription History** — collapsible history of cancelled subs with one-click restore
+- **"Is it worth it?" star ratings** — 1–5 stars per subscription, auto-saved to DB
+- **Yearly savings indicator** — annual equivalent shown on monthly subscription cards
+- **Price change history** — cost changes recorded in `subscription_price_history` table
 - Analytics and spending insights (shared billing cycle helper `services/billing.py`)
+- **Spending Trends chart** — with dashed forecast line for next month + average reference
+- **Monthly Budget Cap** — progress bar on dashboard, turns orange at 80%, red when over
+- **Free Trial Countdown** — dedicated dashboard widget showing active trials sorted by expiry
+- **Theme persistence** — dark/light toggle saved to user profile via PUT /auth/profile
 - Email notification preferences (renewal + trial alerts) — saved to DB
 - Push notifications and SMS reminders
 - Family plan support
-- CSV/PDF export
-- Multi-currency support (30 currencies available)
+- CSV/PDF export (PRO + FAMILY tiers) — includes worth_it_rating column
+- Multi-currency support (30 currencies with comprehensive fallback rates)
 - Payment method tracking
 - Custom categories
-- Admin panel
+- **Admin panel** with search + pagination (10 per page)
 - React Error Boundary for crash recovery
+
+## Database Schema (key tables)
+
+- `users` — includes `theme`, `monthly_budget` columns
+- `subscriptions` — includes `worth_it_rating` column
+- `subscription_price_history` — tracks cost changes over time
 
 ## Environment Variables
 
@@ -63,15 +77,15 @@ A full-stack subscription tracking and management application.
 ## API Routes
 
 All API routes are prefixed with `/api`:
-- `/api/auth` — Authentication (register, login, verify email, reset password)
-- `/api/subscriptions` — CRUD for subscriptions
-- `/api/analytics` — Spending analytics
+- `/api/auth` — Authentication (register, login, verify email, reset password, profile)
+- `/api/subscriptions` — CRUD for subscriptions (price history recorded on cost change)
+- `/api/analytics` — Spending analytics + trends
 - `/api/payment-methods` — Payment method management
 - `/api/notifications` — Push notifications
 - `/api/categories` — Custom categories
 - `/api/sms` — SMS notification settings
 - `/api/admin` — Admin panel endpoints
-- `/api/export` — CSV/PDF export
+- `/api/export` — CSV/PDF export (PRO + FAMILY only)
 - `/api/family` — Family plan management
 - `/api/health` — Health check
 

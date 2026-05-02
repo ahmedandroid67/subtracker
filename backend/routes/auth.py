@@ -23,6 +23,14 @@ def register():
         email = data.get('email').lower().strip()
         password = data.get('password')
         name = data.get('name', '').strip()
+        
+        # Password strength validation
+        if len(password) < 8:
+            return jsonify({'error': 'Password must be at least 8 characters long'}), 400
+        if not any(c.isupper() for c in password):
+            return jsonify({'error': 'Password must contain at least one uppercase letter'}), 400
+        if not any(c.isdigit() for c in password):
+            return jsonify({'error': 'Password must contain at least one number'}), 400
         home_currency = data.get('home_currency', 'USD').upper()
         
         if home_currency not in Config.SUPPORTED_CURRENCIES:
@@ -240,6 +248,14 @@ def update_profile():
         
         if 'email_trial_enabled' in data:
             user.email_trial_enabled = bool(data['email_trial_enabled'])
+        
+        if 'theme' in data:
+            if data['theme'] in ('dark', 'light'):
+                user.theme = data['theme']
+        
+        if 'monthly_budget' in data:
+            budget = data['monthly_budget']
+            user.monthly_budget = float(budget) if budget not in (None, '', 0, '0') else None
         
         db.session.commit()
         

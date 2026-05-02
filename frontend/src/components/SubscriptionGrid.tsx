@@ -3,9 +3,40 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatDate } from '../utils/dateUtils';
 import type { Subscription, Category } from '../types';
-import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X, Calendar, Loader } from 'lucide-react';
+import { Grid as GridIcon, List, Trash2, Edit, Package, Clock, CheckCircle, Share2, X, Calendar, Loader, Star } from 'lucide-react';
 import EditSubscriptionModal from './EditSubscriptionModal';
 import { subscriptionsAPI } from '../services/api';
+
+const RATING_LABELS = ['', 'Not worth it', 'Below average', 'Neutral', 'Worth it', 'Must have'];
+const RATING_COLORS = ['', 'text-red-500', 'text-orange-400', 'text-yellow-400', 'text-blue-400', 'text-green-500'];
+
+const StarRating: React.FC<{ subId: string; rating: number | null; onRate: (id: string, r: number) => void }> = ({ subId, rating, onRate }) => {
+    const [hover, setHover] = useState(0);
+    const active = hover || rating || 0;
+    return (
+        <div className="flex items-center gap-0.5" title={RATING_LABELS[active] || 'Rate this subscription'}>
+            {[1, 2, 3, 4, 5].map(n => (
+                <button
+                    key={n}
+                    onMouseEnter={() => setHover(n)}
+                    onMouseLeave={() => setHover(0)}
+                    onClick={() => onRate(subId, n === rating ? 0 : n)}
+                    className="transition-transform hover:scale-125 focus:outline-none"
+                >
+                    <Star
+                        className={`w-3.5 h-3.5 transition-colors ${n <= active ? RATING_COLORS[active] || 'text-yellow-400' : 'text-muted-foreground/30'}`}
+                        fill={n <= active ? 'currentColor' : 'none'}
+                    />
+                </button>
+            ))}
+            {active > 0 && (
+                <span className={`text-[10px] font-medium ml-1 ${RATING_COLORS[active]}`}>
+                    {RATING_LABELS[active]}
+                </span>
+            )}
+        </div>
+    );
+};
 
 interface SubscriptionGridProps {
     subscriptions: Subscription[];
@@ -23,6 +54,31 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
     const [shareModal, setShareModal] = useState<{ show: boolean; subscription: Subscription | null }>({ show: false, subscription: null });
     const [actionLoading, setActionLoading] = useState<{ [id: string]: 'snooze' | 'paid' | null }>({});
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+    const [ratings, setRatings] = useState<{ [id: string]: number | null }>({});
+
+    const handleRate = async (id: string, rating: number) => {
+        const finalRating = rating === 0 ? null : rating;
+        setRatings(prev => ({ ...prev, [id]: finalRating }));
+        try {
+            await subscriptionsAPI.update(id, { worth_it_rating: finalRating } as any);
+        } catch {
+            setRatings(prev => ({ ...prev, [id]: undefined as any }));
+        }
+    };
+
+    const getRating = (sub: Subscription) => {
+        if (ratings[sub.id] !== undefined) return ratings[sub.id];
+        return sub.worth_it_rating;
+    };
+
+    const getAnnualCost = (sub: Subscription) => {
+        const cycle = (sub.billing_cycle || '').toLowerCase();
+        if (cycle === 'monthly') return sub.cost * 12;
+        if (cycle === 'yearly') return sub.cost;
+        if (cycle === 'quarterly') return sub.cost * 4;
+        if (cycle === 'weekly') return sub.cost * 52;
+        return sub.cost * 12;
+    };
 
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, type });
@@ -184,7 +240,7 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                 </div>
 
                                 {/* Billing info */}
-                                <div className="flex items-center gap-4 text-xs text-muted-foreground mb-5 pb-4 border-b border-border/30">
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3 pb-3 border-b border-border/30">
                                     <div className="flex items-center gap-1.5">
                                         <Clock className="w-3.5 h-3.5 text-primary/60" />
                                         <span className="font-medium">{sub.billing_cycle}</span>
@@ -193,6 +249,20 @@ const SubscriptionGrid: React.FC<SubscriptionGridProps> = ({ subscriptions, onDe
                                         <Calendar className="w-3.5 h-3.5 text-primary/60" />
                                         <span className="font-medium">{formatDate(sub.next_billing_date, user)}</span>
                                     </div>
+                                    {(sub.billing_cycle || '').toLowerCase() === 'monthly' && (
+                                        <div className="ml-auto text-[10px] text-muted-foreground/70 font-medium" title="Annual equivalent">
+                                            {sub.currency} {getAnnualCost(sub).toFixed(0)}/yr
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Worth-it rating */}
+                                <div className="mb-4">
+                                    <StarRating
+                                        subId={sub.id}
+                                        rating={getRating(sub)}
+                                        onRate={handleRate}
+                                    />
                                 </div>
 
                                 {/* Actions */}

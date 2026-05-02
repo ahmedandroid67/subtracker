@@ -11,6 +11,8 @@ export interface User {
     sms_reminder_days?: number;
     email_renewal_enabled?: boolean;
     email_trial_enabled?: boolean;
+    theme?: 'dark' | 'light';
+    monthly_budget?: number | null;
     default_view?: 'Grid' | 'List';
     date_format?: string;
     tier?: 'BASIC' | 'PRO' | 'FAMILY';
@@ -50,6 +52,7 @@ export interface Subscription {
     is_shared: boolean;
     shared_with_count: number | null;
     my_share_percentage: number;
+    worth_it_rating: number | null;
     status: 'active' | 'cancelled';
     notes: string | null;
     created_at: string;
