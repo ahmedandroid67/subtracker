@@ -12,7 +12,7 @@ import SpendingTrends from '../components/SpendingTrends';
 import FilterControls from '../components/FilterControls';
 import PaymentExpiryAlert from '../components/PaymentExpiryAlert';
 import UpgradeModal from '../components/UpgradeModal';
-import { Loader, AlertCircle, Zap, LayoutGrid, History, RotateCcw, ChevronDown, ChevronUp, Calendar, Clock, TrendingUp, DollarSign } from 'lucide-react';
+import { Loader, AlertCircle, Zap, LayoutGrid, History, RotateCcw, ChevronDown, ChevronUp, Calendar, Clock, DollarSign } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 
 const Dashboard: React.FC = () => {

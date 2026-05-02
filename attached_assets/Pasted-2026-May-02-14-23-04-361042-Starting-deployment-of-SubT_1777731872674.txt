@@ -1,0 +1,53 @@
+2026-May-02 14:23:04.361042
+Starting deployment of SubTracker to localhost.
+2026-May-02 14:23:04.808449
+Preparing container with helper image: ghcr.io/coollabsio/coolify-helper:1.0.12
+2026-May-02 14:23:09.131365
+----------------------------------------
+2026-May-02 14:23:09.150334
+Importing ahmedandroid67/subtracker:main (commit sha 72cfd0303e001e2e4405008f57d452c791c6796d) to /artifacts/r0scowoo8gg8s0oc8k8osogw.
+2026-May-02 14:23:16.461251
+Added 30 ARG declarations to Dockerfile for service backend.
+2026-May-02 14:23:17.737967
+Added 60 ARG declarations to Dockerfile for service frontend (multi-stage build, added to 2 stages).
+2026-May-02 14:23:17.755502
+Pulling & building required images.
+2026-May-02 14:23:18.314218
+Adding build arguments to Docker Compose build command.
+2026-May-02 14:23:33.390444
+========================================
+2026-May-02 14:23:33.408181
+Deployment failed: Command execution failed (exit code 1): docker exec r0scowoo8gg8s0oc8k8osogw bash -c 'COOLIFY_BRANCH=main COOLIFY_RESOURCE_UUID=css4s8cks48cs00s0oogwock  docker compose --env-file /artifacts/build-time.env --project-name css4s8cks48cs00s0oogwock --project-directory /artifacts/r0scowoo8gg8s0oc8k8osogw -f /artifacts/r0scowoo8gg8s0oc8k8osogw/docker-compose.yml build --pull --build-arg COOLIFY_URL --build-arg COOLIFY_FQDN --build-arg JWT_SECRET_KEY --build-arg DB_NAME --build-arg DB_PASSWORD --build-arg MAIL_PORT --build-arg DB_USER --build-arg MAIL_USERNAME --build-arg MAIL_SERVER --build-arg TWILIO_ACCOUNT_SID --build-arg TWILIO_PHONE_NUMBER --build-arg TWILIO_AUTH_TOKEN --build-arg VITE_API_URL --build-arg SERVICE_URL_BACKEND --build-arg SERVICE_FQDN_BACKEND --build-arg SERVICE_FQDN_FRONTEND --build-arg MAIL_PASSWORD --build-arg SERVICE_URL_FRONTEND --build-arg SENDGRID_FROM_EMAIL --build-arg VAPID_PRIVATE_KEY --build-arg DATABASE_URL --build-arg VAPID_PUBLIC_KEY --build-arg SENDGRID_API_KEY --build-arg FRONTEND_URL --build-arg LEMONSQUEEZY_API_KEY --build-arg SENDGRID_FROM_NAME --build-arg LEMON_VARIANT_ID_PREMIUM --build-arg LEMON_VARIANT_ID_PRO --build-arg LEMONSQUEEZY_STORE_ID --build-arg LEMONSQUEEZY_WEBHOOK_SECRET --build-arg COOLIFY_BUILD_SECRETS_HASH=eb9be27e5d10f26adcc95304b55d91be85da27e27c40229659d17f504b7fe9bd'
+2026-May-02 14:23:33.408181
+Error: Dockerfile:51
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+--------------------
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+49 |
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+50 |     # Build the application
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+51 | >>> RUN npm run build
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+52 |
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+53 |     # Stage 2: Serve the application with Nginx
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+--------------------
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+target frontend: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 2
+2026-May-02 14:23:33.408181
+2026-May-02 14:23:33.408181
+exit status 1
+2026-May-02 14:23:33.674262
+========================================
+2026-May-02 14:23:34.338774
+Gracefully shutting down build container: r0scowoo8gg8s0oc8k8osogw
