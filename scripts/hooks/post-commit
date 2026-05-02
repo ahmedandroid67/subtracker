@@ -1,4 +1,21 @@
 #!/bin/bash
+#
+# post-commit — automatic GitHub sync hook
+#
+# Runs after every `git commit` in Replit and pushes the current branch to
+# GitHub. Replit is the canonical source of truth; --force is intentional so
+# the remote always mirrors the Replit state, even if commits were made
+# directly on GitHub.
+#
+# Requirements:
+#   GITHUB_PAT environment variable (Replit Secret) — a GitHub Personal Access
+#   Token with `repo` and `workflow` scopes.
+#
+# If the push fails:
+#   1. Verify GITHUB_PAT is set and has not expired (Settings → Secrets).
+#   2. Confirm the token has `repo` + `workflow` scopes.
+#   3. Check network connectivity by running: curl -s https://api.github.com
+#   4. Re-run manually: bash scripts/hooks/post-commit
 
 if [ -z "$GITHUB_PAT" ]; then
   echo "[sync] GITHUB_PAT not set — skipping automatic GitHub push."
@@ -12,7 +29,7 @@ echo "[sync] Pushing branch '$BRANCH' to GitHub..."
 
 REMOTE_URL="https://x-access-token:${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
 
-if git push "$REMOTE_URL" "$BRANCH:$BRANCH" --quiet; then
+if git push "$REMOTE_URL" "$BRANCH:$BRANCH" --force --quiet; then
   echo "[sync] Push to GitHub succeeded."
 else
   echo "[sync] Push to GitHub failed — check GITHUB_PAT and network access." >&2
